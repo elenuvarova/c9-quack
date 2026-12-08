@@ -1,7 +1,7 @@
 class_name Booth
 extends Node
 ## Where the leaderboard lives (T11). With two or more monitors it gets its own
-## borderless window on the screen after the game's: today's top ten, the
+## borderless window covering the screen after the game's: today's top ten, the
 ## all-time best and the score of the run in progress. With one monitor, on
 ## the web, or when a monitor is unplugged mid-day, the window closes and the
 ## board goes back inside the attract screen. Checks the screens once a second.
@@ -10,6 +10,10 @@ enum BoardMode { WINDOW, INLINE }
 
 ## Seconds between checks of the number of screens.
 const POLL := 1.0
+## The first check waits for the game window to go full screen and settle.
+const START_DELAY := 2.0
+## Tries to place the window before giving the board back to attract.
+const MAX_TRIES := 3
 ## Logical size of the board, the same as the game's.
 const CANVAS := Vector2i(320, 180)
 
@@ -23,6 +27,8 @@ var window_allowed := false
 var force_window := false
 var screen_count_source: Callable = DisplayServer.get_screen_count
 var game_screen_source: Callable = DisplayServer.window_get_current_screen
+## The screen the board window is really on, -1 if it has none. Tests stub it.
+var window_screen_source: Callable = _window_screen
 ## Score of the run being played, or -1. Main sets it every frame.
 var live_score := -1
 ## Place of the name just entered, highlighted on the board.
@@ -32,7 +38,11 @@ var mode := BoardMode.INLINE
 var window: Window
 var _board: Leaderboard
 var _board_screen := -1
-var _poll := 0.0
+var _poll := START_DELAY
+var _misses := 0
+var _last_count := -1
+## A new target seen once; the board moves when the next check agrees.
+var _pending_target := -1
 
 
 static func board_mode(screen_count: int, is_web: bool) -> BoardMode:
@@ -49,37 +59,63 @@ func _process(delta: float) -> void:
 	if _poll <= 0.0:
 		_poll = POLL
 		refresh()
-	if _board != null:
+	if _board == null:
+		return
+	var today := scores.today_start() if scores != null else 0
+	if _board.live_score != live_score or _board.last_rank != last_rank or _board.today_start != today:
 		_board.live_score = live_score
 		_board.last_rank = last_rank
-		_board.today_start = scores.today_start() if scores != null else 0
+		_board.today_start = today
 		_board.queue_redraw()
-
-
-## Re-reads the screens and opens, moves or closes the window to match.
-func refresh() -> void:
-	var count: int = screen_count_source.call()
-	var want := BoardMode.INLINE
-	if window_allowed:
-		want = BoardMode.WINDOW if force_window else board_mode(count, OS.has_feature("web"))
-	var target := board_screen(game_screen_source.call(), count)
-	if want != mode or (want == BoardMode.WINDOW and target != _board_screen):
-		_close()
-		if want == BoardMode.WINDOW:
-			_open(target, count)
-	mode = want
-	if flow != null:
-		flow.inline_board = mode == BoardMode.INLINE
 
 
 func board_view() -> Leaderboard:
 	return _board
 
 
+## Re-reads the screens and opens, moves or closes the window to match.
+func refresh() -> void:
+	var count: int = screen_count_source.call()
+	var game: int = game_screen_source.call()
+	if game < 0 or game >= maxi(count, 1):
+		return # displays are being rearranged; look again next time
+	if count != _last_count:
+		_misses = 0 # a plugged or unplugged monitor is worth another try
+		_last_count = count
+	var want := BoardMode.INLINE
+	if window_allowed and _misses < MAX_TRIES:
+		want = BoardMode.WINDOW if force_window else board_mode(count, OS.has_feature("web"))
+	if want == BoardMode.INLINE:
+		_close()
+	else:
+		var target := board_screen(game, count)
+		if window == null:
+			_open(target, count)
+		elif target != _board_screen:
+			if target == _pending_target:
+				_close()
+				_open(target, count)
+			else:
+				_pending_target = target
+		elif window_screen_source.call() != target:
+			# The window failed to open or the system moved it (onto the game?).
+			_misses += 1
+			_close()
+			if _misses < MAX_TRIES:
+				_open(target, count)
+			else:
+				want = BoardMode.INLINE
+		else:
+			_misses = 0
+	mode = want
+	if flow != null:
+		flow.inline_board = mode == BoardMode.INLINE
+
+
 func _open(screen: int, count: int) -> void:
+	_pending_target = -1
 	window = Window.new()
 	window.title = "Quack leaderboard"
-	window.borderless = true
 	window.unfocusable = true # keyboard and gamepad stay with the game
 	window.transient = false
 	window.content_scale_size = CANVAS
@@ -87,21 +123,31 @@ func _open(screen: int, count: int) -> void:
 	window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	window.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_INTEGER
 	window.close_requested.connect(func() -> void: pass) # only the game closes it
+	var real := DisplayServer.get_name() != "headless"
 	if count >= 2:
-		window.current_screen = screen
-		window.initial_position = Window.WINDOW_INITIAL_POSITION_CENTER_OTHER_SCREEN
-		window.size = DisplayServer.screen_get_size(screen) if DisplayServer.get_name() != "headless" else CANVAS
-		window.mode = Window.MODE_FULLSCREEN
+		# A borderless window covering the screen, not native full screen:
+		# on macOS full screen makes a new Space, which can take focus from the
+		# game or hide it when displays share Spaces.
+		window.borderless = true
+		window.initial_position = Window.WINDOW_INITIAL_POSITION_ABSOLUTE
+		window.position = DisplayServer.screen_get_position(screen) if real else Vector2i.ZERO
+		window.size = DisplayServer.screen_get_size(screen) if real else CANVAS
 	else:
-		# Forced on one screen: a small window beside the game, for checking.
+		# Forced on one screen: a small framed window, for checking on a laptop.
 		window.size = CANVAS * 2
-		window.borderless = false
 	_board = Leaderboard.new()
 	_board.table = scores.table if scores != null else null
 	_board.footer = Leaderboard.Footer.LIVE
+	_board.live_score = live_score
+	_board.last_rank = last_rank
+	_board.today_start = scores.today_start() if scores != null else 0
 	window.add_child(_board)
 	add_child(window)
 	_board_screen = screen
+	var id := window.get_window_id()
+	if real and id != DisplayServer.INVALID_WINDOW_ID:
+		# Its own vsync would make the game wait for two buffer swaps a frame.
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED, id)
 
 
 func _close() -> void:
@@ -110,3 +156,13 @@ func _close() -> void:
 	window = null
 	_board = null
 	_board_screen = -1
+	_pending_target = -1
+
+
+func _window_screen() -> int:
+	if not is_instance_valid(window):
+		return -1
+	var id := window.get_window_id()
+	if id == DisplayServer.INVALID_WINDOW_ID:
+		return -1
+	return DisplayServer.window_get_current_screen(id)

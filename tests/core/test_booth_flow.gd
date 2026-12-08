@@ -145,3 +145,11 @@ func test_button_starts_play_while_the_attract_board_is_showing() -> void:
 	assert_bool(flow.attract_board_visible()).is_true()
 	flow.tick(DT, _flow_input(true))
 	assert_int(flow.screen).is_equal(BoothFlow.Screen.PLAY)
+
+
+func test_attract_board_waits_for_todays_first_score() -> void:
+	# scores.json keeps yesterday's rows; a new booth day must not show an empty board.
+	var flow := _flow_with_score() # one row at unix time 100
+	flow.tick(8.0, _flow_input())
+	assert_bool(flow.attract_board_visible(1000)).is_false()
+	assert_bool(flow.attract_board_visible(50)).is_true()

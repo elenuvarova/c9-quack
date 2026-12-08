@@ -3,6 +3,14 @@ extends GdUnitTestSuite
 ## the attract screen when there is one monitor, on the web, or in dev runs.
 
 var _screens := 2
+var _game := 0
+var _lands := true
+
+
+func before_test() -> void:
+	_screens = 2
+	_game = 0
+	_lands = true
 
 
 func _booth(allowed := true) -> Booth:
@@ -15,7 +23,9 @@ func _booth(allowed := true) -> Booth:
 	b.scores = scores
 	b.window_allowed = allowed
 	b.screen_count_source = func() -> int: return _screens
-	b.game_screen_source = func() -> int: return 0
+	b.game_screen_source = func() -> int: return _game
+	# The window lands where it was asked to, unless a test says otherwise.
+	b.window_screen_source = func() -> int: return b.get("_board_screen") if _lands else -1
 	add_child(b)
 	return b
 
@@ -83,3 +93,58 @@ func test_window_board_shows_the_live_score_only_while_playing() -> void:
 	assert_int(board.last_rank).is_equal(3)
 	assert_int(board.footer).is_equal(Leaderboard.Footer.LIVE)
 	assert_object(board.table).is_same(b.scores.table)
+
+
+func test_a_window_that_never_lands_gives_the_board_back_to_attract() -> void:
+	_screens = 2
+	_lands = false
+	var b := _booth()
+	for i in 4:
+		b.refresh()
+	assert_int(b.mode).is_equal(Booth.BoardMode.INLINE)
+	assert_bool(b.flow.inline_board).is_true()
+	assert_object(b.window).is_null()
+	# Replugging the monitor is worth another try.
+	_lands = true
+	_screens = 1
+	b.refresh()
+	_screens = 2
+	b.refresh()
+	assert_int(b.mode).is_equal(Booth.BoardMode.WINDOW)
+	assert_bool(is_instance_valid(b.window)).is_true()
+
+
+func test_board_follows_the_game_only_after_two_matching_checks() -> void:
+	_screens = 3
+	var b := _booth()
+	b.refresh()
+	var first := b.window
+	assert_int(b.get("_board_screen")).is_equal(1)
+	_game = 1
+	b.refresh()
+	assert_object(b.window).is_same(first)
+	b.refresh()
+	assert_int(b.get("_board_screen")).is_equal(2)
+	await get_tree().process_frame
+	assert_bool(is_instance_valid(first)).is_false()
+
+
+func test_unknown_game_screen_changes_nothing() -> void:
+	_screens = 2
+	var b := _booth()
+	b.refresh()
+	var first := b.window
+	_game = -1
+	b.refresh()
+	b.refresh()
+	assert_object(b.window).is_same(first)
+	assert_int(b.get("_board_screen")).is_equal(1)
+
+
+func test_first_check_waits_for_the_game_window_to_settle() -> void:
+	_screens = 2
+	var b := _booth()
+	b._process(1.0)
+	assert_object(b.window).is_null()
+	b._process(1.1)
+	assert_bool(is_instance_valid(b.window)).is_true()

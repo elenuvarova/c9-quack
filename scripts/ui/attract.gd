@@ -9,8 +9,9 @@ var scores: Scores
 
 
 func _draw() -> void:
-	if flow != null and scores != null and flow.attract_board_visible():
-		Leaderboard.paint(self, scores.table, scores.today_start(), 0, Leaderboard.Footer.PROMPT, -1, 0.55)
+	var today := scores.today_start() if scores != null else 0
+	if flow != null and scores != null and flow.attract_board_visible(today):
+		Leaderboard.paint(self, scores.table, today, 0, Leaderboard.Footer.PROMPT, -1, 0.55)
 		return
 	ScreenKit.backdrop(self, 0.55)
 	var box := Rect2(40, 16, 240, 150)

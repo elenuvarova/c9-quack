@@ -124,6 +124,17 @@ func test_dev_runs_keep_the_board_inline_and_feed_it_the_live_score() -> void:
 	assert_int(m.board.live_score).is_equal(7)
 
 
+func test_board_highlights_the_new_name_only_on_name_and_board_screens() -> void:
+	var m := _main()
+	var flow := _flow(m)
+	flow.last_rank = 3
+	m._process(DT)
+	assert_int(m.board.last_rank).is_equal(0)
+	flow.screen = BoothFlow.Screen.BOARD
+	m._process(DT)
+	assert_int(m.board.last_rank).is_equal(3)
+
+
 func test_attract_arena_starts_over_when_its_run_ends() -> void:
 	var m := _main()
 	var first := m.arena

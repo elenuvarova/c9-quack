@@ -64,9 +64,10 @@ func tick(dt: float, input: Dictionary) -> void:
 
 ## True while the attract screen should show the leaderboard instead of the
 ## title: the last attract_board_time seconds of every attract_board_every.
-## An empty table is never shown; the title says more to a queue.
-func attract_board_visible() -> bool:
-	if screen != Screen.ATTRACT or not inline_board or _table.top(1).is_empty():
+## A board with nothing today is never shown (scores.json keeps earlier
+## days); the title says more to a queue.
+func attract_board_visible(today_start := 0) -> bool:
+	if screen != Screen.ATTRACT or not inline_board or _table.top(1, today_start).is_empty():
 		return false
 	var every := maxf(_tuning.attract_board_every, _EPS)
 	return fmod(screen_time, every) + _EPS >= every - _tuning.attract_board_time

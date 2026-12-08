@@ -110,7 +110,9 @@ func _process(delta: float) -> void:
 		_view.queue_redraw()
 	var playing := flow.screen == BoothFlow.Screen.PLAY and is_instance_valid(arena) and arena.run != null
 	board.live_score = arena.run.score if playing else -1
-	board.last_rank = flow.last_rank
+	# Highlight the new name only while it is news, not beside the next player's score.
+	var naming := flow.screen == BoothFlow.Screen.NAME or flow.screen == BoothFlow.Screen.BOARD
+	board.last_rank = flow.last_rank if naming else 0
 
 
 ## Hold Esc for two seconds to open the operator menu; while it is open the
@@ -245,11 +247,11 @@ func _show_screen(next: BoothFlow.Screen) -> void:
 			_set_view(name_entry)
 		BoothFlow.Screen.BOARD:
 			_clear_arena()
-			var board := Leaderboard.new()
-			board.table = scores.table
-			board.today_start = scores.today_start()
-			board.last_rank = flow.last_rank
-			_set_view(board)
+			var page := Leaderboard.new()
+			page.table = scores.table
+			page.today_start = scores.today_start()
+			page.last_rank = flow.last_rank
+			_set_view(page)
 
 
 func _replace_arena(with_sound := false) -> void:
