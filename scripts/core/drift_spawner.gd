@@ -1,0 +1,120 @@
+class_name DriftSpawner
+extends RefCounted
+## Decides what arrives, from which edge, and when. Seeded, so a run can be replayed.
+
+## First arrival comes this long after the start.
+const FIRST_DELAY := 0.5
+
+var _tuning: Tuning
+var _rng := RandomNumberGenerator.new()
+var _timer := FIRST_DELAY
+var _first_done := false
+
+
+func _init(tuning: Tuning, seed_value: int) -> void:
+	_tuning = tuning
+	_rng.seed = seed_value
+
+
+## Advances time and returns whatever arrives during it.
+func tick(dt: float, level: int, elapsed: float) -> Array[DrifterState]:
+	var out: Array[DrifterState] = []
+	_timer -= dt
+	while _timer <= 0.0:
+		out.append(_spawn(level, elapsed))
+		_timer += _interval(level)
+	return out
+
+
+func _interval(level: int) -> float:
+	var t := _tuning.spawn_interval_base - _tuning.spawn_interval_step * (level - 1)
+	return maxf(t, _tuning.spawn_interval_min)
+
+
+func _speed_factor(level: int, elapsed: float) -> float:
+	var f := 1.0 + _tuning.speedup_per_level * maxi(0, level - (_tuning.speedup_from_level - 1))
+	if elapsed < _tuning.opening_time:
+		f *= _tuning.opening_speed
+	return f
+
+
+func _spawn(level: int, elapsed: float) -> DrifterState:
+	var d := DrifterState.new()
+	var opening := elapsed < _tuning.opening_time
+	if not _first_done:
+		_first_done = true
+		_make_moth(d, DrifterState.SMALL)
+		_place_across_centre(d, _speed_factor(level, elapsed))
+		return d
+	var row := _tuning.kind_weights[clampi(level, 1, _tuning.kind_weights.size()) - 1]
+	d.kind = _pick(row) as DrifterState.Kind
+	match d.kind:
+		DrifterState.Kind.MOTH:
+			var size := _pick(_tuning.moth_size_weights)
+			if opening:
+				size = mini(size, DrifterState.MEDIUM)
+			_make_moth(d, size)
+		DrifterState.Kind.FEATURE:
+			d.radius = _tuning.feature_radius
+			d.vel = Vector2(_tuning.feature_speed, 0)
+		DrifterState.Kind.CURSOR:
+			d.radius = _tuning.cursor_radius
+			d.vel = Vector2(_tuning.cursor_speed, 0)
+			d.warn_left = _tuning.cursor_warning
+		DrifterState.Kind.NOTIFICATION:
+			d.radius = _tuning.notification_radius
+			d.vel = Vector2(_tuning.notification_speed, 0)
+	_place_at_edge(d, _speed_factor(level, elapsed))
+	return d
+
+
+func _make_moth(d: DrifterState, size: int) -> void:
+	d.kind = DrifterState.Kind.MOTH
+	d.size = size
+	d.radius = _tuning.moth_radius[size]
+	d.value = _tuning.moth_value[size]
+	d.vel = Vector2(_tuning.moth_speed[size], 0)
+
+
+## d.vel.x holds the base speed on entry; this sets position and direction.
+func _place_at_edge(d: DrifterState, speed_factor: float) -> void:
+	var f := _tuning.field
+	var speed := d.vel.x * speed_factor
+	var along := _rng.randf_range(0.1, 0.9)
+	var margin := d.radius + 1.0
+	var normal: Vector2
+	match _pick(PackedInt32Array([int(f.size.y), int(f.size.y), int(f.size.x), int(f.size.x)])):
+		0: # left edge
+			d.pos = Vector2(f.position.x - margin, f.position.y + f.size.y * along)
+			normal = Vector2.RIGHT
+		1: # right edge
+			d.pos = Vector2(f.end.x + margin, f.position.y + f.size.y * along)
+			normal = Vector2.LEFT
+		2: # top edge
+			d.pos = Vector2(f.position.x + f.size.x * along, f.position.y - margin)
+			normal = Vector2.DOWN
+		_: # bottom edge
+			d.pos = Vector2(f.position.x + f.size.x * along, f.end.y + margin)
+			normal = Vector2.UP
+	var jitter := deg_to_rad(_rng.randf_range(-_tuning.spawn_angle_jitter_deg, _tuning.spawn_angle_jitter_deg))
+	d.vel = normal.rotated(jitter) * speed
+
+
+## The very first moth flies straight over the duck's starting spot.
+func _place_across_centre(d: DrifterState, speed_factor: float) -> void:
+	var f := _tuning.field
+	d.pos = Vector2(f.position.x - d.radius - 1.0, f.get_center().y)
+	d.vel = Vector2.RIGHT * d.vel.x * speed_factor
+
+
+## Index chosen with probability proportional to its weight.
+func _pick(weights: PackedInt32Array) -> int:
+	var total := 0
+	for w in weights:
+		total += w
+	var roll := _rng.randi_range(1, total)
+	for i in weights.size():
+		roll -= weights[i]
+		if roll <= 0:
+			return i
+	return weights.size() - 1

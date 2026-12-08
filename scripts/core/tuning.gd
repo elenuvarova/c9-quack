@@ -22,3 +22,46 @@ extends Resource
 @export var quack_overhold: float = 0.6
 ## Seconds after a quack before the next one can start.
 @export var quack_cooldown: float = 0.25
+
+@export_group("Field")
+## Play area under the 12 px HUD strip.
+@export var field: Rect2 = Rect2(0, 12, 320, 168)
+
+@export_group("Spawning")
+## Seconds between new arrivals at level 1.
+@export var spawn_interval_base: float = 0.8
+## How much sooner they arrive per level.
+@export var spawn_interval_step: float = 0.04
+## Fastest arrival rate.
+@export var spawn_interval_min: float = 0.35
+## Shares of moth / feature / cursor / notification, one row per level 1..5 (5 = every later level).
+@export var kind_weights: Array[PackedInt32Array] = [
+	PackedInt32Array([100, 0, 0, 0]),
+	PackedInt32Array([75, 25, 0, 0]),
+	PackedInt32Array([60, 25, 15, 0]),
+	PackedInt32Array([50, 25, 15, 10]),
+	PackedInt32Array([40, 30, 18, 12]),
+]
+## Max angle off straight-in for an arrival (degrees).
+@export var spawn_angle_jitter_deg: float = 18.0
+## Slow, gentle opening: length (s) and speed factor. No large moths in it.
+@export var opening_time: float = 8.0
+@export var opening_speed: float = 0.6
+## From this level on, everything gets faster by speedup_per_level each level.
+@export var speedup_from_level: int = 5
+@export var speedup_per_level: float = 0.06
+
+@export_group("Cast")
+## Small, medium, large moth.
+@export var moth_radius: PackedFloat32Array = PackedFloat32Array([4.0, 6.0, 8.0])
+@export var moth_value: PackedInt32Array = PackedInt32Array([1, 2, 4])
+@export var moth_speed: PackedFloat32Array = PackedFloat32Array([40.0, 32.0, 24.0])
+@export var moth_size_weights: PackedInt32Array = PackedInt32Array([50, 35, 15])
+@export var feature_radius: float = 6.0
+@export var feature_speed: float = 36.0
+@export var cursor_radius: float = 6.0
+@export var cursor_speed: float = 45.0
+## Seconds a cursor is shown at the edge before it moves in.
+@export var cursor_warning: float = 0.6
+@export var notification_radius: float = 10.0
+@export var notification_speed: float = 30.0
