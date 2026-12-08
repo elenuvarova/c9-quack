@@ -278,3 +278,26 @@ func test_spawning_brings_drifters_in() -> void:
 	var r := Run.new(Tuning.new(), 5)
 	_wait(r, 3.0, Vector2.RIGHT)
 	assert_int(r.drifters.size()).is_greater(0)
+
+
+func test_quack_eats_switch_eats_moths_in_the_wave_at_once() -> void:
+	var t := Tuning.new()
+	t.quack_eats = true
+	var r := Run.new(t, 1)
+	r.spawning = false
+	var m := _add(r, DrifterState.Kind.MOTH, r.duck_pos + Vector2(18, 0))
+	m.value = 2
+	_quack(r)
+	assert_int(r.score).is_equal(2)
+	assert_bool(r.drifters.has(m)).is_false()
+
+
+func test_quack_eats_switch_also_swallows_features() -> void:
+	var t := Tuning.new()
+	t.quack_eats = true
+	var r := Run.new(t, 1)
+	r.spawning = false
+	r.gauge.add(5)
+	_add(r, DrifterState.Kind.FEATURE, r.duck_pos + Vector2(18, 0))
+	_quack(r)
+	assert_int(r.gauge.points).is_equal(2)

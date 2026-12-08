@@ -104,8 +104,17 @@ func _handle_quack(dt: float, held: bool) -> void:
 func _quack(radius: float) -> void:
 	var knocked := 0
 	var moths: Array[DrifterState] = []
-	for d in drifters:
+	for d in drifters.duplicate():
 		if d.is_airborne() and duck_pos.distance_to(d.pos) <= radius + d.radius:
+			if tuning.quack_eats:
+				knocked += 1
+				if d.kind == DrifterState.Kind.MOTH:
+					_eat_moth(d)
+				else:
+					_eat_feature(d)
+				if is_over:
+					break
+				continue
 			d.knock_down(tuning.stun_time)
 			knocked += 1
 			if d.kind == DrifterState.Kind.MOTH:

@@ -92,3 +92,6 @@ extends Resource
 @export var idle_limit: float = 20.0
 ## Drifters this far outside the field are removed.
 @export var despawn_margin: float = 24.0
+## Playtest switch: the quack eats everything in its wave at once (moths and
+## features), instead of knocking things down to be walked over.
+@export var quack_eats: bool = false
