@@ -19,6 +19,8 @@ var _rings: Array[Dictionary] = []
 var _popups: Array[Dictionary] = []
 var _code_rows: Array[Rect2] = []
 var _time := 0.0
+## Which way the duck looks: 1 right, -1 left. Drawing state only.
+var _facing := 1.0
 
 @onready var _hud: Hud = $Hud
 
@@ -49,7 +51,10 @@ func _physics_process(delta: float) -> void:
 	_age(_popups, delta, POPUP_TIME)
 	if run != null and not run.is_over:
 		var input: Dictionary = input_source.call()
-		run.step(delta, input["move"], input["quack"])
+		var move: Vector2 = input["move"]
+		if absf(move.x) > 0.2:
+			_facing = signf(move.x)
+		run.step(delta, move, input["quack"])
 	queue_redraw()
 	_hud.queue_redraw()
 
@@ -129,56 +134,79 @@ func _draw_duck() -> void:
 	var at := run.duck_pos
 	if run.grace_left > 0.0 and fmod(_time, 0.4) < 0.2: # under 3 flashes a second
 		return
-	_draw_shadow(at + Vector2(0, r * 0.6), r)
-	_outlined_circle(at, r, Palette.DUCK)
-	draw_circle(at + Vector2(0, r * 0.35), r * 0.55, Palette.DUCK_SHADE)
-	draw_circle(at + Vector2(0, r * 0.1), r * 0.5, Palette.DUCK)
-	var hoodie := PackedVector2Array([
-		at + Vector2(-r * 0.7, r * 0.22),
-		at + Vector2(-r * 0.46, r * 0.04),
-		at + Vector2(-r * 0.23, r * 0.27),
-		at + Vector2(r * 0.23, r * 0.27),
-		at + Vector2(r * 0.46, r * 0.04),
-		at + Vector2(r * 0.7, r * 0.22),
-		at + Vector2(r * 0.58, r * 0.88),
-		at + Vector2(-r * 0.58, r * 0.88)
-	])
-	draw_colored_polygon(hoodie, Palette.HOODIE)
-	var hoodie_outline := hoodie.duplicate()
-	hoodie_outline.append(hoodie_outline[0])
-	draw_polyline(hoodie_outline, Palette.INK, 1.0)
-	draw_line(at + Vector2(-r * 0.17, r * 0.33), at + Vector2(-r * 0.1, r * 0.64), Palette.WHITE, 1.0)
-	draw_line(at + Vector2(r * 0.17, r * 0.33), at + Vector2(r * 0.1, r * 0.64), Palette.WHITE, 1.0)
-	# Deadpan eyes: half-closed lids are flat lines.
-	var eye := maxf(1.0, r * 0.18)
-	draw_line(at + Vector2(-r * 0.55, -r * 0.3), at + Vector2(-r * 0.15, -r * 0.3), Palette.INK, eye)
-	draw_line(at + Vector2(r * 0.15, -r * 0.3), at + Vector2(r * 0.55, -r * 0.3), Palette.INK, eye)
-	var glasses_y := at.y - r * 0.5
-	var lens_size := Vector2(maxf(2.5, r * 0.5), maxf(2.0, r * 0.36))
-	var left_lens := Rect2(at.x - r * 0.64, glasses_y, lens_size.x, lens_size.y)
-	var right_lens := Rect2(at.x + r * 0.14, glasses_y, lens_size.x, lens_size.y)
-	draw_rect(left_lens, Color(Palette.WHITE, 0.55))
-	draw_rect(right_lens, Color(Palette.WHITE, 0.55))
-	draw_rect(left_lens, Palette.INK, false, 1.0)
-	draw_rect(right_lens, Palette.INK, false, 1.0)
-	draw_line(Vector2(left_lens.end.x, at.y - r * 0.3), Vector2(right_lens.position.x, at.y - r * 0.3), Palette.INK, 1.0)
-	draw_line(Vector2(left_lens.position.x, at.y - r * 0.3), Vector2(at.x - r * 0.88, at.y - r * 0.22), Palette.INK, 1.0)
-	draw_line(Vector2(right_lens.end.x, at.y - r * 0.3), Vector2(at.x + r * 0.88, at.y - r * 0.22), Palette.INK, 1.0)
-	draw_line(at + Vector2(-r * 0.55, -r * 0.3), at + Vector2(-r * 0.15, -r * 0.3), Palette.INK, eye)
-	draw_line(at + Vector2(r * 0.15, -r * 0.3), at + Vector2(r * 0.55, -r * 0.3), Palette.INK, eye)
-	draw_circle(at + Vector2(0, r * 0.05), r * 0.3, Palette.BEAK)
+	_draw_shadow(at + Vector2(0, r * 0.75), r)
+	# Side view, like a bath duck: tail, body in a hoodie, head with glasses, beak.
+	var f := _facing
+	var p := func(x: float, y: float) -> Vector2: return at + Vector2(f * x * r, y * r)
+	var tail := PackedVector2Array([p.call(-0.55, 0.0), p.call(-1.05, -0.3), p.call(-0.85, 0.35)])
+	draw_colored_polygon(tail, Palette.DUCK)
+	tail.append(tail[0])
+	draw_polyline(tail, Palette.INK, 1.0)
+	_outlined_ellipse(p.call(-0.1, 0.4), Vector2(0.85, 0.5) * r, Palette.HOODIE)
+	draw_line(p.call(-0.6, 0.6), p.call(0.4, 0.6), Palette.HOODIE_SHADE, 1.0) # pocket
+	_outlined_circle(p.call(0.1, -0.3), r * 0.62, Palette.HOODIE) # hood: a rim behind the head
+	_outlined_circle(p.call(0.25, -0.35), r * 0.58, Palette.DUCK)
+	draw_line(p.call(0.3, 0.2), p.call(0.3, 0.6), Palette.WHITE, 1.0) # hoodie string
+	var beak := PackedVector2Array([p.call(0.65, -0.42), p.call(1.25, -0.3), p.call(1.2, -0.08), p.call(0.65, -0.08)])
+	draw_colored_polygon(beak, Palette.BEAK)
+	beak.append(beak[0])
+	draw_polyline(beak, Palette.INK, 1.0)
+	# Glasses: one square lens, a deadpan half-closed eye inside, the arm going back.
+	var lens := Vector2(maxf(4.0, r * 0.5), maxf(4.0, r * 0.45))
+	var centre: Vector2 = p.call(0.35, -0.5)
+	var glass := Rect2(centre - lens / 2.0, lens).abs()
+	draw_rect(glass, Palette.WHITE)
+	draw_rect(glass, Palette.INK, false, 1.0)
+	draw_line(Vector2(glass.position.x + 1.0, centre.y + 0.5), Vector2(glass.end.x - 1.0, centre.y + 0.5), Palette.INK, 1.0)
+	var back_edge := glass.position.x if f > 0.0 else glass.end.x
+	draw_line(Vector2(back_edge, glass.position.y + 1.0), p.call(-0.1, -0.55), Palette.INK, 1.0)
+
+
+func _outlined_ellipse(at: Vector2, radii: Vector2, fill: Color) -> void:
+	draw_set_transform(at, 0.0, radii / radii.x)
+	draw_circle(Vector2.ZERO, radii.x + 1.0, Palette.INK)
+	draw_circle(Vector2.ZERO, radii.x, fill)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _draw_drifter(d: DrifterState) -> void:
 	match d.kind:
 		DrifterState.Kind.MOTH:
-			_draw_winged(d, Palette.MOTH, Palette.MOTH_SHADE)
+			_draw_beetle(d)
 		DrifterState.Kind.FEATURE:
 			_draw_winged(d, Palette.FEATURE, Palette.WHITE)
 		DrifterState.Kind.CURSOR:
 			_draw_cursor(d)
 		DrifterState.Kind.NOTIFICATION:
 			_draw_notification(d)
+
+
+## The bug is drawn as a beetle seen from above: shell, head, antennae.
+func _draw_beetle(d: DrifterState) -> void:
+	var r := maxf(3.0, d.radius)
+	if d.is_knocked_down():
+		# On its back: pale belly up, six legs kicking.
+		var kick := sin(_time * 18.0) * 1.2
+		for i in 3:
+			var y := d.pos.y + (i - 1) * r * 0.45
+			for side in [-1.0, 1.0]:
+				var sway: float = kick if (i % 2 == 0) == (side > 0.0) else -kick
+				draw_line(Vector2(d.pos.x + side * r * 0.5, y), Vector2(d.pos.x + side * (r * 1.1 + sway), y - r * 0.4), Palette.INK, 1.0)
+		_outlined_ellipse(d.pos, Vector2(r * 0.7, r * 0.9), Palette.BUG_BELLY)
+		draw_line(d.pos + Vector2(0, -r * 0.6), d.pos + Vector2(0, r * 0.6), Palette.BUG_SHADE, 1.0)
+		return
+	var at := d.pos - Vector2(0, FLY_HEIGHT)
+	# Clear wings buzz out from under the open shell.
+	var buzz := 0.7 + 0.3 * absf(sin(_time * 20.0 + d.pos.x))
+	for side in [-1.0, 1.0]:
+		draw_circle(at + Vector2(side * r * 0.9, r * 0.1), r * 0.6 * buzz, Palette.BUG_WING)
+	draw_line(at + Vector2(-r * 0.25, -r * 1.0), at + Vector2(-r * 0.55, -r * 1.45), Palette.INK, 1.0)
+	draw_line(at + Vector2(r * 0.25, -r * 1.0), at + Vector2(r * 0.55, -r * 1.45), Palette.INK, 1.0)
+	_outlined_circle(at + Vector2(0, -r * 0.75), r * 0.35, Palette.INK)
+	_outlined_ellipse(at + Vector2(0, r * 0.1), Vector2(r * 0.7, r * 0.85), Palette.BUG)
+	draw_line(at + Vector2(0, -r * 0.65), at + Vector2(0, r * 0.9), Palette.INK, 1.0)
+	draw_circle(at + Vector2(-r * 0.3, r * 0.1), maxf(0.8, r * 0.15), Palette.BUG_SHADE)
+	draw_circle(at + Vector2(r * 0.3, r * 0.35), maxf(0.8, r * 0.15), Palette.BUG_SHADE)
 
 
 func _draw_winged(d: DrifterState, wing: Color, body: Color) -> void:
