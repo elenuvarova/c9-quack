@@ -77,6 +77,12 @@ static func leaks(warm: Array, last: Dictionary) -> PackedStringArray:
 	return out
 
 
+## Runs between samples: every 100 at high speed, every 5 at normal speed
+## (two hours are only ~45 runs).
+static func sample_interval(hours_: float) -> int:
+	return 5 if hours_ > 0.0 else 100
+
+
 static func format_sample(s: Dictionary) -> String:
 	var line := "run=%d nodes=%d objects=%d orphans=%d resources=%d memory_mb=%.1f seconds=%.1f" % [
 		s["run"], s["nodes"], s["objects"], s["orphans"], s["resources"], float(s["memory"]) / 1048576.0, s["seconds"]]
@@ -90,6 +96,7 @@ func _ready() -> void:
 		var args := parse_args(OS.get_cmdline_user_args())
 		runs_target = args["runs"]
 		hours = args["hours"]
+		sample_every = sample_interval(hours)
 	_started_usec = Time.get_ticks_usec()
 	for path in [log_path, scores_path, sessions_path, booth_path]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

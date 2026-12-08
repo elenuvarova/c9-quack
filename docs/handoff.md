@@ -14,7 +14,7 @@ The approved plan is `docs/plan.ru.md` (in Russian; Elena approved it on 8 Dec).
 | **21 Dec** | Complete playable game with art and sound, web link works |
 | 22 Dec – 3 Jan | Pause for Busy Cat and Moo (separate repos) |
 | 4–7 Jan | Polish, balance, accessibility, 2-hour soak |
-| 8–11 Jan | Video, README, AI_SHOWCASE, Devpost text; **submit on 11 Jan** |
+| 8–11 Jan | Video (plan: `docs/video-plan.md`; record clips as you go), README, AI_SHOWCASE, Devpost text; **submit on 11 Jan** |
 
 ## Done
 

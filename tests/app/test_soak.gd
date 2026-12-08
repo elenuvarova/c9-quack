@@ -57,6 +57,13 @@ func test_one_late_sound_then_flat_is_clean() -> void:
 	assert_array(Soak.leaks(Soak.warm_up(all, 1000), all[-1])).is_empty()
 
 
+func test_hours_mode_samples_often_enough_to_compare_halves() -> void:
+	# At normal speed two hours are only ~45 runs; sampling every 100 would
+	# leave the first run alone against the last one.
+	assert_int(Soak.sample_interval(0.0)).is_equal(100)
+	assert_int(Soak.sample_interval(2.0)).is_equal(5)
+
+
 func test_log_line_has_every_count() -> void:
 	var line := Soak.format_sample(_sample(100, 57, 900, 0))
 	assert_str(line).is_equal("run=100 nodes=57 objects=900 orphans=0 resources=40 memory_mb=50.0 seconds=12.5")

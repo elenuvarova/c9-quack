@@ -2,6 +2,8 @@
 
 A running log: what the AI agent did, what was kept, what was rejected, and who decided. The agent is Claude, running inside JetBrains Rider through JetBrains Air. Since 8 Dec 2026 the final sprites are pixel art made in PixelLab from Higgsfield concepts, chosen and approved by Elena; every file is listed in `assets/ASSETS.md`.
 
+**Junie.** On 8 Dec Elena handed the project to Junie, the JetBrains agent in Rider, running Claude Fable 5.2 and Claude Opus 5.5. From `docs/handoff.md` and `.junie/guidelines.md` it built the offline leaderboard (T8) and eight smaller tasks: demo autopilot fix, playtest stats report, programmer duck, side-view duck and beetles, playtest sheet, moth-to-bug rename, programmer-joke bugs, duck sketch slot. These are the 9 commits marked `Co-authored-by: Junie`; its plan is `.junie/plans/stage-2-booth-flow.md`.
+
 | Date | Task | What the agent did | Kept / rejected | Decided by |
 |---|---|---|---|---|
 | 2026-12-08 | Pick the game's rules | Asked what the duck does with a bug. Elena pointed at ConSumo from *Bully*. The agent first asked three follow-up questions from memory; Elena rejected them ("look up how it was"). It then read the Bully Wiki and a walkthrough, and mapped ConSumo's structure onto a code editor | Mapping kept as written in `docs/design.md`; the question round rejected | Elena |
