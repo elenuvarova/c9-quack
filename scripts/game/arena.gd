@@ -52,6 +52,12 @@ var _hurt_pose_left := 0.0
 var _trauma := 0.0
 var _hit_stop_left := 0.0
 var _rng := RandomNumberGenerator.new()
+## Optional: set by Main for real play; null on attract and in tests (silent).
+var sound: Sound
+var _last_fill := 0.0
+var _eat_streak := 0
+var _eat_streak_left := 0.0
+var _warned := {}
 
 @onready var _hud: Hud = $Hud
 
@@ -66,11 +72,20 @@ func start(tuning: Tuning, seed_value: int) -> void:
 	run.quacked.connect(_on_quacked)
 	run.bug_eaten.connect(func(d: DrifterState) -> void:
 		_popup(d.pos, "+%d" % d.value)
-		_eat_pose_left = EAT_POSE_TIME)
+		_eat_pose_left = EAT_POSE_TIME
+		_eat_streak = _eat_streak + 1 if _eat_streak_left > 0.0 else 0
+		_eat_streak_left = 1.0
+		_sfx(&"eat", 1.0 + 0.07 * mini(_eat_streak, 8)))
 	run.feature_eaten.connect(func(d: DrifterState) -> void:
 		_popup(d.pos, "THAT WAS A FEATURE")
-		_eat_pose_left = EAT_POSE_TIME)
+		_eat_pose_left = EAT_POSE_TIME
+		_sfx(&"feature"))
 	run.combo.connect(func(n: int) -> void: _popup(run.duck_pos + Vector2(0, -24), "TRIPLE FIX" if n == 3 else "%dx FIX" % n))
+	run.level_up.connect(func(_l: int) -> void: _sfx(&"build_passed"))
+	run.bounced.connect(func() -> void: _sfx(&"notification"))
+	run.finished.connect(func(_s: int, cause: StringName) -> void:
+		if cause == &"workday_over":
+			_sfx(&"workday_over"))
 	run.level_up.connect(func(_l: int) -> void: _popup(run.duck_pos + Vector2(0, -32), "BUILD PASSED"))
 	run.life_lost.connect(_on_life_lost)
 	run.finished.connect(func(score: int, cause: StringName) -> void: run_finished.emit(score, cause))
@@ -81,6 +96,9 @@ func start(tuning: Tuning, seed_value: int) -> void:
 	_hit_stop_left = 0.0
 	_quack_pose_left = 0.0
 	_eat_pose_left = 0.0
+	_last_fill = 0.0
+	_eat_streak = 0
+	_warned.clear()
 	_hurt_pose_left = 0.0
 	_rng.seed = seed_value
 	_build_code_rows(seed_value)
@@ -127,6 +145,7 @@ func _physics_process(delta: float) -> void:
 			_facing = signf(move.x)
 		_moving = move.length() > 0.2
 		run.step(delta, move, input["quack"])
+		_sound_watch(delta)
 	queue_redraw()
 	_hud.queue_redraw()
 
@@ -139,6 +158,15 @@ func _age(list: Array[Dictionary], delta: float, life: float) -> void:
 
 
 func _on_quacked(pos: Vector2, radius: float, knocked: int) -> void:
+	var t := run.tuning
+	if radius <= t.quack_radius_min + 0.01 and _last_fill >= 1.0:
+		_sfx(&"squeak")
+	elif radius >= (t.quack_radius_min + t.quack_radius_max) * 0.5:
+		_sfx(&"quack_big")
+	else:
+		_sfx(&"quack_small", _rng.randf_range(0.95, 1.08))
+	if knocked > 0:
+		_sfx(&"knock", _rng.randf_range(0.9, 1.1))
 	_rings.append({"pos": pos, "radius": radius, "age": 0.0})
 	_quack_pose_left = QUACK_POSE_TIME
 	_trauma = minf(1.0, _trauma + 0.3 + 0.15 * knocked)
@@ -155,11 +183,31 @@ func _on_quacked(pos: Vector2, radius: float, knocked: int) -> void:
 		})
 
 
+func _sfx(name: StringName, pitch := 1.0) -> void:
+	if sound != null:
+		sound.play(name, pitch)
+
+
+## Sounds that come from state rather than signals: the charge starting and a
+## cursor warning appearing at the edge.
+func _sound_watch(delta: float) -> void:
+	var fill := run.charge.fill()
+	if fill > 0.0 and _last_fill <= 0.0:
+		_sfx(&"charge")
+	_last_fill = fill
+	_eat_streak_left = maxf(0.0, _eat_streak_left - delta)
+	for d: DrifterState in run.drifters:
+		if d.kind == DrifterState.Kind.CURSOR and d.warn_left > 0.0 and not _warned.has(d.get_instance_id()):
+			_warned[d.get_instance_id()] = true
+			_sfx(&"warning")
+
+
 func glyph_count() -> int:
 	return _glyphs.size()
 
 
 func _on_life_lost(cause: StringName) -> void:
+	_sfx(&"build_failed" if cause == &"build_failed" else &"hurt")
 	_hurt_pose_left = HURT_POSE_TIME
 	_popup(run.duck_pos + Vector2(0, -24), "BUILD FAILED" if cause == &"build_failed" else "POP!")
 

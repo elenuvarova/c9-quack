@@ -15,6 +15,8 @@ var arena: Arena
 var _last_run: Run
 var _view: Node2D
 var _current_input := {"move": Vector2.ZERO, "quack": false}
+var _sound: Sound
+var _last_name := ""
 var _quack_blocked := false
 var _lives_lost: Array[StringName] = []
 
@@ -28,6 +30,8 @@ func _ready() -> void:
 		get_tree().change_scene_to_file.call_deferred("res://scenes/dev/screens_preview.tscn")
 		return
 	Controls.ensure()
+	_sound = Sound.new()
+	add_child(_sound)
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	tuning = tuning.duplicate(true) as Tuning
 	scores = Scores.new()
@@ -58,6 +62,11 @@ func _process(delta: float) -> void:
 		_current_input["quack"] = false
 		if not bool(input.get("quack", false)):
 			_quack_blocked = false
+	if flow.screen == BoothFlow.Screen.NAME and flow.picker != null:
+		var now := flow.picker.name() + str(flow.picker.slot)
+		if now != _last_name:
+			_sound.play(&"blip")
+			_last_name = now
 	if is_instance_valid(_view):
 		_view.queue_redraw()
 
@@ -78,6 +87,8 @@ func _on_screen_changed(next: BoothFlow.Screen) -> void:
 
 func _show_screen(next: BoothFlow.Screen) -> void:
 	_clear_view()
+	# Music only while playing: an attract screen that plays music all day wears a booth down.
+	_sound.music(next == BoothFlow.Screen.PLAY)
 	match next:
 		BoothFlow.Screen.ATTRACT:
 			_last_run = null
@@ -88,7 +99,8 @@ func _show_screen(next: BoothFlow.Screen) -> void:
 		BoothFlow.Screen.PLAY:
 			_last_run = null
 			_lives_lost.clear()
-			_replace_arena()
+			_sound.play(&"confirm")
+			_replace_arena(true)
 			arena.run.life_lost.connect(func(cause: StringName) -> void: _lives_lost.append(cause))
 		BoothFlow.Screen.RESULT:
 			_clear_arena()
@@ -101,6 +113,7 @@ func _show_screen(next: BoothFlow.Screen) -> void:
 			_clear_arena()
 			var name_entry := NameEntry.new()
 			name_entry.picker = flow.picker
+			_last_name = flow.picker.name() + str(flow.picker.slot)
 			_set_view(name_entry)
 		BoothFlow.Screen.BOARD:
 			_clear_arena()
@@ -111,10 +124,12 @@ func _show_screen(next: BoothFlow.Screen) -> void:
 			_set_view(board)
 
 
-func _replace_arena() -> void:
+func _replace_arena(with_sound := false) -> void:
 	_clear_arena()
 	arena = load("res://scenes/game/arena.tscn").instantiate() as Arena
 	arena.input_source = _read_arena_input
+	if with_sound:
+		arena.sound = _sound
 	_arena_slot.add_child(arena)
 	arena.start(tuning, randi())
 	arena.run_finished.connect(_on_run_finished)
@@ -142,6 +157,7 @@ func _read_arena_input() -> Dictionary:
 
 
 func _on_name_confirmed(name: String, score: int) -> void:
+	_sound.play(&"confirm")
 	flow.last_rank = scores.submit(name, score)
 
 
