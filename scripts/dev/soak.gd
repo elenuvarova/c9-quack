@@ -77,6 +77,16 @@ static func leaks(warm: Array, last: Dictionary) -> PackedStringArray:
 	return out
 
 
+## Fast and hours runs keep separate files, so one started while the other
+## runs does not wipe its log, scores or settings.
+static func log_for(hours_: float) -> String:
+	return "user://%s.log" % _prefix(hours_)
+
+
+static func _prefix(hours_: float) -> String:
+	return "soak_hours" if hours_ > 0.0 else "soak"
+
+
 ## Runs between samples: every 100 at high speed, every 5 at normal speed
 ## (two hours are only ~45 runs).
 static func sample_interval(hours_: float) -> int:
@@ -97,6 +107,11 @@ func _ready() -> void:
 		runs_target = args["runs"]
 		hours = args["hours"]
 		sample_every = sample_interval(hours)
+		var prefix := _prefix(hours)
+		log_path = log_for(hours)
+		scores_path = "user://%s_scores.json" % prefix
+		sessions_path = "user://%s_sessions.csv" % prefix
+		booth_path = "user://%s_booth.cfg" % prefix
 	_started_usec = Time.get_ticks_usec()
 	for path in [log_path, scores_path, sessions_path, booth_path]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

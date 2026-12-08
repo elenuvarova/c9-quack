@@ -64,6 +64,12 @@ func test_hours_mode_samples_often_enough_to_compare_halves() -> void:
 	assert_int(Soak.sample_interval(2.0)).is_equal(5)
 
 
+func test_hours_mode_keeps_its_own_log() -> void:
+	# A fast soak started meanwhile must not wipe a long run's log.
+	assert_str(Soak.log_for(0.0)).is_equal("user://soak.log")
+	assert_str(Soak.log_for(2.0)).is_equal("user://soak_hours.log")
+
+
 func test_log_line_has_every_count() -> void:
 	var line := Soak.format_sample(_sample(100, 57, 900, 0))
 	assert_str(line).is_equal("run=100 nodes=57 objects=900 orphans=0 resources=40 memory_mb=50.0 seconds=12.5")

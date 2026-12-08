@@ -3,7 +3,8 @@
 # object counts after the first and the last run must match.
 # Usage: tools/soak.sh [runs]        fast mode, default 1000 runs
 #        tools/soak.sh --hours N     normal speed for N hours, frame times logged
-# Log: user://soak.log (macOS: ~/Library/Application Support/Godot/app_userdata/Quack/soak.log)
+# Log: user://soak.log, or soak_hours.log for --hours
+# (macOS: ~/Library/Application Support/Godot/app_userdata/Quack/)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 GODOT="${GODOT_BIN:-godot}"
