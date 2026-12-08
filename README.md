@@ -33,6 +33,16 @@ tools/test.sh
 
 Runs every suite under `tests/` headless and exits non-zero on failure. Set `GODOT_BIN` if `godot` is not on your `PATH`.
 
+## Soak
+
+```
+tools/soak.sh            # the bot plays 1000 runs at high speed, headless
+tools/soak.sh 50         # any number of runs
+tools/soak.sh --hours 2  # normal speed, frame times logged
+```
+
+Samples node and object counts after the first run and every 100 runs, and exits non-zero if the last sample is above the first half's peak (sounds load the first time they play, so early runs climb a little). Log: `soak.log` in the Godot user folder. Plays on its own score and settings files, so the booth's leaderboard is never touched.
+
 ## Build
 
 ```
