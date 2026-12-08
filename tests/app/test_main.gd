@@ -49,6 +49,15 @@ func test_button_starts_a_run() -> void:
 	assert_object(m.arena.run).is_not_null()
 
 
+func test_demo_pilot_starts_and_plays() -> void:
+	var m := _main()
+	m.use_demo_pilot()
+	for i in 180:
+		m._process(DT)
+	assert_int(m.screen).is_equal(Main.Screen.PLAY)
+	assert_object(m.arena.run).is_not_null()
+
+
 func test_end_of_run_shows_the_score_and_logs_it() -> void:
 	var m := _main()
 	_tap(m)

@@ -15,6 +15,7 @@ var session_log_path := "user://sessions.csv"
 var tuning: Tuning = preload("res://data/tuning.tres")
 ## Returns {"move": Vector2, "quack": bool}. --demo swaps in an autopilot.
 var input_source: Callable = Controls.read
+var _pilot: DemoPilot
 
 var _screen_time := 0.0
 var _was_pressed := true # a button held at launch must be released first
@@ -28,12 +29,17 @@ func _ready() -> void:
 	Controls.ensure()
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	if "--demo" in OS.get_cmdline_user_args():
-		input_source = DemoPilot.new().read
-		_was_pressed = false
+		use_demo_pilot()
 	arena.input_source = func() -> Dictionary: return input_source.call()
 	arena.run_finished.connect(_on_run_finished)
 	_overlay.draw.connect(_draw_overlay)
 	_show(Screen.TITLE)
+
+
+func use_demo_pilot() -> void:
+	_pilot = DemoPilot.new()
+	input_source = _pilot.read
+	_was_pressed = false
 
 
 func _process(delta: float) -> void:
