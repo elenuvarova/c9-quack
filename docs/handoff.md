@@ -79,6 +79,8 @@ All of these sit in `Tuning` and are for the playtest to settle.
 
 ## Honest gaps
 
+- **Fullscreen (8 Dec) is checked by tests only.** Exported desktop builds open full screen (`BoothConfig.fullscreen`, default on; operator menu → Fullscreen). Nobody has seen it on a real screen yet, nor switching monitors while full screen (`Main._apply_window` drops to a window, moves, then goes full screen again). The 9-row operator menu fits by arithmetic (last row y 148, help line 160, panel bottom 166) but no frame of it was captured. Elena checks both when she runs the build.
+
 - No human has played the game in this session. The local CSV summary returned one existing 134-second run, but its provenance is unknown; do not treat it as the 13 Dec playtest.
 - `Hud.clock_text` was tested after it was written; that test was never seen failing.
 - No final review of the whole branch has been done yet. Do one before merging into `main`.

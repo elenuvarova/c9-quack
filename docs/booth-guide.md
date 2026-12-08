@@ -4,7 +4,7 @@ One page for whoever runs the booth.
 
 ## Start
 
-1. Plug in the keyboard or gamepad, then start Quack (macOS: `Quack.app`; Windows: `Quack.exe`). It opens on the attract screen in a 1920×1080 window; on a 1080p monitor drag it into place or use the system's full-screen button.
+1. Plug in the keyboard or gamepad, then start Quack (macOS: `Quack.app`; Windows: `Quack.exe`). It opens full screen on the attract screen. To get a window instead, turn off Fullscreen in the operator menu.
 2. Players press the big button (Space, Enter, Z, or gamepad A/B) to start. Arrows or the stick walk; hold the button and let go to quack.
 3. A run lasts up to 2:30. After it: the result log, three letters for the top ten, today's leaderboard, then back to attract. Nothing needs resetting between players.
 
@@ -22,6 +22,7 @@ Hold **Esc** for **2 seconds**. The game pauses. Arrows choose and change, the b
 | Quack button | "Hold and let go" (default), or "press to start, press to quack" for players who cannot hold a button. |
 | Run length | 1:00, 1:30, 2:00 or 2:30. Shorter runs move a long queue faster. Takes effect at once, including a run in progress. |
 | Display | Which monitor the game uses, when more than one is connected. |
+| Fullscreen | On by default. Off gives a 1920×1080 window, e.g. to reach the desktop. |
 | Reset scores | Clears the whole leaderboard. Press twice to confirm. |
 
 ## Where files live

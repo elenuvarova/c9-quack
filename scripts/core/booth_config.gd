@@ -18,6 +18,8 @@ var toggle_hold := false
 var run_cap := 150.0
 ## Which monitor the game window uses (desktop only).
 var screen := 0
+## Full screen in exported desktop builds, so the booth shows no window frame.
+var fullscreen := true
 
 
 func step_volume(direction: int) -> void:
@@ -43,6 +45,7 @@ func save(path := PATH) -> Error:
 	f.set_value("booth", "toggle_hold", toggle_hold)
 	f.set_value("booth", "run_cap", run_cap)
 	f.set_value("booth", "screen", screen)
+	f.set_value("booth", "fullscreen", fullscreen)
 	return f.save(path)
 
 
@@ -60,6 +63,7 @@ static func load_from(path := PATH) -> BoothConfig:
 	var cap := _num(f.get_value("booth", "run_cap", c.run_cap), c.run_cap)
 	c.run_cap = cap if RUN_CAPS.has(cap) else 150.0
 	c.screen = maxi(int(_num(f.get_value("booth", "screen", c.screen), c.screen)), 0)
+	c.fullscreen = _flag(f.get_value("booth", "fullscreen", c.fullscreen), c.fullscreen)
 	return c
 
 
@@ -69,6 +73,14 @@ static func _num(v: Variant, fallback: float) -> float:
 
 static func _flag(v: Variant, fallback: bool) -> bool:
 	return v if v is bool else fallback
+
+
+## The window mode to set, or -1 to leave the window alone: only exported
+## desktop builds go full screen, never the editor, the tests or the web.
+static func window_mode(full: bool, is_exported: bool, is_web: bool) -> int:
+	if not is_exported or is_web:
+		return -1
+	return DisplayServer.WINDOW_MODE_FULLSCREEN if full else DisplayServer.WINDOW_MODE_WINDOWED
 
 
 ## "2:30" for 150 s.

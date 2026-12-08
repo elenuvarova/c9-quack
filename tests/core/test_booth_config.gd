@@ -14,6 +14,7 @@ func test_defaults_suit_a_booth() -> void:
 	assert_float(c.run_cap).is_equal(150.0)
 	assert_bool(c.toggle_hold).is_false()
 	assert_bool(c.shake).is_true()
+	assert_bool(c.fullscreen).is_true()
 
 
 func test_volume_steps_stay_between_zero_and_one() -> void:
@@ -43,6 +44,7 @@ func test_screen_stays_within_the_monitors() -> void:
 	assert_int(c.screen).is_equal(1)
 	c.step_screen(1, 1)
 	assert_int(c.screen).is_equal(0)
+	assert_bool(c.fullscreen).is_true()
 
 
 func test_file_round_trips() -> void:
@@ -53,6 +55,7 @@ func test_file_round_trips() -> void:
 	c.toggle_hold = true
 	c.run_cap = 90.0
 	c.screen = 1
+	c.fullscreen = false
 	assert_int(c.save(PATH)).is_equal(OK)
 	var back := BoothConfig.load_from(PATH)
 	assert_float(back.volume).is_equal_approx(0.3, 0.0001)
@@ -61,6 +64,7 @@ func test_file_round_trips() -> void:
 	assert_bool(back.toggle_hold).is_true()
 	assert_float(back.run_cap).is_equal(90.0)
 	assert_int(back.screen).is_equal(1)
+	assert_bool(back.fullscreen).is_false()
 
 
 func test_missing_or_broken_file_gives_defaults() -> void:
@@ -77,9 +81,23 @@ func test_bad_values_are_pulled_back_into_range() -> void:
 	f.set_value("booth", "run_cap", 999.0)
 	f.set_value("booth", "music", "yes")
 	f.set_value("booth", "screen", -3)
+	f.set_value("booth", "fullscreen", 0)
 	f.save(PATH)
 	var c := BoothConfig.load_from(PATH)
 	assert_float(c.volume).is_equal(1.0)
 	assert_float(c.run_cap).is_equal(150.0)
 	assert_bool(c.music).is_true()
 	assert_int(c.screen).is_equal(0)
+	assert_bool(c.fullscreen).is_true()
+
+
+func test_window_mode_only_changes_in_desktop_builds() -> void:
+	var full := DisplayServer.WINDOW_MODE_FULLSCREEN
+	var windowed := DisplayServer.WINDOW_MODE_WINDOWED
+	# Exported desktop build: follows the setting.
+	assert_int(BoothConfig.window_mode(true, true, false)).is_equal(full)
+	assert_int(BoothConfig.window_mode(false, true, false)).is_equal(windowed)
+	# Run from the editor or tests, or on the web: leave the window alone.
+	assert_int(BoothConfig.window_mode(true, false, false)).is_equal(-1)
+	assert_int(BoothConfig.window_mode(true, true, true)).is_equal(-1)
+	assert_int(BoothConfig.window_mode(false, false, true)).is_equal(-1)

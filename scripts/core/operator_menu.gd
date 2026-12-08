@@ -3,7 +3,7 @@ extends RefCounted
 ## The operator menu as plain state: which item is selected and what the
 ## arrows and the button do. The view only draws it.
 
-enum Item { VOLUME, MUSIC, SHAKE, HOLD, RUN_CAP, SCREEN, RESET, CLOSE }
+enum Item { VOLUME, MUSIC, SHAKE, HOLD, RUN_CAP, SCREEN, FULLSCREEN, RESET, CLOSE }
 
 var config: BoothConfig
 var screen_count := 1
@@ -57,6 +57,8 @@ func _change(direction: int) -> bool:
 			config.step_run_cap(direction)
 		Item.SCREEN:
 			config.step_screen(direction, screen_count)
+		Item.FULLSCREEN:
+			config.fullscreen = not config.fullscreen
 		_:
 			return false
 	return true
@@ -72,7 +74,7 @@ func _activate() -> StringName:
 			return &""
 		Item.CLOSE:
 			return &"close"
-		Item.MUSIC, Item.SHAKE, Item.HOLD:
+		Item.MUSIC, Item.SHAKE, Item.HOLD, Item.FULLSCREEN:
 			_change(1)
 			return &"changed"
 	return &""
@@ -88,6 +90,7 @@ func rows() -> Array:
 		["Quack button", "press to start, press to quack" if c.toggle_hold else "hold and let go"],
 		["Run length", BoothConfig.cap_text(c.run_cap)],
 		["Display", "screen %d of %d" % [c.screen + 1, screen_count]],
+		["Fullscreen", "on" if c.fullscreen else "off"],
 		["Reset scores", "press again to confirm" if reset_armed else "all scores"],
 		["Close", ""],
 	]

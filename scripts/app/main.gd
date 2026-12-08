@@ -157,9 +157,22 @@ func _apply_booth() -> void:
 	_hold.enabled = booth.toggle_hold
 	if is_instance_valid(arena):
 		arena.shake_enabled = booth.shake
-	if not OS.has_feature("web") and booth.screen < DisplayServer.get_screen_count():
-		if DisplayServer.window_get_current_screen() != booth.screen:
-			DisplayServer.window_set_current_screen(booth.screen)
+	_apply_window()
+
+
+## Monitor and full screen. Moving a full-screen window to another monitor
+## is unreliable, so drop to a window, move it, then go full screen again.
+func _apply_window() -> void:
+	if OS.has_feature("web") or DisplayServer.get_name() == "headless":
+		return
+	var mode := BoothConfig.window_mode(booth.fullscreen, OS.has_feature("template"), false)
+	var move := booth.screen < DisplayServer.get_screen_count() and DisplayServer.window_get_current_screen() != booth.screen
+	if move:
+		if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_WINDOWED:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		DisplayServer.window_set_current_screen(booth.screen)
+	if mode >= 0 and DisplayServer.window_get_mode() != mode:
+		DisplayServer.window_set_mode(mode)
 
 
 func _on_run_finished(score: int, cause: StringName) -> void:

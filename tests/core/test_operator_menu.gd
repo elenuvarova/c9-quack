@@ -54,3 +54,15 @@ func test_close_item_closes() -> void:
 
 func test_every_item_has_a_row() -> void:
 	assert_int(_menu().rows().size()).is_equal(OperatorMenu.Item.size())
+
+
+func test_fullscreen_item_toggles_and_shows_its_state() -> void:
+	var m := _menu()
+	m.selected = OperatorMenu.Item.FULLSCREEN
+	assert_str(m.rows()[OperatorMenu.Item.FULLSCREEN][0]).is_equal("Fullscreen")
+	assert_str(m.rows()[OperatorMenu.Item.FULLSCREEN][1]).is_equal("on")
+	assert_str(String(m.tick(Vector2.RIGHT, false))).is_equal("changed")
+	assert_bool(m.config.fullscreen).is_false()
+	m.tick(Vector2.ZERO, false)
+	assert_str(String(m.tick(Vector2.ZERO, true))).is_equal("changed")
+	assert_bool(m.config.fullscreen).is_true()
