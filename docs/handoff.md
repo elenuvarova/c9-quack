@@ -1,6 +1,6 @@
 # Handoff: 8 Dec 2026, from Claude (Air in Rider) to Junie
 
-Branch `proto/greybox` started with 13 commits at the original handoff. No work has been merged into `main` or pushed. The bug-look work had **86/86 green**; after adding the optional duck sketch slot, `tools/test.sh` gives **88/88 green** and the arena suite gives **8/8 green**.
+Branch `proto/greybox` started with 13 commits at the original handoff. No work has been merged into `main` or pushed. The bug-look work had **86/86 green**; after the duck sketch slot, **88/88**; after T8, the full `tools/test.sh` suite gives **99/99 green**.
 
 The approved plan is `docs/plan.ru.md` (in Russian; Elena approved it on 8 Dec). The game rules are `docs/design.md`. Your working rules are `.junie/guidelines.md`. Everything you need from the plan is restated below in English.
 
@@ -32,6 +32,7 @@ The approved plan is `docs/plan.ru.md` (in Russian; Elena approved it on 8 Dec).
 | T5 | Grey-box arena with a programmer duck in glasses and a hoodie; optional sketch loader with shape fallback; HUD with a 09:00→18:00 workday clock; controls registered from code | `scripts/game/arena.gd`, `scripts/game/palette.gd`, `scripts/ui/hud.gd`, `scripts/app/controls.gd` |
 | T6 | Loop title → play → score → again; per-run CSV log; `quack_eats` playtest switch; `--demo` autopilot (now holds a live pilot reference) | `scripts/app/main.gd`, `scripts/app/session_log.gd`, `scripts/app/demo_pilot.gd` |
 | T7 prep | Web and macOS exports built; playtest sheet and CSV summary utility ready | `build/web/index.html`, `build/macos/Quack.zip`, `docs/playtest.md`, `tools/sessions_report.gd` |
+| T8 | Persistent local leaderboard: sorted, cleaned to three letters, capped at 100; corrupt data gives an empty table; atomic temp-file replacement | `scripts/core/score_table.gd`, `scripts/app/scores.gd`, `user://scores.json` |
 
 ## Not done yet (start here)
 
@@ -43,9 +44,7 @@ The approved plan is `docs/plan.ru.md` (in Russian; Elena approved it on 8 Dec).
 ## Stage 2 (in progress since 8 Dec), in order
 
 - **Step 2, duck sketch slot (8 Dec):** `Arena` loads `assets/sprites/sketch/duck.png` once if it exists, mirrors it to face movement, scales it with duck radius and quack charge, and keeps the existing shape drawing as fallback. Tests cover a missing image and the expected sizes. PixelLab was unavailable to Junie, so the PNG and contact sheet do not exist yet; see `docs/img/probe-2/README.md` for the prompt and the two ways to get the files. Remove any temporary sketch before submission.
-- **T8 `ScoreTable` + `Scores`.** Both are ordinary objects created by `Main`; no autoloads.
-  - API: `submit(name, score, unix_time) -> int` (rank), `top(n, since_unix := 0) -> Array[Dictionary]`, `qualifies(score, n := 10) -> bool`, `to_json()`, `static from_json(text)`. Keep at most 100 entries. Write through a temp file plus rename to `user://scores.json`.
-  - Tests: sorted descending, with the earlier entry first on a tie; names forced to three letters A–Z; garbage or empty JSON gives an empty table; trimmed to 100.
+- **T8 complete (8 Dec):** `ScoreTable` owns sorting, qualification, local-day filtering and JSON data; `Scores` reads and writes `user://scores.json` through `.tmp` plus rename. They are ordinary objects, not autoloads. Disk failures leave the in-memory table usable. Tests cover earlier-first ties, A–Z names, malformed JSON, 100-entry cap, date filtering, qualifying scores, timezone offsets, reload and temp-file cleanup.
 - **T9 Full screens.**
   - Flow: ATTRACT → PLAY → RESULT (logbook page with the eaten bugs taped in) → NAME (only if top 10; three letters, picked with the arrows) → BOARD → ATTRACT.
   - 15 s without input on any screen returns to ATTRACT. A run ending with `&"idle"` skips the name.
