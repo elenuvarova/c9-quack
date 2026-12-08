@@ -26,6 +26,8 @@ var _last_name := ""
 var _quack_blocked := false
 var _lives_lost: Array[StringName] = []
 var booth: BoothConfig
+## The leaderboard window on a second monitor (or the board inline on attract).
+var board: Booth
 var _hold := HoldToggle.new()
 var _menu: OperatorMenu
 var _menu_view: OperatorMenuView
@@ -60,6 +62,15 @@ func _ready() -> void:
 	flow.name_confirmed.connect(_on_name_confirmed)
 	if "--demo" in OS.get_cmdline_user_args():
 		use_duck_bot()
+	board = Booth.new()
+	board.flow = flow
+	board.scores = scores
+	board.force_window = "--board-window" in OS.get_cmdline_user_args()
+	# Like full screen: only exported desktop builds open the window, so the
+	# editor, tests and the soak never pop one up.
+	board.window_allowed = (OS.has_feature("template") or board.force_window) \
+		and not OS.has_feature("web") and DisplayServer.get_name() != "headless"
+	add_child(board)
 	_apply_booth()
 	_show_screen(flow.screen)
 
@@ -97,6 +108,9 @@ func _process(delta: float) -> void:
 			_last_name = now
 	if is_instance_valid(_view):
 		_view.queue_redraw()
+	var playing := flow.screen == BoothFlow.Screen.PLAY and is_instance_valid(arena) and arena.run != null
+	board.live_score = arena.run.score if playing else -1
+	board.last_rank = flow.last_rank
 
 
 ## Hold Esc for two seconds to open the operator menu; while it is open the

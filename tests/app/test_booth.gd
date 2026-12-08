@@ -1,0 +1,85 @@
+extends GdUnitTestSuite
+## Where the leaderboard lives: its own window on a second monitor, or inside
+## the attract screen when there is one monitor, on the web, or in dev runs.
+
+var _screens := 2
+
+
+func _booth(allowed := true) -> Booth:
+	var table := ScoreTable.new()
+	table.submit("ELE", 31, 100)
+	var scores := Scores.new()
+	scores.table = table
+	var b: Booth = auto_free(Booth.new())
+	b.flow = BoothFlow.new(Tuning.new(), table)
+	b.scores = scores
+	b.window_allowed = allowed
+	b.screen_count_source = func() -> int: return _screens
+	b.game_screen_source = func() -> int: return 0
+	add_child(b)
+	return b
+
+
+func test_board_mode_needs_two_screens_and_a_desktop() -> void:
+	assert_int(Booth.board_mode(1, false)).is_equal(Booth.BoardMode.INLINE)
+	assert_int(Booth.board_mode(2, true)).is_equal(Booth.BoardMode.INLINE)
+	assert_int(Booth.board_mode(2, false)).is_equal(Booth.BoardMode.WINDOW)
+	assert_int(Booth.board_mode(3, false)).is_equal(Booth.BoardMode.WINDOW)
+
+
+func test_board_goes_on_the_screen_after_the_game() -> void:
+	assert_int(Booth.board_screen(0, 2)).is_equal(1)
+	assert_int(Booth.board_screen(1, 2)).is_equal(0)
+	assert_int(Booth.board_screen(0, 3)).is_equal(1)
+	assert_int(Booth.board_screen(2, 3)).is_equal(0)
+
+
+func test_two_screens_open_the_window_and_take_the_board_off_attract() -> void:
+	_screens = 2
+	var b := _booth()
+	b.refresh()
+	assert_int(b.mode).is_equal(Booth.BoardMode.WINDOW)
+	assert_bool(b.flow.inline_board).is_false()
+	assert_bool(is_instance_valid(b.window)).is_true()
+
+
+func test_unplugging_and_replugging_the_monitor_moves_the_board() -> void:
+	_screens = 2
+	var b := _booth()
+	b.refresh()
+	var first := b.window
+	_screens = 1
+	b.refresh()
+	assert_int(b.mode).is_equal(Booth.BoardMode.INLINE)
+	assert_bool(b.flow.inline_board).is_true()
+	assert_object(b.window).is_null()
+	await get_tree().process_frame
+	assert_bool(is_instance_valid(first)).is_false()
+	_screens = 2
+	b.refresh()
+	assert_int(b.mode).is_equal(Booth.BoardMode.WINDOW)
+	assert_bool(b.flow.inline_board).is_false()
+	assert_bool(is_instance_valid(b.window)).is_true()
+
+
+func test_dev_runs_and_tests_keep_the_board_inline() -> void:
+	_screens = 2
+	var b := _booth(false)
+	b.refresh()
+	assert_int(b.mode).is_equal(Booth.BoardMode.INLINE)
+	assert_bool(b.flow.inline_board).is_true()
+	assert_object(b.window).is_null()
+
+
+func test_window_board_shows_the_live_score_only_while_playing() -> void:
+	_screens = 2
+	var b := _booth()
+	b.refresh()
+	b.live_score = 12
+	b.last_rank = 3
+	b._process(0.016)
+	var board := b.board_view()
+	assert_int(board.live_score).is_equal(12)
+	assert_int(board.last_rank).is_equal(3)
+	assert_int(board.footer).is_equal(Leaderboard.Footer.LIVE)
+	assert_object(board.table).is_same(b.scores.table)

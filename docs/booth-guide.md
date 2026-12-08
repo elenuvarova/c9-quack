@@ -10,6 +10,8 @@ One page for whoever runs the booth.
 
 If nobody touches the game for 20 seconds, the run ends and the booth returns to attract by itself.
 
+**Second monitor.** Connect one and the leaderboard opens on it full screen by itself: today's top ten, the all-time best and the score of the run in progress. It sits on the monitor after the game's (Display in the operator menu picks the game's). Unplug it and the board moves back into the attract screen, every 12 seconds; plug it back in and the window returns within a second. With one monitor that is the only place it shows.
+
 ## Operator menu
 
 Hold **Esc** for **2 seconds**. The game pauses. Arrows choose and change, the button selects, Esc closes. Changes are saved at once to `booth.cfg` and survive restarts.

@@ -111,6 +111,19 @@ func test_attract_view_gets_the_scores_for_its_inline_board() -> void:
 	assert_object(view.get("scores")).is_same(m.scores)
 
 
+func test_dev_runs_keep_the_board_inline_and_feed_it_the_live_score() -> void:
+	var m := _main()
+	assert_bool(m.board.window_allowed).is_false()
+	m.board.refresh()
+	assert_object(m.board.window).is_null()
+	assert_bool(_flow(m).inline_board).is_true()
+	assert_int(m.board.live_score).is_equal(-1)
+	_tap(m)
+	m.arena.run.score = 7
+	m._process(DT)
+	assert_int(m.board.live_score).is_equal(7)
+
+
 func test_attract_arena_starts_over_when_its_run_ends() -> void:
 	var m := _main()
 	var first := m.arena

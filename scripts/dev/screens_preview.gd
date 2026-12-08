@@ -53,6 +53,13 @@ func _ready() -> void:
 			v.last_rank = 3
 			return v,
 		func() -> Node2D:
+			# The second-monitor board while someone is playing.
+			var v := Leaderboard.new()
+			v.table = table
+			v.footer = Leaderboard.Footer.LIVE
+			v.live_score = 14
+			return v,
+		func() -> Node2D:
 			var v := OperatorMenuView.new()
 			v.menu = OperatorMenu.new(BoothConfig.new(), 2)
 			v.menu.selected = OperatorMenu.Item.RUN_CAP
