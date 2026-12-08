@@ -34,7 +34,7 @@ extends Resource
 @export var spawn_interval_step: float = 0.04
 ## Fastest arrival rate.
 @export var spawn_interval_min: float = 0.35
-## Shares of moth / feature / cursor / notification, one row per level 1..5 (5 = every later level).
+## Shares of bug / feature / cursor / notification, one row per level 1..5 (5 = every later level).
 @export var kind_weights: Array[PackedInt32Array] = [
 	PackedInt32Array([100, 0, 0, 0]),
 	PackedInt32Array([75, 25, 0, 0]),
@@ -44,7 +44,7 @@ extends Resource
 ]
 ## Max angle off straight-in for an arrival (degrees).
 @export var spawn_angle_jitter_deg: float = 18.0
-## Slow, gentle opening: length (s) and speed factor. No large moths in it.
+## Slow, gentle opening: length (s) and speed factor. No large bugs in it.
 @export var opening_time: float = 8.0
 @export var opening_speed: float = 0.6
 ## From this level on, everything gets faster by speedup_per_level each level.
@@ -52,11 +52,11 @@ extends Resource
 @export var speedup_per_level: float = 0.06
 
 @export_group("Cast")
-## Small, medium, large moth.
-@export var moth_radius: PackedFloat32Array = PackedFloat32Array([4.0, 6.0, 8.0])
-@export var moth_value: PackedInt32Array = PackedInt32Array([1, 2, 4])
-@export var moth_speed: PackedFloat32Array = PackedFloat32Array([40.0, 32.0, 24.0])
-@export var moth_size_weights: PackedInt32Array = PackedInt32Array([50, 35, 15])
+## Small, medium, large bug.
+@export var bug_radius: PackedFloat32Array = PackedFloat32Array([4.0, 6.0, 8.0])
+@export var bug_value: PackedInt32Array = PackedInt32Array([1, 2, 4])
+@export var bug_speed: PackedFloat32Array = PackedFloat32Array([40.0, 32.0, 24.0])
+@export var bug_size_weights: PackedInt32Array = PackedInt32Array([50, 35, 15])
 @export var feature_radius: float = 6.0
 @export var feature_speed: float = 36.0
 @export var cursor_radius: float = 6.0
@@ -78,13 +78,13 @@ extends Resource
 @export var bump_speed: float = 120.0
 
 @export_group("Rules")
-## Seconds a knocked-down moth or feature lies on its back.
+## Seconds a knocked-down bug or feature lies on its back.
 @export var stun_time: float = 2.5
 ## Hitbox of hazards as a share of their radius (forgiving).
 @export var hazard_hit_scale: float = 0.8
 ## Reach for food as a share of its radius (generous).
 @export var food_hit_scale: float = 1.2
-## Moths from one quack, all eaten before any wakes, that make a combo.
+## Bugs from one quack, all eaten before any wakes, that make a combo.
 @export var combo_min: int = 3
 ## Hard cap on a run, seconds ("18:00, workday over").
 @export var run_time_cap: float = 150.0
@@ -92,6 +92,6 @@ extends Resource
 @export var idle_limit: float = 20.0
 ## Drifters this far outside the field are removed.
 @export var despawn_margin: float = 24.0
-## Playtest switch: the quack eats everything in its wave at once (moths and
+## Playtest switch: the quack eats everything in its wave at once (bugs and
 ## features), instead of knocking things down to be walked over.
 @export var quack_eats: bool = false

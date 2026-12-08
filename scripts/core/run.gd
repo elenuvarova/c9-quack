@@ -36,7 +36,7 @@ var _bump_vel := Vector2.ZERO
 var _was_held := false
 var _idle := 0.0
 var _spawner: DriftSpawner
-## Moths knocked by one quack: {"moths": Array[DrifterState], "eaten": int}.
+## Bugs knocked by one quack: {"bugs": Array[DrifterState], "eaten": int}.
 var _groups: Array[Dictionary] = []
 
 
@@ -103,13 +103,13 @@ func _handle_quack(dt: float, held: bool) -> void:
 
 func _quack(radius: float) -> void:
 	var knocked := 0
-	var moths: Array[DrifterState] = []
+	var bugs: Array[DrifterState] = []
 	for d in drifters.duplicate():
 		if d.is_airborne() and duck_pos.distance_to(d.pos) <= radius + d.radius:
 			if tuning.quack_eats:
 				knocked += 1
-				if d.kind == DrifterState.Kind.MOTH:
-					_eat_moth(d)
+				if d.kind == DrifterState.Kind.BUG:
+					_eat_bug(d)
 				else:
 					_eat_feature(d)
 				if is_over:
@@ -117,10 +117,10 @@ func _quack(radius: float) -> void:
 				continue
 			d.knock_down(tuning.stun_time)
 			knocked += 1
-			if d.kind == DrifterState.Kind.MOTH:
-				moths.append(d)
-	if moths.size() >= tuning.combo_min:
-		_groups.append({"moths": moths, "eaten": 0})
+			if d.kind == DrifterState.Kind.BUG:
+				bugs.append(d)
+	if bugs.size() >= tuning.combo_min:
+		_groups.append({"bugs": bugs, "eaten": 0})
 	quacked.emit(duck_pos, radius, knocked)
 
 
@@ -151,9 +151,9 @@ func _collide() -> void:
 		if is_over:
 			return
 		match d.kind:
-			DrifterState.Kind.MOTH:
+			DrifterState.Kind.BUG:
 				if d.is_knocked_down() and _touches(d, tuning.food_hit_scale):
-					_eat_moth(d)
+					_eat_bug(d)
 			DrifterState.Kind.FEATURE:
 				if d.is_knocked_down() and grace_left <= 0.0 and _touches(d, tuning.hazard_hit_scale):
 					_eat_feature(d)
@@ -166,7 +166,7 @@ func _collide() -> void:
 					_bump_from(d)
 
 
-func _eat_moth(d: DrifterState) -> void:
+func _eat_bug(d: DrifterState) -> void:
 	drifters.erase(d)
 	score += d.value
 	bug_eaten.emit(d)
@@ -208,19 +208,19 @@ func _lose_life(cause: StringName) -> void:
 
 func _count_for_combo(d: DrifterState) -> void:
 	for g in _groups.duplicate():
-		if g["moths"].has(d):
+		if g["bugs"].has(d):
 			g["eaten"] += 1
-			if g["eaten"] == g["moths"].size():
+			if g["eaten"] == g["bugs"].size():
 				_groups.erase(g)
 				score += g["eaten"]
 				combo.emit(g["eaten"])
 
 
-## A group whose uneaten moth woke up can no longer be a combo.
+## A group whose uneaten bug woke up can no longer be a combo.
 func _drop_woken_groups() -> void:
 	for g in _groups.duplicate():
-		for m: DrifterState in g["moths"]:
-			if m.is_airborne() and drifters.has(m):
+		for bug: DrifterState in g["bugs"]:
+			if bug.is_airborne() and drifters.has(bug):
 				_groups.erase(g)
 				break
 

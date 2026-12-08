@@ -27,13 +27,13 @@ func test_same_seed_same_sequence() -> void:
 		assert_vector(a[i].pos).is_equal(b[i].pos)
 
 
-func test_level_one_is_moths_only() -> void:
+func test_level_one_is_bugs_only() -> void:
 	var kinds := _kinds(_spawn_many(1, 300))
-	assert_array(kinds).contains_same([DrifterState.Kind.MOTH])
+	assert_array(kinds).contains_same([DrifterState.Kind.BUG])
 	assert_array(kinds).not_contains([DrifterState.Kind.FEATURE, DrifterState.Kind.CURSOR, DrifterState.Kind.NOTIFICATION])
 
 
-func test_no_large_moths_in_the_slow_opening() -> void:
+func test_no_large_bugs_in_the_slow_opening() -> void:
 	var list := _spawn_many(1, 200, 7, 2.0)
 	for d in list:
 		assert_int(d.size).is_less(DrifterState.LARGE)
@@ -69,7 +69,7 @@ func test_spawns_start_outside_the_field_heading_in() -> void:
 		assert_float(angle).override_failure_message("angle %.1f" % angle).is_less_equal(20.0)
 
 
-func test_large_moths_are_slower_than_small_ones() -> void:
+func test_large_bugs_are_slower_than_small_ones() -> void:
 	var smalls: Array[float] = []
 	var larges: Array[float] = []
 	for d in _spawn_many(1, 400):
@@ -88,12 +88,12 @@ func test_slow_opening_is_slower_than_later() -> void:
 
 
 func test_level_five_and_up_speeds_up() -> void:
-	var l4 := _spawn_many(4, 300, 9).filter(func(d: DrifterState) -> bool: return d.kind == DrifterState.Kind.MOTH and d.size == DrifterState.SMALL)
-	var l6 := _spawn_many(6, 300, 9).filter(func(d: DrifterState) -> bool: return d.kind == DrifterState.Kind.MOTH and d.size == DrifterState.SMALL)
+	var l4 := _spawn_many(4, 300, 9).filter(func(d: DrifterState) -> bool: return d.kind == DrifterState.Kind.BUG and d.size == DrifterState.SMALL)
+	var l6 := _spawn_many(6, 300, 9).filter(func(d: DrifterState) -> bool: return d.kind == DrifterState.Kind.BUG and d.size == DrifterState.SMALL)
 	assert_float(l6[0].vel.length() / l4[0].vel.length()).is_equal_approx(1.12, 0.001)
 
 
-func test_first_moth_flies_over_the_centre() -> void:
+func test_first_bug_flies_over_the_centre() -> void:
 	var t := Tuning.new()
 	var s := DriftSpawner.new(t, 1)
 	var first: Array[DrifterState] = []
@@ -101,7 +101,7 @@ func test_first_moth_flies_over_the_centre() -> void:
 		first = s.tick(0.1, 1, 0.0)
 	var d := first[0]
 	var centre := t.field.get_center()
-	# Distance from the centre to the moth's straight path.
+	# Distance from the centre to the bug's straight path.
 	var dist := absf(d.vel.normalized().cross(centre - d.pos))
 	assert_float(dist).is_less(2.0)
 
@@ -119,7 +119,7 @@ func test_cursor_waits_at_the_edge_before_moving() -> void:
 
 func test_stunned_drifter_lies_still_then_flies_on_at_old_speed() -> void:
 	var d := DrifterState.new()
-	d.kind = DrifterState.Kind.MOTH
+	d.kind = DrifterState.Kind.BUG
 	d.pos = Vector2(100, 100)
 	d.vel = Vector2(30, 0)
 	d.knock_down(2.5)

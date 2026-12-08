@@ -43,17 +43,17 @@ func _spawn(level: int, elapsed: float) -> DrifterState:
 	var opening := elapsed < _tuning.opening_time
 	if not _first_done:
 		_first_done = true
-		_make_moth(d, DrifterState.SMALL)
+		_make_bug(d, DrifterState.SMALL)
 		_place_across_centre(d, _speed_factor(level, elapsed))
 		return d
 	var row := _tuning.kind_weights[clampi(level, 1, _tuning.kind_weights.size()) - 1]
 	d.kind = _pick(row) as DrifterState.Kind
 	match d.kind:
-		DrifterState.Kind.MOTH:
-			var size := _pick(_tuning.moth_size_weights)
+		DrifterState.Kind.BUG:
+			var size := _pick(_tuning.bug_size_weights)
 			if opening:
 				size = mini(size, DrifterState.MEDIUM)
-			_make_moth(d, size)
+			_make_bug(d, size)
 		DrifterState.Kind.FEATURE:
 			d.radius = _tuning.feature_radius
 			d.vel = Vector2(_tuning.feature_speed, 0)
@@ -68,12 +68,12 @@ func _spawn(level: int, elapsed: float) -> DrifterState:
 	return d
 
 
-func _make_moth(d: DrifterState, size: int) -> void:
-	d.kind = DrifterState.Kind.MOTH
+func _make_bug(d: DrifterState, size: int) -> void:
+	d.kind = DrifterState.Kind.BUG
 	d.size = size
-	d.radius = _tuning.moth_radius[size]
-	d.value = _tuning.moth_value[size]
-	d.vel = Vector2(_tuning.moth_speed[size], 0)
+	d.radius = _tuning.bug_radius[size]
+	d.value = _tuning.bug_value[size]
+	d.vel = Vector2(_tuning.bug_speed[size], 0)
 
 
 ## d.vel.x holds the base speed on entry; this sets position and direction.
@@ -100,7 +100,7 @@ func _place_at_edge(d: DrifterState, speed_factor: float) -> void:
 	d.vel = normal.rotated(jitter) * speed
 
 
-## The very first moth flies straight over the duck's starting spot.
+## The very first bug flies straight over the duck's starting spot.
 func _place_across_centre(d: DrifterState, speed_factor: float) -> void:
 	var f := _tuning.field
 	d.pos = Vector2(f.position.x - d.radius - 1.0, f.get_center().y)

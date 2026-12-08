@@ -1,9 +1,9 @@
 class_name DrifterState
 extends RefCounted
-## One thing crossing the screen in a straight line: a moth (bug), a butterfly
+## One thing crossing the screen in a straight line: a bug, a butterfly
 ## (feature), a mouse cursor or a "Got a minute?" notification.
 
-enum Kind { MOTH, FEATURE, CURSOR, NOTIFICATION }
+enum Kind { BUG, FEATURE, CURSOR, NOTIFICATION }
 
 const SMALL := 0
 const MEDIUM := 1
@@ -12,12 +12,12 @@ const LARGE := 2
 ## Below this, a countdown counts as finished (float sums rarely land on 0).
 const _EPS := 0.0001
 
-var kind: Kind = Kind.MOTH
+var kind: Kind = Kind.BUG
 var size: int = SMALL
 var pos := Vector2.ZERO
 var vel := Vector2.ZERO
 var radius := 4.0
-## Points for a moth.
+## Points for a bug.
 var value := 1
 ## Seconds left lying knocked down.
 var stun_left := 0.0
@@ -25,10 +25,10 @@ var stun_left := 0.0
 var warn_left := 0.0
 
 
-## Moths and features fly until a quack knocks them down. Cursors and
+## Bugs and features fly until a quack knocks them down. Cursors and
 ## notifications are on the ground all the time.
 func is_airborne() -> bool:
-	return (kind == Kind.MOTH or kind == Kind.FEATURE) and stun_left <= 0.0
+	return (kind == Kind.BUG or kind == Kind.FEATURE) and stun_left <= 0.0
 
 
 func is_knocked_down() -> bool:

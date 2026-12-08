@@ -171,7 +171,7 @@ func _outlined_ellipse(at: Vector2, radii: Vector2, fill: Color) -> void:
 
 func _draw_drifter(d: DrifterState) -> void:
 	match d.kind:
-		DrifterState.Kind.MOTH:
+		DrifterState.Kind.BUG:
 			_draw_beetle(d)
 		DrifterState.Kind.FEATURE:
 			_draw_winged(d, Palette.FEATURE, Palette.WHITE)

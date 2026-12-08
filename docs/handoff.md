@@ -37,12 +37,12 @@ The approved plan is `docs/plan.ru.md` (in Russian; Elena approved it on 8 Dec).
 
 1. **Finish looking at the game.** The `--demo` pilot's lifetime bug is fixed and covered by `test_demo_pilot_starts_and_plays`. Elena looked at the first programmer duck (a round blob with sunglasses) and rejected it: it did not read as a duck, and the moths did not read as moths. The duck is now a side-view bath duck in glasses and a purple hoodie that faces where it walks; the bugs are green beetles that lie on their backs kicking six legs when knocked down. See `docs/img/greybox-2026-12-08.png` (4x zoom). Frames show the quack ring reads well. Still to check: notification text (not seen in sampled frames), and the level-1 duck (r 7) looks small next to big beetles, which is a `Tuning` question for the playtest. To record more frames without playing, run `godot --path . --write-movie /tmp/quack/f.png --fixed-fps 30 --quit-after 900 -- --demo`.
 2. **Run T7's playtest.** The web and macOS exports are built, `docs/playtest.md` is ready, and `tools/sessions_report.gd` prints the median duration and causes of lost lives from `user://sessions.csv`. Elena still needs to play five runs, then test with one or two people who do not usually play games. On macOS the log is `~/Library/Application Support/Godot/app_userdata/Quack/sessions.csv`; the report covers every row, so isolate the five session rows if older data is present.
-3. **Stop at the 13 Dec gate.** Show Elena the build and the numbers. If the quack-then-walk rule feels dull, flip `quack_eats` in `data/tuning.tres` and test again. Stage 2 starts only after she says yes.
+3. **Playtest remains planned for 13 Dec, but it is no longer a gate for Stage 2.** Elena asked on 8 Dec to proceed with all T8–T13 now. The playtest sheet is still useful; feedback may mean revisiting screens or tuning.
 4. Palette and sketch choice are still open. Elena said none of the three palettes appeals yet; she wants a programmer duck in glasses and a hoodie, and beetles instead of moths. The grey box follows that; no palette or sketch was selected, and `sheet-ducks.png` did not open on her side. `scripts/game/palette.gd` still uses blue editor as a placeholder only.
 
-## Stage 2 (after the gate), in order
+## Stage 2 (in progress since 8 Dec), in order
 
-- **T8 `ScoreTable` + `Scores` autoload.**
+- **T8 `ScoreTable` + `Scores`.** Both are ordinary objects created by `Main`; no autoloads.
   - API: `submit(name, score, unix_time) -> int` (rank), `top(n, since_unix := 0) -> Array[Dictionary]`, `qualifies(score, n := 10) -> bool`, `to_json()`, `static from_json(text)`. Keep at most 100 entries. Write through a temp file plus rename to `user://scores.json`.
   - Tests: sorted descending, with the earlier entry first on a tie; names forced to three letters A–Z; garbage or empty JSON gives an empty table; trimmed to 100.
 - **T9 Full screens.**
@@ -58,7 +58,7 @@ The approved plan is `docs/plan.ru.md` (in Russian; Elena approved it on 8 Dec).
 ## Decisions taken without Elena (check these)
 
 - Field 320×168 under a 12 px HUD.
-- Beetle (`Kind.MOTH` in code) radius 4/6/8 px, speed 40/32/24 px/s, size mix 50/35/15.
+- Beetle (`Kind.BUG`) radius 4/6/8 px, speed 40/32/24 px/s, size mix 50/35/15.
 - Feature r6 at 36 px/s, cursor r6 at 45 px/s, notification r10 at 30 px/s.
 - Arrivals every 0.8 s, 0.04 s sooner per level, never faster than 0.35 s.
 - Duck radius 7/9/12/15 px, speed 72/66/60/54 px/s.
@@ -69,7 +69,7 @@ All of these sit in `Tuning` and are for the playtest to settle.
 - The combo bonus adds to the score, not to the build bar.
 - Respawn grace (1.5 s) protects against cursors and features, but not against notification bumps.
 - Drifters do not grow along with the duck (ConSumo's do). The playtest may ask for this.
-- Beetles replaced moths on screen and in `docs/design.md`, but the code still says `Kind.MOTH`. Rename it in one separate refactor commit if Elena keeps the beetles after the playtest.
+- Beetles replaced moths on screen and in `docs/design.md`; the separate behavior-preserving code rename now uses `Kind.BUG` and `bug_*` identifiers.
 - Hoodie colour is a purple of my choosing (`Palette.HOODIE`); dark grey made the duck look like a penguin.
 - A button held at launch, or through game over, is ignored until it is released. The score screen ignores the button for 1 s.
 - Input actions are registered in code (`Controls.ensure()`), not in the `project.godot` input map.

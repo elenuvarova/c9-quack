@@ -16,7 +16,7 @@ func _add(r: Run, kind: DrifterState.Kind, at: Vector2, vel := Vector2.ZERO) -> 
 	d.kind = kind
 	d.pos = at
 	d.vel = vel
-	d.radius = 4.0 if kind == DrifterState.Kind.MOTH else 6.0
+	d.radius = 4.0 if kind == DrifterState.Kind.BUG else 6.0
 	d.value = 1
 	r.drifters.append(d)
 	return d
@@ -64,37 +64,37 @@ func test_duck_stands_still_while_charging() -> void:
 	assert_vector(r.duck_pos).is_equal(start)
 
 
-func test_flying_moth_over_the_duck_is_not_eaten() -> void:
+func test_flying_bug_over_the_duck_is_not_eaten() -> void:
 	var r := _run()
-	_add(r, DrifterState.Kind.MOTH, r.duck_pos)
+	_add(r, DrifterState.Kind.BUG, r.duck_pos)
 	_wait(r, 0.2)
 	assert_int(r.drifters.size()).is_equal(1)
 	assert_int(r.score).is_equal(0)
 
 
-func test_quack_knocks_a_moth_down_and_it_flies_on_later() -> void:
+func test_quack_knocks_a_bug_down_and_it_flies_on_later() -> void:
 	var r := _run()
-	var m := _add(r, DrifterState.Kind.MOTH, r.duck_pos + Vector2(18, 0), Vector2(20, 0))
+	var bug := _add(r, DrifterState.Kind.BUG, r.duck_pos + Vector2(18, 0), Vector2(20, 0))
 	_quack(r)
-	assert_float(m.stun_left).is_greater(2.4)
-	var lying_at := m.pos
+	assert_float(bug.stun_left).is_greater(2.4)
+	var lying_at := bug.pos
 	_wait(r, 2.3)
-	assert_vector(m.pos).is_equal(lying_at)
+	assert_vector(bug.pos).is_equal(lying_at)
 	_wait(r, 0.5)
-	assert_bool(m.is_airborne()).is_true()
-	assert_float(m.vel.length()).is_equal_approx(20.0, 0.001)
+	assert_bool(bug.is_airborne()).is_true()
+	assert_float(bug.vel.length()).is_equal_approx(20.0, 0.001)
 
 
 func test_quack_misses_what_is_outside_the_wave() -> void:
 	var r := _run()
-	var m := _add(r, DrifterState.Kind.MOTH, r.duck_pos + Vector2(40, 0))
+	var bug := _add(r, DrifterState.Kind.BUG, r.duck_pos + Vector2(40, 0))
 	_quack(r)
-	assert_bool(m.is_airborne()).is_true()
+	assert_bool(bug.is_airborne()).is_true()
 
 
 func test_quack_signal_reports_what_it_knocked() -> void:
 	var r := _run()
-	_add(r, DrifterState.Kind.MOTH, r.duck_pos + Vector2(10, 0))
+	_add(r, DrifterState.Kind.BUG, r.duck_pos + Vector2(10, 0))
 	_add(r, DrifterState.Kind.FEATURE, r.duck_pos + Vector2(-10, 0))
 	var seen := []
 	r.quacked.connect(func(pos: Vector2, radius: float, knocked: int) -> void: seen.append([radius, knocked]))
@@ -103,15 +103,15 @@ func test_quack_signal_reports_what_it_knocked() -> void:
 	assert_int(seen[0][1]).is_equal(2)
 
 
-func test_walking_onto_a_knocked_moth_eats_it() -> void:
+func test_walking_onto_a_knocked_bug_eats_it() -> void:
 	var r := _run()
-	var m := _add(r, DrifterState.Kind.MOTH, r.duck_pos + Vector2(18, 0))
-	m.value = 2
+	var bug := _add(r, DrifterState.Kind.BUG, r.duck_pos + Vector2(18, 0))
+	bug.value = 2
 	_quack(r)
 	_wait(r, 0.4, Vector2.RIGHT)
 	assert_int(r.score).is_equal(2)
 	assert_int(r.gauge.points).is_equal(2)
-	assert_bool(r.drifters.has(m)).is_false()
+	assert_bool(r.drifters.has(bug)).is_false()
 
 
 func test_stepping_on_a_feature_drains_the_build() -> void:
@@ -179,42 +179,42 @@ func test_full_build_levels_up_and_grows_the_duck() -> void:
 	var levels := []
 	r.level_up.connect(func(level: int) -> void: levels.append(level))
 	var small := r.duck_radius()
-	var m := _add(r, DrifterState.Kind.MOTH, r.duck_pos)
-	m.value = 12
+	var bug := _add(r, DrifterState.Kind.BUG, r.duck_pos)
+	bug.value = 12
 	_quack(r)
 	assert_array(levels).is_equal([2])
 	assert_float(r.duck_radius()).is_greater(small)
 
 
-func test_three_moths_from_one_quack_make_a_combo() -> void:
+func test_three_bugs_from_one_quack_make_a_combo() -> void:
 	var r := _run()
 	var combos := []
 	r.combo.connect(func(n: int) -> void: combos.append(n))
 	for i in 3:
-		_add(r, DrifterState.Kind.MOTH, r.duck_pos)
+		_add(r, DrifterState.Kind.BUG, r.duck_pos)
 	_quack(r)
 	assert_array(combos).is_equal([3])
 	assert_int(r.score).is_equal(6)
 
 
-func test_two_moths_are_not_a_combo() -> void:
+func test_two_bugs_are_not_a_combo() -> void:
 	var r := _run()
 	var combos := []
 	r.combo.connect(func(n: int) -> void: combos.append(n))
 	for i in 2:
-		_add(r, DrifterState.Kind.MOTH, r.duck_pos)
+		_add(r, DrifterState.Kind.BUG, r.duck_pos)
 	_quack(r)
 	assert_array(combos).is_empty()
 	assert_int(r.score).is_equal(2)
 
 
-func test_combo_breaks_if_one_moth_wakes_first() -> void:
+func test_combo_breaks_if_one_bug_wakes_first() -> void:
 	var r := _run()
 	var combos := []
 	r.combo.connect(func(n: int) -> void: combos.append(n))
-	_add(r, DrifterState.Kind.MOTH, r.duck_pos)
-	var below := _add(r, DrifterState.Kind.MOTH, r.duck_pos + Vector2(0, 15))
-	var above := _add(r, DrifterState.Kind.MOTH, r.duck_pos + Vector2(0, -15))
+	_add(r, DrifterState.Kind.BUG, r.duck_pos)
+	var below := _add(r, DrifterState.Kind.BUG, r.duck_pos + Vector2(0, 15))
+	var above := _add(r, DrifterState.Kind.BUG, r.duck_pos + Vector2(0, -15))
 	_quack(r)
 	_wait(r, 2.6) # the two out of reach wake up; only the first got eaten
 	below.knock_down(5.0)
@@ -280,16 +280,16 @@ func test_spawning_brings_drifters_in() -> void:
 	assert_int(r.drifters.size()).is_greater(0)
 
 
-func test_quack_eats_switch_eats_moths_in_the_wave_at_once() -> void:
+func test_quack_eats_switch_eats_bugs_in_the_wave_at_once() -> void:
 	var t := Tuning.new()
 	t.quack_eats = true
 	var r := Run.new(t, 1)
 	r.spawning = false
-	var m := _add(r, DrifterState.Kind.MOTH, r.duck_pos + Vector2(18, 0))
-	m.value = 2
+	var bug := _add(r, DrifterState.Kind.BUG, r.duck_pos + Vector2(18, 0))
+	bug.value = 2
 	_quack(r)
 	assert_int(r.score).is_equal(2)
-	assert_bool(r.drifters.has(m)).is_false()
+	assert_bool(r.drifters.has(bug)).is_false()
 
 
 func test_quack_eats_switch_also_swallows_features() -> void:
