@@ -1,6 +1,6 @@
 class_name Soak
 extends Node
-## Soak test (T13): DemoPilot plays run after run through the real Main, on
+## Soak test (T13): DuckBot plays run after run through the real Main, on
 ## its own score, session and booth files. After every return to attract the
 ## soak waits for freed nodes to go, then samples node and object counts.
 ## Fast mode steps the game itself, many 1/60 s steps per frame; hours mode
@@ -106,7 +106,7 @@ func _ready() -> void:
 	main.session_log_path = sessions_path
 	main.booth_path = booth_path
 	add_child(main)
-	main.use_demo_pilot()
+	main.use_duck_bot()
 	main.flow.screen_changed.connect(_on_screen_changed)
 	if hours > 0.0:
 		Engine.max_fps = 60

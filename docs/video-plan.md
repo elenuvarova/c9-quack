@@ -25,3 +25,4 @@ Capture 10–30 s screen clips whenever something interesting happens, so the "h
 | Date | Clip | What it shows | File |
 |---|---|---|---|
 | 2026-12-08 | Rider, GDScript | `scripts/core/run.gd` open in Rider at `Run.step()` (the whole game in one class), 20 s, static. A yellow "GDScript LSP is not connected" banner sits above the code: crop it or re-shoot with Godot running | `2026-12-08-rider-run-gd.mov` |
+| 2026-12-08 | Gameplay, bot | 45 s of a real run played by `DuckBot`, recorded by Godot itself (`--write-movie`, 1920×1080, 60 fps, with sound): eating, growing, BUILD PASSED, NULL bugs and butterflies. No person, no desktop around it | `2026-12-08-gameplay-bot.mp4` |

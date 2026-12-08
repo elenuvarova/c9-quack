@@ -8,9 +8,12 @@ var scores_path := "user://scores.json"
 var booth_path := BoothConfig.PATH
 ## Seconds Esc must be held to open the operator menu.
 const OPERATOR_HOLD := 2.0
-## Returns {"move": Vector2, "quack": bool}. --demo swaps in an autopilot.
+## Returns {"move": Vector2, "quack": bool}. --demo swaps in DuckBot.
 var input_source: Callable = Controls.read
-var _pilot: DemoPilot
+## Plays the player's part in --demo and the soak test.
+var _player_bot: DuckBot
+## Plays the run behind the attract screen.
+var _attract_bot := DuckBot.new()
 
 var scores: Scores
 var flow: BoothFlow
@@ -56,14 +59,16 @@ func _ready() -> void:
 	flow.screen_changed.connect(_on_screen_changed)
 	flow.name_confirmed.connect(_on_name_confirmed)
 	if "--demo" in OS.get_cmdline_user_args():
-		use_demo_pilot()
+		use_duck_bot()
 	_apply_booth()
 	_show_screen(flow.screen)
 
 
-func use_demo_pilot() -> void:
-	_pilot = DemoPilot.new()
-	input_source = _pilot.read
+func use_duck_bot() -> void:
+	_player_bot = DuckBot.new()
+	input_source = func() -> Dictionary:
+		var run := arena.run if is_instance_valid(arena) and flow.screen == BoothFlow.Screen.PLAY else null
+		return _player_bot.decide(run)
 
 
 func _process(delta: float) -> void:
@@ -176,6 +181,10 @@ func _apply_window() -> void:
 
 
 func _on_run_finished(score: int, cause: StringName) -> void:
+	if flow.screen == BoothFlow.Screen.ATTRACT:
+		# The bot's run behind the title ended: start another one.
+		_replace_arena()
+		return
 	if flow.screen != BoothFlow.Screen.PLAY or not is_instance_valid(arena):
 		return
 	var run := arena.run
@@ -231,7 +240,12 @@ func _show_screen(next: BoothFlow.Screen) -> void:
 func _replace_arena(with_sound := false) -> void:
 	_clear_arena()
 	arena = load("res://scenes/game/arena.tscn").instantiate() as Arena
-	arena.input_source = _read_arena_input
+	if with_sound:
+		arena.input_source = _read_arena_input
+	else:
+		var bot := _attract_bot
+		var attract := arena
+		arena.input_source = func() -> Dictionary: return bot.decide(attract.run)
 	arena.shake_enabled = booth.shake
 	if with_sound:
 		arena.sound = _sound

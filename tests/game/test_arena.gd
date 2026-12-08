@@ -153,3 +153,21 @@ func test_one_shot_poses_hurt_beats_quack_beats_eating() -> void:
 	for i in 60:
 		arena._physics_process(DT)
 	assert_str(String(arena.call("_one_shot_pose")[0])).is_equal("")
+
+
+func test_a_quack_that_hits_nothing_does_not_shake() -> void:
+	var arena := _arena()
+	arena.run.quacked.emit(arena.run.duck_pos, 30.0, 0)
+	for i in 3:
+		arena._physics_process(DT)
+	assert_vector(arena.position).is_equal(Vector2.ZERO)
+
+
+func test_a_quack_that_knocks_bugs_shakes() -> void:
+	var arena := _arena()
+	arena.run.quacked.emit(arena.run.duck_pos, 30.0, 3)
+	var moved := false
+	for i in 10:
+		arena._physics_process(DT)
+		moved = moved or arena.position != Vector2.ZERO
+	assert_bool(moved).is_true()

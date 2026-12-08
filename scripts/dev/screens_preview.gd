@@ -10,7 +10,7 @@ var _index := -1
 var _left := 0.0
 var _view: Node2D
 var _arena: Arena
-var _pilot := DemoPilot.new()
+var _bot := DuckBot.new()
 
 
 func _ready() -> void:
@@ -75,6 +75,6 @@ func _start_arena() -> void:
 	if is_instance_valid(_arena):
 		return
 	_arena = load("res://scenes/game/arena.tscn").instantiate() as Arena
-	_arena.input_source = _pilot.read
+	_arena.input_source = func() -> Dictionary: return _bot.decide(_arena.run)
 	add_child(_arena)
 	_arena.start(Tuning.new(), 7)

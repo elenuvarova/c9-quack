@@ -79,9 +79,9 @@ func test_button_starts_a_fresh_play_arena() -> void:
 	assert_object(m.arena.run).is_not_null()
 
 
-func test_demo_pilot_starts_and_plays() -> void:
+func test_duck_bot_starts_and_plays() -> void:
 	var m := _main()
-	m.use_demo_pilot()
+	m.use_duck_bot()
 	for i in 180:
 		m._process(DT)
 	var flow := _flow(m)
@@ -90,6 +90,24 @@ func test_demo_pilot_starts_and_plays() -> void:
 		return
 	assert_int(flow.screen).is_equal(BoothFlow.Screen.PLAY)
 	assert_object(m.arena.run).is_not_null()
+
+
+func test_attract_arena_is_played_by_the_bot() -> void:
+	var m := _main()
+	var start := m.arena.run.duck_pos
+	for i in 120:
+		m._process(DT)
+		m.arena._physics_process(DT)
+	assert_int(_flow(m).screen).is_equal(BoothFlow.Screen.ATTRACT)
+	assert_vector(m.arena.run.duck_pos).is_not_equal(start)
+
+
+func test_attract_arena_starts_over_when_its_run_ends() -> void:
+	var m := _main()
+	var first := m.arena
+	first.run_finished.emit(5, &"no_lives")
+	assert_int(_flow(m).screen).is_equal(BoothFlow.Screen.ATTRACT)
+	assert_object(m.arena).is_not_same(first)
 
 
 func test_full_booth_cycle_saves_name_and_returns_to_attract() -> void:

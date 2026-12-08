@@ -171,8 +171,9 @@ func _on_quacked(pos: Vector2, radius: float, knocked: int) -> void:
 		_sfx(&"knock", _rng.randf_range(0.9, 1.1))
 	_rings.append({"pos": pos, "radius": radius, "age": 0.0})
 	_quack_pose_left = QUACK_POSE_TIME
-	_trauma = minf(1.0, _trauma + 0.3 + 0.15 * knocked)
+	# Only a hit shakes: a quack into empty air is just a quack.
 	if knocked > 0:
+		_trauma = minf(1.0, _trauma + 0.3 + 0.15 * knocked)
 		_hit_stop_left = HIT_STOP
 	var count := 6 + mini(knocked, 4) * 2
 	for i in count:
