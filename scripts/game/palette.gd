@@ -1,6 +1,6 @@
 class_name Palette
 extends Object
-## Grey-box colours (the "blue editor" probe). Replaced once the art direction is chosen.
+## Grey-box colours: blue editor is still a placeholder; Elena has not chosen a probe.
 
 const PAPER := Color("#dff1ff")
 const CODE := Color("#b9dcf7")
@@ -10,6 +10,8 @@ const WHITE := Color("#ffffff")
 const DUCK := Color("#ffd84a")
 const DUCK_SHADE := Color("#f0a830")
 const BEAK := Color("#ff7a2f")
+const HOODIE := Color("#48505b")
+const HOODIE_SHADE := Color("#303640")
 const MOTH := Color("#a89a8a")
 const MOTH_SHADE := Color("#6b5e55")
 const FEATURE := Color("#ff8fc8")

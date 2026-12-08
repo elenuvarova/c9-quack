@@ -2,6 +2,8 @@
 
 A rubber duck walks around a code editor eating bugs. Quack to knock flying moths down, waddle over to eat them, keep the build green. One screen, arrows plus one button, about a minute and a half per run.
 
+The duck is a deadpan programmer: glasses and a hoodie. The current drawn shapes are a temporary grey box, not final art; Elena will draw the final sprite after choosing the art direction.
+
 All numbers below are starting values. They live in `data/tuning.tres` and change without touching code.
 
 ## Inspiration

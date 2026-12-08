@@ -133,8 +133,37 @@ func _draw_duck() -> void:
 	_outlined_circle(at, r, Palette.DUCK)
 	draw_circle(at + Vector2(0, r * 0.35), r * 0.55, Palette.DUCK_SHADE)
 	draw_circle(at + Vector2(0, r * 0.1), r * 0.5, Palette.DUCK)
+	var hoodie := PackedVector2Array([
+		at + Vector2(-r * 0.7, r * 0.22),
+		at + Vector2(-r * 0.46, r * 0.04),
+		at + Vector2(-r * 0.23, r * 0.27),
+		at + Vector2(r * 0.23, r * 0.27),
+		at + Vector2(r * 0.46, r * 0.04),
+		at + Vector2(r * 0.7, r * 0.22),
+		at + Vector2(r * 0.58, r * 0.88),
+		at + Vector2(-r * 0.58, r * 0.88)
+	])
+	draw_colored_polygon(hoodie, Palette.HOODIE)
+	var hoodie_outline := hoodie.duplicate()
+	hoodie_outline.append(hoodie_outline[0])
+	draw_polyline(hoodie_outline, Palette.INK, 1.0)
+	draw_line(at + Vector2(-r * 0.17, r * 0.33), at + Vector2(-r * 0.1, r * 0.64), Palette.WHITE, 1.0)
+	draw_line(at + Vector2(r * 0.17, r * 0.33), at + Vector2(r * 0.1, r * 0.64), Palette.WHITE, 1.0)
 	# Deadpan eyes: half-closed lids are flat lines.
 	var eye := maxf(1.0, r * 0.18)
+	draw_line(at + Vector2(-r * 0.55, -r * 0.3), at + Vector2(-r * 0.15, -r * 0.3), Palette.INK, eye)
+	draw_line(at + Vector2(r * 0.15, -r * 0.3), at + Vector2(r * 0.55, -r * 0.3), Palette.INK, eye)
+	var glasses_y := at.y - r * 0.5
+	var lens_size := Vector2(maxf(2.5, r * 0.5), maxf(2.0, r * 0.36))
+	var left_lens := Rect2(at.x - r * 0.64, glasses_y, lens_size.x, lens_size.y)
+	var right_lens := Rect2(at.x + r * 0.14, glasses_y, lens_size.x, lens_size.y)
+	draw_rect(left_lens, Color(Palette.WHITE, 0.55))
+	draw_rect(right_lens, Color(Palette.WHITE, 0.55))
+	draw_rect(left_lens, Palette.INK, false, 1.0)
+	draw_rect(right_lens, Palette.INK, false, 1.0)
+	draw_line(Vector2(left_lens.end.x, at.y - r * 0.3), Vector2(right_lens.position.x, at.y - r * 0.3), Palette.INK, 1.0)
+	draw_line(Vector2(left_lens.position.x, at.y - r * 0.3), Vector2(at.x - r * 0.88, at.y - r * 0.22), Palette.INK, 1.0)
+	draw_line(Vector2(right_lens.end.x, at.y - r * 0.3), Vector2(at.x + r * 0.88, at.y - r * 0.22), Palette.INK, 1.0)
 	draw_line(at + Vector2(-r * 0.55, -r * 0.3), at + Vector2(-r * 0.15, -r * 0.3), Palette.INK, eye)
 	draw_line(at + Vector2(r * 0.15, -r * 0.3), at + Vector2(r * 0.55, -r * 0.3), Palette.INK, eye)
 	draw_circle(at + Vector2(0, r * 0.05), r * 0.3, Palette.BEAK)
