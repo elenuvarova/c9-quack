@@ -24,4 +24,4 @@ Capture 10–30 s screen clips whenever something interesting happens, so the "h
 
 | Date | Clip | What it shows | File |
 |---|---|---|---|
-| | | | |
+| 2026-12-08 | Rider, GDScript | `scripts/core/run.gd` open in Rider at `Run.step()` (the whole game in one class), 20 s, static. A yellow "GDScript LSP is not connected" banner sits above the code: crop it or re-shoot with Godot running | `2026-12-08-rider-run-gd.mov` |
