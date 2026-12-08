@@ -66,3 +66,11 @@ func test_json_round_trip_keeps_cleaned_entries() -> void:
 	table.submit("ab1", 75, 1234)
 	var restored: ScoreTable = ScoreTable.from_json(table.to_json())
 	assert_array(restored.top(1)).is_equal([{"name": "ABA", "score": 75, "time": 1234}])
+
+func test_any_since_says_whether_a_day_has_scores_without_copying() -> void:
+	var table := ScoreTable.new()
+	assert_bool(table.any_since(0)).is_false()
+	table.submit("ELE", 31, 100)
+	assert_bool(table.any_since(0)).is_true()
+	assert_bool(table.any_since(100)).is_true()
+	assert_bool(table.any_since(101)).is_false()

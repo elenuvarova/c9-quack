@@ -6,6 +6,9 @@ signal changed
 
 var path := "user://scores.json"
 var table: ScoreTable = ScoreTable.new()
+## today_start() is read from the clock at most once a second; screens ask every frame.
+var _today := 0
+var _today_until_msec := 0
 
 
 func load_table() -> void:
@@ -35,8 +38,12 @@ func reset() -> void:
 
 
 func today_start() -> int:
-	var bias_minutes := int(Time.get_time_zone_from_system().get("bias", 0))
-	return ScoreTable.day_start(int(Time.get_unix_time_from_system()), bias_minutes)
+	var now := Time.get_ticks_msec()
+	if now >= _today_until_msec:
+		var bias_minutes := int(Time.get_time_zone_from_system().get("bias", 0))
+		_today = ScoreTable.day_start(int(Time.get_unix_time_from_system()), bias_minutes)
+		_today_until_msec = now + 1000
+	return _today
 
 
 func _save() -> void:

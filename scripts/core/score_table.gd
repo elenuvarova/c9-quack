@@ -26,6 +26,15 @@ func top(n: int, since_unix: int = 0) -> Array[Dictionary]:
 	return result
 
 
+## True if any score was set at or after `since_unix`. Copies nothing, so
+## screens can ask every frame.
+func any_since(since_unix: int) -> bool:
+	for entry in _entries:
+		if int(entry["time"]) >= since_unix:
+			return true
+	return false
+
+
 func qualifies(score: int, n: int = 10, since_unix: int = 0) -> bool:
 	if score <= 0 or n <= 0:
 		return false

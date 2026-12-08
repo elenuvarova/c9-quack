@@ -67,7 +67,7 @@ func tick(dt: float, input: Dictionary) -> void:
 ## A board with nothing today is never shown (scores.json keeps earlier
 ## days); the title says more to a queue.
 func attract_board_visible(today_start := 0) -> bool:
-	if screen != Screen.ATTRACT or not inline_board or _table.top(1, today_start).is_empty():
+	if screen != Screen.ATTRACT or not inline_board or not _table.any_since(today_start):
 		return false
 	var every := maxf(_tuning.attract_board_every, _EPS)
 	return fmod(screen_time, every) + _EPS >= every - _tuning.attract_board_time

@@ -46,9 +46,19 @@ static func paint(ci: CanvasItem, table: ScoreTable, today_start: int, last_rank
 	if not best.is_empty():
 		ci.draw_line(Vector2(56, best_y - 13), Vector2(264, best_y - 13), Style.BAR_EDGE, 1.0)
 		ScreenKit.text(ci, "all-time best: %s  %d" % [best[0]["name"], best[0]["score"]], Vector2(0, best_y), 16, Style.MUTED, ScreenKit.W)
+	match footer_kind(footer, live_score):
+		&"prompt":
+			ScreenKit.prompt(ci, "PRESS", "TO START" if footer == Footer.PROMPT else "TO PLAY", 167)
+		&"score":
+			ScreenKit.text(ci, "now playing: %d FIXED" % live_score, Vector2(0, 167), 16, Style.DUCK, ScreenKit.W)
+
+
+## What goes under the table: &"prompt", &"score" or &"" (nothing). The
+## second-monitor window invites the queue while nobody is playing.
+static func footer_kind(footer: Footer, live_score: int) -> StringName:
 	match footer:
 		Footer.PROMPT:
-			ScreenKit.prompt(ci, "PRESS", "TO START", 167)
+			return &"prompt"
 		Footer.LIVE:
-			if live_score >= 0:
-				ScreenKit.text(ci, "now playing: %d FIXED" % live_score, Vector2(0, 167), 16, Style.DUCK, ScreenKit.W)
+			return &"score" if live_score >= 0 else &"prompt"
+	return &""

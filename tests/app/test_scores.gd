@@ -56,3 +56,14 @@ func test_reset_clears_and_saves_the_table() -> void:
 	restored.path = PATH
 	restored.load_table()
 	assert_array(restored.table.top(10)).is_empty()
+
+func test_today_start_is_read_once_a_second_not_every_frame() -> void:
+	var scores := Scores.new()
+	var real := scores.today_start()
+	var bias := int(Time.get_time_zone_from_system().get("bias", 0))
+	assert_int(real).is_equal(ScoreTable.day_start(int(Time.get_unix_time_from_system()), bias))
+	# A stale cached value is kept until its second is up, then read again.
+	scores.set("_today", 42)
+	assert_int(scores.today_start()).is_equal(42)
+	scores.set("_today_until_msec", 0)
+	assert_int(scores.today_start()).is_equal(real)
