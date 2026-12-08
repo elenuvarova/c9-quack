@@ -1,19 +1,35 @@
 extends GdUnitTestSuite
-## Short loop: title → play → score → play again.
+## The main node composes the booth flow, arenas, session log and score storage.
 
 const DT := 1.0 / 60.0
+const SESSIONS_PATH := "user://test_main_sessions.csv"
+const SCORES_PATH := "user://test_main_scores.json"
 
 var _quack := false
 
 
-func _main() -> Main:
+func _main(initial_pressed := false) -> Main:
 	var m: Main = auto_free(load("res://scenes/main.tscn").instantiate())
-	m.session_log_path = "user://test_main_sessions.csv"
+	m.session_log_path = SESSIONS_PATH
+	_quack = initial_pressed
 	m.input_source = func() -> Dictionary: return {"move": Vector2.ZERO, "quack": _quack}
 	add_child(m)
-	_quack = false
-	m._process(DT) # the button starts released (a button held at launch is ignored)
+	var scores: Scores = m.get("scores")
+	if scores != null:
+		scores.path = SCORES_PATH
+	m._process(DT)
 	return m
+
+
+func _flow(m: Main) -> BoothFlow:
+	return m.get("flow") as BoothFlow
+
+
+func _node_count(root: Node) -> int:
+	var count := 1
+	for child in root.get_children():
+		count += _node_count(child)
+	return count
 
 
 func _tap(m: Main) -> void:
@@ -24,28 +40,39 @@ func _tap(m: Main) -> void:
 
 
 func after_test() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_main_sessions.csv"))
+	for path in [SESSIONS_PATH, SCORES_PATH, SCORES_PATH + ".tmp"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func test_main_starts_on_attract() -> void:
+	var flow := _flow(_main())
+	assert_bool(flow != null).is_true()
+	if flow == null:
+		return
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.ATTRACT)
 
 
 func test_button_held_at_launch_does_not_start() -> void:
-	_quack = true
-	var m: Main = auto_free(load("res://scenes/main.tscn").instantiate())
-	m.session_log_path = "user://test_main_sessions.csv"
-	m.input_source = func() -> Dictionary: return {"move": Vector2.ZERO, "quack": _quack}
-	add_child(m)
-	m._process(DT)
-	assert_int(m.screen).is_equal(Main.Screen.TITLE)
+	var m := _main(true)
+	var flow := _flow(m)
+	assert_bool(flow != null).is_true()
+	if flow == null:
+		return
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.ATTRACT)
 	_quack = false
-
-
-func test_starts_on_the_title() -> void:
-	assert_int(_main().screen).is_equal(Main.Screen.TITLE)
-
-
-func test_button_starts_a_run() -> void:
-	var m := _main()
+	m._process(DT)
 	_tap(m)
-	assert_int(m.screen).is_equal(Main.Screen.PLAY)
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.PLAY)
+
+
+func test_button_starts_a_fresh_play_arena() -> void:
+	var m := _main()
+	var flow := _flow(m)
+	assert_bool(flow != null).is_true()
+	if flow == null:
+		return
+	_tap(m)
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.PLAY)
 	assert_object(m.arena.run).is_not_null()
 
 
@@ -54,48 +81,86 @@ func test_demo_pilot_starts_and_plays() -> void:
 	m.use_demo_pilot()
 	for i in 180:
 		m._process(DT)
-	assert_int(m.screen).is_equal(Main.Screen.PLAY)
+	var flow := _flow(m)
+	assert_bool(flow != null).is_true()
+	if flow == null:
+		return
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.PLAY)
 	assert_object(m.arena.run).is_not_null()
 
 
-func test_end_of_run_shows_the_score_and_logs_it() -> void:
+func test_full_booth_cycle_saves_name_and_returns_to_attract() -> void:
 	var m := _main()
+	var flow := _flow(m)
+	assert_bool(flow != null).is_true()
+	if flow == null:
+		return
+	var nodes_before := _node_count(m)
+	var screens := []
+	flow.screen_changed.connect(func(screen: BoothFlow.Screen) -> void: screens.append(screen))
 	_tap(m)
-	m.arena.run_finished.emit(17, &"no_lives")
-	assert_int(m.screen).is_equal(Main.Screen.SCORE)
-	assert_int(m.last_score).is_equal(17)
-	assert_bool(FileAccess.file_exists("user://test_main_sessions.csv")).is_true()
+	m.arena.run_finished.emit(50, &"no_lives")
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.RESULT)
+	flow.tick(6.1, {"move": Vector2.ZERO, "quack": false})
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.NAME)
+	flow.tick(DT, {"move": Vector2.ZERO, "quack": false})
+	flow.tick(DT, {"move": Vector2.ZERO, "quack": true})
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.BOARD)
+	assert_bool(FileAccess.file_exists(SCORES_PATH)).is_true()
+	flow.tick(6.1, {"move": Vector2.ZERO, "quack": false})
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.ATTRACT)
+	await get_tree().process_frame
+	assert_int(_node_count(m)).is_equal(nodes_before)
+	assert_array(screens).is_equal([
+		BoothFlow.Screen.PLAY,
+		BoothFlow.Screen.RESULT,
+		BoothFlow.Screen.NAME,
+		BoothFlow.Screen.BOARD,
+		BoothFlow.Screen.ATTRACT,
+	])
+	assert_bool(FileAccess.file_exists(SESSIONS_PATH)).is_true()
 
 
-func test_score_screen_ignores_the_button_for_a_moment() -> void:
+func test_non_qualifying_score_skips_name_entry() -> void:
 	var m := _main()
+	var scores: Scores = m.get("scores")
+	var flow := _flow(m)
+	assert_bool(scores != null and flow != null).is_true()
+	if scores == null or flow == null:
+		return
+	var today := scores.today_start()
+	for i in 10:
+		scores.table.submit("ABC", 100 + i, today + i)
 	_tap(m)
-	m.arena.run_finished.emit(5, &"no_lives")
-	_tap(m)
-	assert_int(m.screen).is_equal(Main.Screen.SCORE)
-	for i in 70:
-		m._process(DT)
-	_tap(m)
-	assert_int(m.screen).is_equal(Main.Screen.PLAY)
+	m.arena.run_finished.emit(1, &"no_lives")
+	flow.tick(6.1, {"move": Vector2.ZERO, "quack": false})
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.BOARD)
 
 
-func test_holding_the_button_through_the_end_does_not_restart() -> void:
+func test_idle_run_returns_to_attract_without_result_or_score() -> void:
 	var m := _main()
+	var flow := _flow(m)
+	assert_bool(flow != null).is_true()
+	if flow == null:
+		return
 	_tap(m)
-	_quack = true
-	m._process(DT)
-	m.arena.run_finished.emit(5, &"no_lives")
-	for i in 120:
-		m._process(DT)
-	assert_int(m.screen).is_equal(Main.Screen.SCORE)
+	m.arena.run_finished.emit(0, &"idle")
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.ATTRACT)
+	assert_bool(FileAccess.file_exists(SESSIONS_PATH)).is_true()
 
 
-func test_new_run_is_a_fresh_run() -> void:
+func test_returning_to_attract_replaces_the_old_run() -> void:
 	var m := _main()
+	var flow := _flow(m)
+	assert_bool(flow != null).is_true()
+	if flow == null:
+		return
 	_tap(m)
 	var first := m.arena.run
-	m.arena.run_finished.emit(5, &"no_lives")
-	for i in 70:
-		m._process(DT)
+	m.arena.run_finished.emit(0, &"no_lives")
+	flow.tick(6.1, {"move": Vector2.ZERO, "quack": false})
+	flow.tick(6.1, {"move": Vector2.ZERO, "quack": false})
+	await get_tree().process_frame
 	_tap(m)
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.PLAY)
 	assert_object(m.arena.run).is_not_same(first)

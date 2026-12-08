@@ -26,7 +26,7 @@ Read `docs/handoff.md` first: it says where the work stands and what to do next.
 
 ## Do not
 
-- Do not add art made by AI as final art. PixelLab is for sketches only. Elena draws the final sprites.
+- Final sprites are pixel art made in PixelLab (Elena's decision, 8 Dec 2026): a concept in Higgsfield, converted and animated in PixelLab, background cut out, 1 px light rim. Do not add other AI art, and do not add or replace sprites without Elena seeing them first. List every file with its source in `assets/ASSETS.md`.
 - Do not add Cloud9 or JetBrains logos, or technology mascots. Do not use names, art or sounds from *Bully*.
 - Without Elena's explicit yes, do not change DNS, Coolify or Cloudflare, do not make the repository public, and do not push to `main`.
 - Do not delete `.idea/` from git. It is evidence of JetBrains use.

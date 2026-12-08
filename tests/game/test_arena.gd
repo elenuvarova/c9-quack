@@ -49,7 +49,51 @@ func test_missing_duck_sketch_uses_the_shape_fallback() -> void:
 	if not arena.has_method("_load_duck_texture"):
 		return
 	assert_bool(arena.call("_load_duck_texture", "res://assets/sprites/sketch/missing.png") == null).is_true()
-	assert_bool(arena.get("_duck_texture") == null).is_true()
+
+
+func test_missing_sprites_are_skipped_so_shapes_are_drawn() -> void:
+	var sprites := Style.load_sprites({&"ghost": "res://assets/sprites/missing.png", &"duck_idle": Style.SPRITES[&"duck_idle"]})
+	assert_bool(sprites.has(&"ghost")).is_false()
+	assert_bool(sprites.has(&"duck_idle")).is_true()
+
+
+func test_arena_draws_every_kind_without_sprites() -> void:
+	var arena := _arena()
+	arena.set("_sprites", {})
+	arena.set("_duck_texture", null)
+	for kind in DrifterState.Kind.values():
+		for look in DrifterState.Look.values():
+			var d := DrifterState.new()
+			d.kind = kind
+			d.look = look
+			d.pos = Vector2(60 + 30 * look, 40 + 25 * kind)
+			arena.run.drifters.append(d)
+	arena.queue_redraw()
+	await get_tree().process_frame
+	assert_object(arena.run).is_not_null()
+
+
+func test_quack_throws_glyphs_and_a_knockdown_freezes_a_moment() -> void:
+	var arena := _arena(Vector2.RIGHT)
+	arena.run.quacked.emit(arena.run.duck_pos, 40.0, 2)
+	assert_int(arena.glyph_count()).is_greater(0)
+	var before := arena.run.duck_pos
+	arena._physics_process(DT)
+	assert_vector(arena.run.duck_pos).is_equal(before)
+	for i in 10:
+		arena._physics_process(DT)
+	assert_float(arena.run.duck_pos.x).is_greater(before.x)
+	for i in 60:
+		arena._physics_process(DT)
+	assert_int(arena.glyph_count()).is_equal(0)
+
+
+func test_hud_stays_still_while_the_field_shakes() -> void:
+	var arena := _arena()
+	arena.run.quacked.emit(arena.run.duck_pos, 64.0, 4)
+	arena._physics_process(DT)
+	var hud: Node2D = arena.get_node("Hud")
+	assert_vector(arena.position + hud.position).is_equal(Vector2.ZERO)
 
 
 func test_duck_sketch_size_tracks_collision_radius_and_charge() -> void:
@@ -59,8 +103,8 @@ func test_duck_sketch_size_tracks_collision_radius_and_charge() -> void:
 		return
 	var idle: Vector2 = arena.call("_duck_sketch_size", 7.0, 0.0)
 	var charging: Vector2 = arena.call("_duck_sketch_size", 7.0, 1.0)
-	assert_vector(idle).is_equal_approx(Vector2(18.2, 18.2), Vector2(0.001, 0.001))
-	assert_vector(charging).is_equal_approx(Vector2(23.66, 23.66), Vector2(0.001, 0.001))
+	assert_vector(idle).is_equal_approx(Vector2(25.2, 25.2), Vector2(0.001, 0.001))
+	assert_vector(charging).is_equal_approx(Vector2(32.76, 32.76), Vector2(0.001, 0.001))
 
 
 func test_notification_box_stays_inside_the_play_field() -> void:
@@ -95,3 +139,17 @@ func test_workday_clock_runs_nine_to_six() -> void:
 	assert_str(Hud.clock_text(0.0, 150.0)).is_equal("09:00")
 	assert_str(Hud.clock_text(75.0, 150.0)).is_equal("13:30")
 	assert_str(Hud.clock_text(150.0, 150.0)).is_equal("18:00")
+
+
+func test_one_shot_poses_hurt_beats_quack_beats_eating() -> void:
+	var arena := _arena()
+	assert_str(String(arena.call("_one_shot_pose")[0])).is_equal("")
+	arena.run.bug_eaten.emit(DrifterState.new())
+	assert_str(String(arena.call("_one_shot_pose")[0])).is_equal("duck_eat")
+	arena.run.quacked.emit(arena.run.duck_pos, 30.0, 0)
+	assert_str(String(arena.call("_one_shot_pose")[0])).is_equal("duck_quack")
+	arena.run.life_lost.emit(&"cursor")
+	assert_str(String(arena.call("_one_shot_pose")[0])).is_equal("duck_hurt")
+	for i in 60:
+		arena._physics_process(DT)
+	assert_str(String(arena.call("_one_shot_pose")[0])).is_equal("")

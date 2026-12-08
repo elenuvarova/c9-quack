@@ -1,7 +1,8 @@
 class_name Arena
 extends Node2D
-## Plays one Run: feeds it input every physics frame and draws it with plain
-## shapes (grey box). Knows nothing about menus or scores.
+## Plays one Run: feeds it input every physics frame and draws it in the sticker
+## look (Style), falling back to plain shapes for any sprite that is missing.
+## Knows nothing about menus or scores.
 
 signal run_finished(score: int, cause: StringName)
 
@@ -10,39 +11,78 @@ const RING_TIME := 0.25
 const POPUP_TIME := 0.9
 ## Airborne things float this many px above their shadow.
 const FLY_HEIGHT := 5.0
-const DUCK_TEXTURE_PATH := "res://assets/sprites/sketch/duck.png"
-const DUCK_SPRITE_RADIUS_SCALE := 2.6
+const DUCK_SPRITE_RADIUS_SCALE := 3.6
+## Bug and cursor stickers are this many radii across.
+## Walk animation speed (frames per second).
+const WALK_FPS := 12.0
+## Symbols that fly out of a quack.
+const GLYPHS := ["{", "}", ";", "<", ">", "(", ")", "/"]
+const GLYPH_TIME := 0.5
+## How long the open-beak pose stays after a quack (s).
+const QUACK_POSE_TIME := 0.32
+## How long the gulp and the hurt flinch play (s).
+const EAT_POSE_TIME := 0.4
+const HURT_POSE_TIME := 0.6
+## Bug leg animation speed (frames per second).
+const BUG_FPS := 10.0
+## A short freeze when a quack knocks something down (s).
+const HIT_STOP := 0.06
+## Left gutter of the editor, with line numbers.
+const GUTTER_W := 16.0
+const LINE_H := 8.0
 
 var run: Run
 ## Returns {"move": Vector2, "quack": bool}. Defaults to the keyboard and gamepad.
 var input_source: Callable = Controls.read
 
+var _sprites: Dictionary = {}
 var _duck_texture: Texture2D
 var _rings: Array[Dictionary] = []
 var _popups: Array[Dictionary] = []
-var _code_rows: Array[Rect2] = []
+var _glyphs: Array[Dictionary] = []
+## Background code: {"rect": Rect2, "color": Color}.
+var _code_rows: Array[Dictionary] = []
 var _time := 0.0
 ## Which way the duck looks: 1 right, -1 left. Drawing state only.
 var _facing := 1.0
+var _moving := false
+var _quack_pose_left := 0.0
+var _eat_pose_left := 0.0
+var _hurt_pose_left := 0.0
+var _trauma := 0.0
+var _hit_stop_left := 0.0
+var _rng := RandomNumberGenerator.new()
 
 @onready var _hud: Hud = $Hud
 
 
 func _ready() -> void:
-	_duck_texture = _load_duck_texture(DUCK_TEXTURE_PATH)
+	_sprites = Style.load_sprites()
+	_duck_texture = _sprites.get(&"duck_idle")
 
 
 func start(tuning: Tuning, seed_value: int) -> void:
 	run = Run.new(tuning, seed_value)
 	run.quacked.connect(_on_quacked)
-	run.bug_eaten.connect(func(d: DrifterState) -> void: _popup(d.pos, "+%d" % d.value))
-	run.feature_eaten.connect(func(d: DrifterState) -> void: _popup(d.pos, "THAT WAS A FEATURE"))
+	run.bug_eaten.connect(func(d: DrifterState) -> void:
+		_popup(d.pos, "+%d" % d.value)
+		_eat_pose_left = EAT_POSE_TIME)
+	run.feature_eaten.connect(func(d: DrifterState) -> void:
+		_popup(d.pos, "THAT WAS A FEATURE")
+		_eat_pose_left = EAT_POSE_TIME)
 	run.combo.connect(func(n: int) -> void: _popup(run.duck_pos + Vector2(0, -24), "TRIPLE FIX" if n == 3 else "%dx FIX" % n))
 	run.level_up.connect(func(_l: int) -> void: _popup(run.duck_pos + Vector2(0, -32), "BUILD PASSED"))
 	run.life_lost.connect(_on_life_lost)
 	run.finished.connect(func(score: int, cause: StringName) -> void: run_finished.emit(score, cause))
 	_rings.clear()
 	_popups.clear()
+	_glyphs.clear()
+	_trauma = 0.0
+	_hit_stop_left = 0.0
+	_quack_pose_left = 0.0
+	_eat_pose_left = 0.0
+	_hurt_pose_left = 0.0
+	_rng.seed = seed_value
 	_build_code_rows(seed_value)
 	_hud.run = run
 	queue_redraw()
@@ -67,11 +107,25 @@ func _physics_process(delta: float) -> void:
 	_time += delta
 	_age(_rings, delta, RING_TIME)
 	_age(_popups, delta, POPUP_TIME)
-	if run != null and not run.is_over:
+	_age(_glyphs, delta, GLYPH_TIME)
+	for g in _glyphs:
+		g["pos"] += g["vel"] * delta
+		g["vel"] *= 0.9
+	_quack_pose_left = maxf(0.0, _quack_pose_left - delta)
+	_eat_pose_left = maxf(0.0, _eat_pose_left - delta)
+	_hurt_pose_left = maxf(0.0, _hurt_pose_left - delta)
+	_trauma = Juice.decay(_trauma, delta)
+	# Shake the play field; keep the HUD still.
+	position = Juice.shake(_trauma, _time)
+	_hud.position = -position
+	if _hit_stop_left > 0.0:
+		_hit_stop_left -= delta
+	elif run != null and not run.is_over:
 		var input: Dictionary = input_source.call()
 		var move: Vector2 = input["move"]
 		if absf(move.x) > 0.2:
 			_facing = signf(move.x)
+		_moving = move.length() > 0.2
 		run.step(delta, move, input["quack"])
 	queue_redraw()
 	_hud.queue_redraw()
@@ -84,11 +138,29 @@ func _age(list: Array[Dictionary], delta: float, life: float) -> void:
 			list.erase(item)
 
 
-func _on_quacked(pos: Vector2, radius: float, _knocked: int) -> void:
+func _on_quacked(pos: Vector2, radius: float, knocked: int) -> void:
 	_rings.append({"pos": pos, "radius": radius, "age": 0.0})
+	_quack_pose_left = QUACK_POSE_TIME
+	_trauma = minf(1.0, _trauma + 0.3 + 0.15 * knocked)
+	if knocked > 0:
+		_hit_stop_left = HIT_STOP
+	var count := 6 + mini(knocked, 4) * 2
+	for i in count:
+		var angle := TAU * (float(i) + _rng.randf_range(-0.3, 0.3)) / float(count)
+		var speed := _rng.randf_range(90.0, 160.0) * clampf(radius / 40.0, 0.6, 1.4)
+		_glyphs.append({
+			"pos": pos, "vel": Vector2.from_angle(angle) * speed, "age": 0.0,
+			"ch": GLYPHS[_rng.randi() % GLYPHS.size()],
+			"color": Color(Style.SYNTAX[i % Style.SYNTAX.size()], 1.0),
+		})
+
+
+func glyph_count() -> int:
+	return _glyphs.size()
 
 
 func _on_life_lost(cause: StringName) -> void:
+	_hurt_pose_left = HURT_POSE_TIME
 	_popup(run.duck_pos + Vector2(0, -24), "BUILD FAILED" if cause == &"build_failed" else "POP!")
 
 
@@ -101,16 +173,23 @@ func _build_code_rows(seed_value: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var f := run.tuning.field
-	var y := f.position.y + 6.0
+	var y := f.position.y + 4.0
+	var indent := 0
 	while y < f.end.y - 4.0:
-		var x := 8.0 + 8.0 * rng.randi_range(0, 3)
-		for word in rng.randi_range(1, 4):
+		# Rough code shape: blocks open and close, some lines stay empty.
+		indent = clampi(indent + rng.randi_range(-1, 1), 0, 3)
+		if rng.randf() < 0.15:
+			y += LINE_H
+			continue
+		var x := f.position.x + GUTTER_W + 6.0 + 8.0 * indent
+		for word in rng.randi_range(2, 7):
 			var w := 6.0 + 4.0 * rng.randi_range(1, 6)
 			if x + w > f.end.x - 8.0:
 				break
-			_code_rows.append(Rect2(x, y, w, 3))
+			var color: Color = Style.SYNTAX[rng.randi() % Style.SYNTAX.size()]
+			_code_rows.append({"rect": Rect2(x, y, w, 2.5), "color": color})
 			x += w + 4.0
-		y += 8.0
+		y += LINE_H
 
 
 # --- drawing -----------------------------------------------------------------
@@ -118,10 +197,7 @@ func _build_code_rows(seed_value: int) -> void:
 func _draw() -> void:
 	if run == null:
 		return
-	var f := run.tuning.field
-	draw_rect(f, Palette.PAPER)
-	for r in _code_rows:
-		draw_rect(r, Palette.CODE)
+	_draw_editor()
 	var ordered := run.drifters.duplicate()
 	ordered.sort_custom(func(a: DrifterState, b: DrifterState) -> bool: return a.pos.y < b.pos.y)
 	for d: DrifterState in ordered:
@@ -132,13 +208,82 @@ func _draw() -> void:
 		_draw_drifter(d)
 	for ring in _rings:
 		_draw_ring(ring)
+	for g in _glyphs:
+		_draw_glyph(g)
 	for p in _popups:
 		_draw_popup(p)
 
 
+## The play field is a dark code editor: a gutter with line numbers, the line
+## the duck stands on highlighted, and muted syntax-coloured code.
+func _draw_editor() -> void:
+	var f := run.tuning.field
+	# Bleed past the field so screen shake never shows an edge.
+	draw_rect(f.grow(8.0), Style.BG)
+	draw_rect(Rect2(f.position - Vector2(8, 0), Vector2(GUTTER_W + 8.0, f.size.y + 8.0)), Style.GUTTER)
+	var duck_line := floori((run.duck_pos.y - f.position.y) / LINE_H)
+	draw_rect(Rect2(f.position.x + GUTTER_W, f.position.y + duck_line * LINE_H + 1.0, f.size.x - GUTTER_W, LINE_H), Style.CURRENT_LINE)
+	var line := 0
+	var y := f.position.y + 4.0
+	while y < f.end.y - 4.0:
+		var color := Style.TEXT if line == duck_line else Style.LINE_NO
+		draw_string(Style.BODY, Vector2(f.position.x + 1.0, y + 3.5), str(line + 1), HORIZONTAL_ALIGNMENT_RIGHT, GUTTER_W - 3.0, 8, color)
+		line += 1
+		y += LINE_H
+	for row in _code_rows:
+		draw_rect(row["rect"], row["color"])
+
+
+func _draw_glyph(g: Dictionary) -> void:
+	var t: float = g["age"] / GLYPH_TIME
+	var c: Color = g["color"]
+	c.a = 1.0 - t
+	draw_string(Style.BODY, g["pos"], g["ch"], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, c)
+
+
 func _draw_shadow(at: Vector2, radius: float) -> void:
 	draw_set_transform(at, 0.0, Vector2(1.0, 0.5))
-	draw_circle(Vector2.ZERO, radius, Palette.SHADOW)
+	draw_circle(Vector2.ZERO, radius, Style.SHADOW)
+	draw_set_transform(Vector2.ZERO)
+
+
+## Which one-shot animation the duck plays now and how far along it is:
+## [sprite key or &"", progress 0..1]. Hurt beats quack beats eating.
+func _one_shot_pose() -> Array:
+	for p in [[&"duck_hurt", _hurt_pose_left, HURT_POSE_TIME], [&"duck_quack", _quack_pose_left, QUACK_POSE_TIME], [&"duck_eat", _eat_pose_left, EAT_POSE_TIME]]:
+		if p[1] > 0.0 and _sprites.has(p[0]):
+			return [p[0], 1.0 - p[1] / p[2]]
+	return [&"", 0.0]
+
+
+## Quack charge as an arc filling around the duck's feet: how loud the next
+## quack will be, readable at a glance.
+func _draw_charge(at: Vector2, radius: float) -> void:
+	var fill := run.charge.fill()
+	if fill <= 0.0:
+		return
+	var r := radius + 4.0
+	var start := -PI * 0.5
+	draw_arc(at, r, 0.0, TAU, 48, Color(Style.INK, 0.6), 3.0)
+	draw_arc(at, r, start, start + TAU * fill, 48, Style.QUACK if fill < 1.0 else Style.WHITE, 2.0)
+
+
+## Screen pixels per game unit (×6 at 1080p); 1 when there is no real window.
+func _screen_scale() -> float:
+	return maxf(1.0, get_viewport().get_final_transform().get_scale().x)
+
+
+## Draws one frame of a pixel sprite strip centred on `at`. `texel` is units per
+## sprite pixel; the corner is snapped to the screen grid so pixels stay square.
+## Flips mirror around the centre and never resample.
+func _draw_sprite(texture: Texture2D, at: Vector2, frame: int, texel: float, flip_x := 1.0, flip_y := 1.0) -> void:
+	var frames := Style.frame_count(texture)
+	var fh := texture.get_size().y
+	var fw := texture.get_size().x / frames
+	var size := Vector2(fw, fh) * texel
+	var corner := Style.snap(at - size * 0.5, _screen_scale())
+	draw_set_transform(corner + size * 0.5, 0.0, Vector2(flip_x, flip_y))
+	draw_texture_rect_region(texture, Rect2(-size * 0.5, size), Rect2(fw * (frame % frames), 0, fw, fh))
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -154,10 +299,24 @@ func _draw_duck() -> void:
 		return
 	_draw_shadow(at + Vector2(0, r * 0.75), r)
 	if _duck_texture != null:
-		var size := _duck_sketch_size(run.duck_radius(), run.charge.fill())
-		draw_set_transform(at, 0.0, Vector2(_facing, 1.0))
-		draw_texture_rect(_duck_texture, Rect2(-size * 0.5, size), false)
-		draw_set_transform(Vector2.ZERO)
+		# Grows a whole screen pixel per sprite pixel with each build level.
+		var texel := Style.duck_texel(run.gauge.level, _screen_scale())
+		_draw_charge(at, run.duck_radius())
+		var texture := _duck_texture
+		var frame := 0
+		# One-shot poses win over walking: hurt, then quack, then a gulp.
+		var pose := _one_shot_pose()
+		if pose[0] != &"":
+			texture = _sprites[pose[0]]
+			frame = mini(int(pose[1] * Style.frame_count(texture)), Style.frame_count(texture) - 1)
+		elif _moving and _sprites.has(&"duck_walk"):
+			texture = _sprites[&"duck_walk"]
+			frame = int(_time * WALK_FPS)
+		var size_y := texture.get_size().y * texel
+		# Keep the whole duck below the HUD when it walks along the top edge.
+		var centre := at - Vector2(0, size_y * 0.18)
+		centre.y = maxf(centre.y, run.tuning.field.position.y + size_y * 0.36)
+		_draw_sprite(texture, centre, frame, texel, _facing)
 		return
 	# Side view, like a bath duck: tail, body in a hoodie, head with glasses, beak.
 	var f := _facing
@@ -198,15 +357,43 @@ func _draw_drifter(d: DrifterState) -> void:
 		DrifterState.Kind.BUG:
 			_draw_bug(d)
 		DrifterState.Kind.FEATURE:
-			_draw_winged(d, Palette.FEATURE, Palette.WHITE)
+			_draw_feature(d)
 		DrifterState.Kind.CURSOR:
 			_draw_cursor(d)
 		DrifterState.Kind.NOTIFICATION:
 			_draw_notification(d)
 
 
+const _LOOK_SPRITES := {
+	DrifterState.Look.NULL_TAG: &"null",
+	DrifterState.Look.BEETLE: &"beetle",
+	DrifterState.Look.SQUIGGLE: &"squiggle",
+	DrifterState.Look.SEMICOLON: &"semicolon",
+}
+
+
+## Leg-animation frame for a drifter, offset by position so a swarm does not
+## step in unison.
+func _bug_frame(d: DrifterState) -> int:
+	return int(_time * BUG_FPS + absf(d.pos.x + d.pos.y) * 0.1)
+
+
 func _draw_bug(d: DrifterState) -> void:
 	var r := maxf(3.0, d.radius)
+	var key := StringName("%s_%s" % [_LOOK_SPRITES.get(d.look, ""), Style.size_key(r)])
+	if _sprites.has(key):
+		var texture: Texture2D = _sprites[key]
+		var texel := Style.texel_for(1.0, _screen_scale())
+		var flip := -1.0 if d.vel.x < 0.0 else 1.0
+		if d.is_knocked_down():
+			# On its back, wriggling one sprite pixel side to side.
+			var wriggle := texel if fmod(_time * 8.0 + d.pos.x, 2.0) < 1.0 else -texel
+			_draw_sprite(texture, d.pos + Vector2(wriggle, 0), 0, texel, flip, -1.0)
+		else:
+			# Hops a sprite pixel or two as it flies, on the pixel grid.
+			var bob := roundf(sin(_time * 6.0 + d.pos.x * 0.3) * 2.0) * texel
+			_draw_sprite(texture, d.pos - Vector2(0, FLY_HEIGHT + bob), _bug_frame(d), texel, flip)
+		return
 	if d.is_knocked_down():
 		_draw_bug_legs(d.pos, r)
 		match d.look:
@@ -215,9 +402,9 @@ func _draw_bug(d: DrifterState) -> void:
 			DrifterState.Look.SQUIGGLE:
 				_draw_squiggle(d.pos, r, true)
 			DrifterState.Look.NULL_TAG:
-				_draw_bug_text(d.pos, "NULL", clampi(roundi(r * 1.25), 5, 11), true)
+				_draw_bug_text(d.pos, "NULL", (8 if r > 6.5 else 4), true)
 			DrifterState.Look.SEMICOLON:
-				_draw_bug_text(d.pos, ";", clampi(roundi(r * 1.7), 7, 14), true)
+				_draw_bug_text(d.pos, ";", (16 if r > 6.5 else 8), true)
 		return
 	var at := d.pos - Vector2(0, FLY_HEIGHT)
 	_draw_bug_wings(at, r)
@@ -227,9 +414,9 @@ func _draw_bug(d: DrifterState) -> void:
 		DrifterState.Look.SQUIGGLE:
 			_draw_squiggle(at, r)
 		DrifterState.Look.NULL_TAG:
-			_draw_bug_text(at, "NULL", clampi(roundi(r * 1.25), 5, 11))
+			_draw_bug_text(at, "NULL", (8 if r > 6.5 else 4))
 		DrifterState.Look.SEMICOLON:
-			_draw_bug_text(at, ";", clampi(roundi(r * 1.7), 7, 14))
+			_draw_bug_text(at, ";", (16 if r > 6.5 else 8))
 
 
 func _draw_bug_wings(at: Vector2, r: float) -> void:
@@ -284,13 +471,24 @@ func _draw_bug_text(at: Vector2, text: String, font_size: int, inverted := false
 	if inverted:
 		draw_set_transform(at, PI, Vector2.ONE)
 		at = Vector2.ZERO
-	var font := ThemeDB.fallback_font
+	var font := Style.DISPLAY
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var baseline := at + Vector2(-width * 0.5, font_size * 0.35)
 	draw_string_outline(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 1, Palette.INK)
 	draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Palette.DANGER)
 	if inverted:
 		draw_set_transform(Vector2.ZERO)
+
+
+func _draw_feature(d: DrifterState) -> void:
+	if not _sprites.has(&"feature"):
+		_draw_winged(d, Palette.FEATURE, Palette.WHITE)
+		return
+	var texel := Style.texel_for(1.0, _screen_scale())
+	if d.is_knocked_down():
+		_draw_sprite(_sprites[&"feature"], d.pos, 0, texel, 1.0, -1.0)
+	else:
+		_draw_sprite(_sprites[&"feature"], d.pos - Vector2(0, FLY_HEIGHT), int(_time * 14.0), texel)
 
 
 func _draw_winged(d: DrifterState, wing: Color, body: Color) -> void:
@@ -314,6 +512,11 @@ func _draw_cursor(d: DrifterState) -> void:
 	if d.warn_left > 0.0:
 		_draw_edge_warning(d.pos)
 		return
+	if _sprites.has(&"cursor"):
+		var texel := Style.texel_for(1.0, _screen_scale())
+		var twitch := texel if fmod(_time * 6.0, 2.0) < 1.0 else 0.0
+		_draw_sprite(_sprites[&"cursor"], d.pos + Vector2(twitch, 0), _bug_frame(d), texel)
+		return
 	var s := d.radius * 1.6
 	var tip := d.pos - Vector2(s * 0.4, s * 0.5)
 	var pts := PackedVector2Array([tip, tip + Vector2(0, s), tip + Vector2(s * 0.3, s * 0.75), tip + Vector2(s * 0.7, s * 0.7)])
@@ -327,14 +530,20 @@ func _draw_edge_warning(outside: Vector2) -> void:
 	var at := Vector2(clampf(outside.x, f.position.x, f.end.x), clampf(outside.y, f.position.y, f.end.y))
 	if fmod(_time, 0.4) < 0.25:
 		draw_circle(at, 4.0, Palette.DANGER)
-		draw_string(ThemeDB.fallback_font, at + Vector2(-1.5, 3.0), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Palette.WHITE)
+		draw_string(Style.DISPLAY, at + Vector2(-1.5, 3.0), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Palette.WHITE)
 
 
 func _draw_notification(d: DrifterState) -> void:
 	var box := _notification_box(d)
+	if _sprites.has(&"bubble"):
+		# The pixel bubble's body sits on the box; its little legs hang below.
+		var texel := Style.texel_for(1.0, _screen_scale())
+		_draw_sprite(_sprites[&"bubble"], box.get_center() + Vector2(0, 3.5), 0, texel)
+		draw_string(Style.BODY, Style.snap(box.position + Vector2(5, 9.5), _screen_scale()), "Got a min?", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Style.INK)
+		return
 	draw_rect(box.grow(1.0), Palette.INK)
 	draw_rect(box, Palette.WHITE)
-	draw_string(ThemeDB.fallback_font, box.position + Vector2(3, 10), "Got a min?", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Palette.INK)
+	draw_string(Style.BODY, box.position + Vector2(4, 9.5), "Got a min?", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Palette.INK)
 
 
 func _notification_box(d: DrifterState) -> Rect2:
@@ -350,16 +559,38 @@ func _notification_box(d: DrifterState) -> Rect2:
 
 func _draw_ring(ring: Dictionary) -> void:
 	var t: float = ring["age"] / RING_TIME
-	var r: float = lerpf(ring["radius"] * 0.5, ring["radius"], sqrt(t))
-	draw_arc(ring["pos"], r, 0.0, TAU, 48, Palette.WHITE, 3.0 * (1.0 - t) + 1.0)
+	var r: float = lerpf(ring["radius"] * 0.45, ring["radius"], Juice.ease_out(t))
+	var width := 4.0 * (1.0 - t) + 1.0
+	var pos: Vector2 = ring["pos"]
+	draw_arc(pos, r, 0.0, TAU, 64, Style.INK, width + 2.0)
+	draw_arc(pos, r, 0.0, TAU, 64, Style.QUACK, width)
+	draw_arc(pos, r * 0.8, 0.0, TAU, 64, Color(Style.QUACK, 0.35 * (1.0 - t)), width * 0.6)
+	# The word itself, popping in above the duck.
+	var s := Juice.pop(minf(1.0, t * 2.5)) * (1.0 + 0.4 * clampf(ring["radius"] / 64.0, 0.0, 1.0))
+	_draw_word("QUACK!", pos + Vector2(0, -run.duck_radius() * 2.2 - 6.0), 8, Style.QUACK, s, 1.0 - t * t)
+
+
+## Outlined word centred on `at`, scaled by `s`. Pixel fonts stay crisp at
+## their own sizes (Press Start 2P: multiples of 4; monogram: multiples of 8).
+func _draw_word(text: String, at: Vector2, size: int, color: Color, s := 1.0, alpha := 1.0, font: Font = Style.DISPLAY) -> void:
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var f := run.tuning.field
+	var c := Vector2(
+		clampf(at.x, f.position.x + w * 0.5 * s + 2.0, f.end.x - w * 0.5 * s - 2.0),
+		clampf(at.y, f.position.y + size * s * 0.6 + 2.0, f.end.y - 2.0),
+	)
+	draw_set_transform(c, 0.0, Vector2.ONE * maxf(0.01, s))
+	var base := Vector2(-w * 0.5, size * 0.35)
+	var ink := Color(Style.INK, alpha)
+	draw_string_outline(font, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 3, ink)
+	draw_string(font, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(color, alpha))
+	draw_set_transform(Vector2.ZERO)
 
 
 func _draw_popup(p: Dictionary) -> void:
 	var t: float = p["age"] / POPUP_TIME
-	var at: Vector2 = p["pos"] + Vector2(0, -12.0 * t)
+	var at: Vector2 = p["pos"] + Vector2(0, -14.0 * Juice.ease_out(t))
 	var text: String = p["text"]
-	var font := ThemeDB.fallback_font
-	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-	var x := clampf(at.x - w / 2.0, 2.0, run.tuning.field.end.x - w - 2.0)
-	draw_string_outline(font, Vector2(x, at.y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 2, Palette.WHITE)
-	draw_string(font, Vector2(x, at.y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Palette.INK)
+	var bad := text in ["BUILD FAILED", "POP!", "THAT WAS A FEATURE"]
+	var color := Style.DANGER if bad else (Style.GOOD if text.begins_with("+") else Style.WHITE)
+	_draw_word(text, at, 16, color, Juice.pop(minf(1.0, t * 4.0)), 1.0 - pow(t, 4.0), Style.BODY)

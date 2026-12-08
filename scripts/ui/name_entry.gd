@@ -1,0 +1,34 @@
+class_name NameEntry
+extends Node2D
+## Three letters for the leaderboard, picked with the arrows, saved with the button.
+
+var picker: NamePicker
+
+const SLOT := Vector2(24, 30)
+const GAP := 8.0
+
+
+func _draw() -> void:
+	ScreenKit.backdrop(self)
+	var box := Rect2(56, 20, 208, 140)
+	ScreenKit.panel(self, box, "git commit -m")
+	ScreenKit.title(self, "NEW HIGH SCORE", 46, 8, Style.GOOD)
+	if picker != null:
+		var left := (ScreenKit.W - (SLOT.x * 3 + GAP * 2)) * 0.5
+		for i in 3:
+			var cell := Rect2(left + i * (SLOT.x + GAP), 62, SLOT.x, SLOT.y)
+			var active := picker.slot == i
+			draw_rect(cell, Style.GUTTER)
+			draw_rect(cell, Style.QUACK if active else Style.BAR_EDGE, false, 1.0)
+			ScreenKit.text(self, picker.name().substr(i, 1), Vector2(cell.position.x, cell.end.y - 7), 16, Style.TEXT if active else Style.MUTED, SLOT.x, Style.DISPLAY)
+			if active:
+				_arrow(Vector2(cell.get_center().x, cell.position.y - 4), -1.0)
+				_arrow(Vector2(cell.get_center().x, cell.end.y + 4), 1.0)
+	ScreenKit.text(self, "up/down letter   left/right slot", Vector2(0, 118), 16, Style.MUTED, ScreenKit.W)
+	ScreenKit.prompt(self, "PRESS", "TO SAVE", 142)
+
+
+func _arrow(tip: Vector2, down: float) -> void:
+	draw_colored_polygon(PackedVector2Array([
+		tip + Vector2(0, 2.5 * down), tip + Vector2(-3, -1.5 * down), tip + Vector2(3, -1.5 * down),
+	]), Style.QUACK)

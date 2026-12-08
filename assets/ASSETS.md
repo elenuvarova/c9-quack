@@ -2,8 +2,20 @@
 
 Code in this repository is MIT-licensed (see `/LICENSE`). Art and audio in `assets/` are listed here with their source and licence.
 
-Some sprites start as sketches generated with PixelLab and are redrawn by hand. PixelLab's terms allow distributing outputs but forbid using them to train AI models.
+Sprites: a concept is drawn in Higgsfield, converted to pixel art and animated in PixelLab, then the background is cut out and a 1 px light rim is added by a small script. Both services allow commercial use of outputs and forbid using them to train AI models.
 
 | File | Source | Licence |
 |---|---|---|
 | `assets/sprites/sketch/duck.png` (pending) | PixelLab sketch requested by Elena; not generated in this session | Temporary sketch only, not final art; remove before submission |
+| `assets/sprites/duck-idle.png` | Higgsfield concept (job 91d39a0d) → PixelLab `image_to_pixelart` 64×64 (job 5de01e60); background cut out, 1 px light rim added by script | Generated for this project on Elena's paid plans. Higgsfield ToU §4.4 and PixelLab ToS: outputs may be used commercially, not to train AI models. Approved by Elena as final art on 8 Dec 2026 |
+| `assets/sprites/duck-walk.png` | `duck-idle` animated in PixelLab `animate_image_pixminimax`, 8 frames (job 2dc6d7c2); rim added | Same as above |
+| `assets/sprites/duck-quack.png` | `duck-idle` animated in PixelLab `animate_image`, 8 frames (job 182e9c6b); rim added | Same as above |
+| `assets/sprites/beetle-{s,m,l}.png`, `squiggle-{s,m,l}.png`, `semicolon-{s,m,l}.png` | Higgsfield concepts (jobs c23a8784, 907d80d2, 0c141610) → PixelLab `image_to_pixelart` at three sizes; m and l animated with `animate_image_pixminimax`, 4 frames (jobs 1837c422, 206160ab, 2fd25ac3, f861cef9, 01579a55, d28c97c0); background cut out, rim added | Same as above |
+| `assets/sprites/cursor.png` | Higgsfield concept (job b03eaa84) → PixelLab `image_to_pixelart` 40×40 (job fa492778), animated 4 frames (job b3168022); rim added | Same as above |
+| `assets/sprites/life.png` | Higgsfield duck concept → PixelLab `image_to_pixelart` 20×20 (job ba2fa7a7); rim added | Same as above |
+| `assets/fonts/monogram.ttf` | datagoblin, https://datagoblin.itch.io/monogram (v1.1.0, downloaded from the author's page 8 Dec 2026) | CC0 1.0 (public domain), as stated on the author's page |
+| `assets/fonts/PressStart2P-Regular.ttf` | CodeMan38, Press Start 2P (file from google/fonts `ofl/pressstart2p`) | SIL OFL 1.1, Reserved Font Name "Press Start 2P"; licence in `assets/fonts/PressStart2P-OFL.txt` |
+| `assets/sprites/duck-eat.png`, `duck-hurt.png` | `duck-idle` animated in PixelLab `animate_image`, 8 frames each (jobs 3cecb352, 9b53657a); rim added | Same as above |
+| `assets/sprites/null-{s,m,l}.png` | Higgsfield concept (job 56283838) → PixelLab `image_to_pixelart` at three sizes (jobs 4190139a, 1ded6803, 610ce7eb); rim added | Same as above |
+| `assets/sprites/feature.png` | Higgsfield concept (job 5e73195a) → PixelLab `image_to_pixelart` 32×32 (job 003fc866), animated 4 frames (job 6d8b4cf7); rim added | Same as above |
+| `assets/sprites/bubble.png` | Higgsfield concept (job 790b3809) → PixelLab `image_to_pixelart` 98×48 (job 2103e9a5); rim added; the game draws "Got a min?" on it | Same as above |

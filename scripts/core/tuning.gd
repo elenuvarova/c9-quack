@@ -97,3 +97,17 @@ extends Resource
 ## Playtest switch: the quack eats everything in its wave at once (bugs and
 ## features), instead of knocking things down to be walked over.
 @export var quack_eats: bool = false
+
+@export_group("Booth")
+## Seconds before a quiet name-entry screen accepts the letters currently shown.
+@export var screen_idle_limit: float = 15.0
+## Maximum time the result logbook is shown.
+@export var result_time: float = 6.0
+## The result logbook cannot be skipped during this first second.
+@export var result_lock: float = 1.0
+## Maximum time the leaderboard is shown.
+@export var board_time: float = 6.0
+## How often the attract screen offers its inline leaderboard.
+@export var attract_board_every: float = 12.0
+## How long the inline leaderboard stays visible on attract.
+@export var attract_board_time: float = 5.0

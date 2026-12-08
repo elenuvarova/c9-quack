@@ -1,0 +1,95 @@
+class_name BoothFlow
+extends RefCounted
+## Screen order and timing, kept independent from the scene tree.
+
+enum Screen { ATTRACT, PLAY, RESULT, NAME, BOARD }
+
+signal screen_changed(screen: Screen)
+signal name_confirmed(name: String, score: int)
+
+const _EPS := 0.0001
+
+var screen: Screen = Screen.ATTRACT
+var screen_time := 0.0
+var last_score := 0
+var last_cause := &""
+var last_rank := 0
+var picker: NamePicker
+
+var _tuning: Tuning
+var _table: ScoreTable
+var _today_start := 0
+var _idle_time := 0.0
+var _was_pressed := true
+
+
+func _init(tuning: Tuning, table: ScoreTable) -> void:
+	_tuning = tuning
+	_table = table
+	picker = NamePicker.new()
+
+
+func tick(dt: float, input: Dictionary) -> void:
+	var delta := maxf(dt, 0.0)
+	screen_time += delta
+	var move: Vector2 = input.get("move", Vector2.ZERO)
+	var pressed := bool(input.get("quack", false))
+	var just_pressed := pressed and not _was_pressed
+	_was_pressed = pressed
+	match screen:
+		Screen.ATTRACT:
+			if just_pressed:
+				_show(Screen.PLAY)
+		Screen.RESULT:
+			if screen_time + _EPS >= _tuning.result_time:
+				_finish_result()
+			elif just_pressed and screen_time + _EPS >= _tuning.result_lock:
+				_finish_result()
+		Screen.NAME:
+			if move.length_squared() > 0.0 or just_pressed:
+				_idle_time = 0.0
+			else:
+				_idle_time += delta
+			if picker.tick(delta, move, just_pressed):
+				_finish_name()
+			elif _idle_time + _EPS >= _tuning.screen_idle_limit:
+				_finish_name()
+		Screen.BOARD:
+			if just_pressed or screen_time + _EPS >= _tuning.board_time:
+				to_attract()
+
+
+func run_finished(score: int, cause: StringName, today_start: int) -> void:
+	last_score = score
+	last_cause = cause
+	last_rank = 0
+	_today_start = today_start
+	if cause == &"idle":
+		to_attract()
+	else:
+		_show(Screen.RESULT)
+
+
+func to_attract() -> void:
+	_show(Screen.ATTRACT)
+
+
+func _finish_result() -> void:
+	if _table.qualifies(last_score, 10, _today_start):
+		_show(Screen.NAME)
+	else:
+		_show(Screen.BOARD)
+
+
+func _finish_name() -> void:
+	name_confirmed.emit(picker.name(), last_score)
+	_show(Screen.BOARD)
+
+
+func _show(next: Screen) -> void:
+	screen = next
+	screen_time = 0.0
+	_idle_time = 0.0
+	if next == Screen.NAME:
+		picker = NamePicker.new()
+	screen_changed.emit(screen)
