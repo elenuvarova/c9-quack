@@ -2,9 +2,9 @@
 
 A rubber duck that finally fixes the bugs itself. Walk around the code, quack to knock the moths down, eat them, keep the build green.
 
-A booth mini-game for the Cloud9 × JetBrains "Sky's The Limit" hackathon (Category 3: event mini-game). Full design: [docs/design.md](docs/design.md).
+A booth mini-game for the Cloud9 × JetBrains "Sky's The Limit" hackathon (Category 3: event mini-game). Full design: [docs/design.md](docs/design.md). Where the work stands: [docs/handoff.md](docs/handoff.md).
 
-**Status:** in development, not playable yet.
+**Status:** grey-box prototype (shapes, no art yet), playable from title to score.
 
 ## Controls
 

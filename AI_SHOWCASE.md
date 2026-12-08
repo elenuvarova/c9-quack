@@ -8,3 +8,5 @@ A running log: what the AI agent did, what was kept, what was rejected, and who 
 | 2026-12-08 | Plan to the deadline | Wrote a dated plan: grey box by 13 Dec, playable by 21 Dec, submit 11 Jan | Approved without changes | Elena |
 | 2026-12-08 | Tooling | Vendored GdUnit4 6.2.3, wrote `tools/test.sh` and `tools/export.sh`, checked the web build in a browser. Found that macOS universal export needs ETC2/ASTC import | Kept | Agent, reviewed by Elena |
 | 2026-12-08 | Picture probes | Generated three palettes of one game frame and 16 duck sketches in PixelLab, built contact sheets with a small Godot tool (`tools/contact_sheet.gd`) | Waiting for Elena's choice | Elena |
+| 2026-12-08 | Core game and grey box (T1–T6) | Test-first: build bar, quack charge, spawner, whole `Run`, shape-drawn arena, title/score loop, run log. 76 tests | Kept; two weak tests caught and fixed before code | Agent; Elena reviews at the 13 Dec gate |
+| 2026-12-08 | Handoff to Junie | Wrote `docs/handoff.md` and `.junie/guidelines.md` so Junie can continue | — | Elena asked for it |
