@@ -1,0 +1,280 @@
+extends GdUnitTestSuite
+## One whole run of Quack, stepped by hand. Spawning is switched off so each
+## test places exactly the drifters it needs.
+
+const DT := 1.0 / 60.0
+
+
+func _run() -> Run:
+	var r := Run.new(Tuning.new(), 1)
+	r.spawning = false
+	return r
+
+
+func _add(r: Run, kind: DrifterState.Kind, at: Vector2, vel := Vector2.ZERO) -> DrifterState:
+	var d := DrifterState.new()
+	d.kind = kind
+	d.pos = at
+	d.vel = vel
+	d.radius = 4.0 if kind == DrifterState.Kind.MOTH else 6.0
+	d.value = 1
+	r.drifters.append(d)
+	return d
+
+
+func _wait(r: Run, seconds: float, move := Vector2.ZERO, held := false) -> void:
+	for i in int(round(seconds / DT)):
+		r.step(DT, move, held)
+
+
+func _quack(r: Run) -> void:
+	r.step(DT, Vector2.ZERO, true)
+	r.step(DT, Vector2.ZERO, false)
+
+
+func test_duck_starts_in_the_centre_with_three_lives() -> void:
+	var r := _run()
+	assert_vector(r.duck_pos).is_equal(Tuning.new().field.get_center())
+	assert_int(r.lives).is_equal(3)
+	assert_int(r.score).is_equal(0)
+
+
+func test_duck_cannot_leave_the_field() -> void:
+	var r := _run()
+	_wait(r, 6.0, Vector2.LEFT)
+	_wait(r, 6.0, Vector2.UP)
+	var f := Tuning.new().field
+	assert_float(r.duck_pos.x).is_equal_approx(f.position.x + r.duck_radius(), 0.01)
+	assert_float(r.duck_pos.y).is_equal_approx(f.position.y + r.duck_radius(), 0.01)
+
+
+func test_diagonal_is_not_faster_than_straight() -> void:
+	var a := _run()
+	var b := _run()
+	_wait(a, 0.5, Vector2(1, 0))
+	_wait(b, 0.5, Vector2(1, 1))
+	var start := Tuning.new().field.get_center()
+	assert_float((b.duck_pos - start).length()).is_equal_approx((a.duck_pos - start).length(), 0.01)
+
+
+func test_duck_stands_still_while_charging() -> void:
+	var r := _run()
+	var start := r.duck_pos
+	_wait(r, 0.5, Vector2.RIGHT, true)
+	assert_vector(r.duck_pos).is_equal(start)
+
+
+func test_flying_moth_over_the_duck_is_not_eaten() -> void:
+	var r := _run()
+	_add(r, DrifterState.Kind.MOTH, r.duck_pos)
+	_wait(r, 0.2)
+	assert_int(r.drifters.size()).is_equal(1)
+	assert_int(r.score).is_equal(0)
+
+
+func test_quack_knocks_a_moth_down_and_it_flies_on_later() -> void:
+	var r := _run()
+	var m := _add(r, DrifterState.Kind.MOTH, r.duck_pos + Vector2(18, 0), Vector2(20, 0))
+	_quack(r)
+	assert_float(m.stun_left).is_greater(2.4)
+	var lying_at := m.pos
+	_wait(r, 2.3)
+	assert_vector(m.pos).is_equal(lying_at)
+	_wait(r, 0.5)
+	assert_bool(m.is_airborne()).is_true()
+	assert_float(m.vel.length()).is_equal_approx(20.0, 0.001)
+
+
+func test_quack_misses_what_is_outside_the_wave() -> void:
+	var r := _run()
+	var m := _add(r, DrifterState.Kind.MOTH, r.duck_pos + Vector2(40, 0))
+	_quack(r)
+	assert_bool(m.is_airborne()).is_true()
+
+
+func test_quack_signal_reports_what_it_knocked() -> void:
+	var r := _run()
+	_add(r, DrifterState.Kind.MOTH, r.duck_pos + Vector2(10, 0))
+	_add(r, DrifterState.Kind.FEATURE, r.duck_pos + Vector2(-10, 0))
+	var seen := []
+	r.quacked.connect(func(pos: Vector2, radius: float, knocked: int) -> void: seen.append([radius, knocked]))
+	_quack(r)
+	assert_float(seen[0][0]).is_greater_equal(22.0)
+	assert_int(seen[0][1]).is_equal(2)
+
+
+func test_walking_onto_a_knocked_moth_eats_it() -> void:
+	var r := _run()
+	var m := _add(r, DrifterState.Kind.MOTH, r.duck_pos + Vector2(18, 0))
+	m.value = 2
+	_quack(r)
+	_wait(r, 0.4, Vector2.RIGHT)
+	assert_int(r.score).is_equal(2)
+	assert_int(r.gauge.points).is_equal(2)
+	assert_bool(r.drifters.has(m)).is_false()
+
+
+func test_stepping_on_a_feature_drains_the_build() -> void:
+	var r := _run()
+	r.gauge.add(5)
+	_add(r, DrifterState.Kind.FEATURE, r.duck_pos)
+	_quack(r)
+	assert_int(r.gauge.points).is_equal(2)
+	assert_int(r.lives).is_equal(3)
+
+
+func test_feature_on_an_empty_build_costs_a_life() -> void:
+	var r := _run()
+	var causes := []
+	r.life_lost.connect(func(cause: StringName) -> void: causes.append(cause))
+	_add(r, DrifterState.Kind.FEATURE, r.duck_pos)
+	_quack(r)
+	assert_int(r.lives).is_equal(2)
+	assert_array(causes).is_equal([&"build_failed"])
+
+
+func test_cursor_pops_the_duck_back_to_the_centre_with_grace() -> void:
+	var r := _run()
+	var centre := r.duck_pos
+	_wait(r, 0.5, Vector2.RIGHT)
+	_add(r, DrifterState.Kind.CURSOR, r.duck_pos)
+	r.step(DT, Vector2.ZERO, false)
+	assert_int(r.lives).is_equal(2)
+	assert_vector(r.duck_pos).is_equal(centre)
+	_add(r, DrifterState.Kind.CURSOR, r.duck_pos)
+	_wait(r, 1.0)
+	assert_int(r.lives).is_equal(2)
+
+
+func test_cursor_waiting_at_the_edge_does_not_hurt() -> void:
+	var r := _run()
+	var c := _add(r, DrifterState.Kind.CURSOR, r.duck_pos)
+	c.warn_left = 0.6
+	_wait(r, 0.3)
+	assert_int(r.lives).is_equal(3)
+
+
+func test_notification_bumps_the_duck_and_drops_the_charge() -> void:
+	var r := _run()
+	var bumps := []
+	r.bounced.connect(func() -> void: bumps.append(true))
+	r.step(DT, Vector2.ZERO, true)
+	assert_bool(r.charge.is_charging()).is_true()
+	_add(r, DrifterState.Kind.NOTIFICATION, r.duck_pos + Vector2(8, 0))
+	r.step(DT, Vector2.ZERO, true)
+	assert_int(bumps.size()).is_equal(1)
+	assert_bool(r.charge.is_charging()).is_false()
+	# Pushed away from the notification, and the arrows do nothing for 0.5 s.
+	var pushed_to := r.duck_pos
+	_wait(r, 0.3, Vector2.RIGHT)
+	assert_float(r.duck_pos.x).is_less(pushed_to.x)
+	_wait(r, 0.3, Vector2.RIGHT)
+	var free_at := r.duck_pos
+	_wait(r, 0.2, Vector2.RIGHT)
+	assert_float(r.duck_pos.x).is_greater(free_at.x)
+
+
+func test_full_build_levels_up_and_grows_the_duck() -> void:
+	var r := _run()
+	var levels := []
+	r.level_up.connect(func(level: int) -> void: levels.append(level))
+	var small := r.duck_radius()
+	var m := _add(r, DrifterState.Kind.MOTH, r.duck_pos)
+	m.value = 12
+	_quack(r)
+	assert_array(levels).is_equal([2])
+	assert_float(r.duck_radius()).is_greater(small)
+
+
+func test_three_moths_from_one_quack_make_a_combo() -> void:
+	var r := _run()
+	var combos := []
+	r.combo.connect(func(n: int) -> void: combos.append(n))
+	for i in 3:
+		_add(r, DrifterState.Kind.MOTH, r.duck_pos)
+	_quack(r)
+	assert_array(combos).is_equal([3])
+	assert_int(r.score).is_equal(6)
+
+
+func test_two_moths_are_not_a_combo() -> void:
+	var r := _run()
+	var combos := []
+	r.combo.connect(func(n: int) -> void: combos.append(n))
+	for i in 2:
+		_add(r, DrifterState.Kind.MOTH, r.duck_pos)
+	_quack(r)
+	assert_array(combos).is_empty()
+	assert_int(r.score).is_equal(2)
+
+
+func test_combo_breaks_if_one_moth_wakes_first() -> void:
+	var r := _run()
+	var combos := []
+	r.combo.connect(func(n: int) -> void: combos.append(n))
+	_add(r, DrifterState.Kind.MOTH, r.duck_pos)
+	var below := _add(r, DrifterState.Kind.MOTH, r.duck_pos + Vector2(0, 15))
+	var above := _add(r, DrifterState.Kind.MOTH, r.duck_pos + Vector2(0, -15))
+	_quack(r)
+	_wait(r, 2.6) # the two out of reach wake up; only the first got eaten
+	below.knock_down(5.0)
+	above.knock_down(5.0)
+	_wait(r, 0.6, Vector2.UP)
+	_wait(r, 1.0, Vector2.DOWN)
+	assert_bool(r.drifters.has(below) or r.drifters.has(above)).is_false()
+	assert_array(combos).is_empty()
+	assert_int(r.score).is_equal(3)
+
+
+func test_losing_the_last_life_ends_the_run_and_freezes_it() -> void:
+	var r := _run()
+	var finished := []
+	r.finished.connect(func(score: int, cause: StringName) -> void: finished.append(cause))
+	r.lives = 1
+	_add(r, DrifterState.Kind.CURSOR, r.duck_pos)
+	r.step(DT, Vector2.ZERO, false)
+	assert_bool(r.is_over).is_true()
+	assert_array(finished).is_equal([&"no_lives"])
+	var pos := r.duck_pos
+	var t := r.elapsed
+	_wait(r, 1.0, Vector2.RIGHT)
+	assert_vector(r.duck_pos).is_equal(pos)
+	assert_float(r.elapsed).is_equal(t)
+	assert_int(finished.size()).is_equal(1)
+
+
+func test_workday_ends_at_two_and_a_half_minutes() -> void:
+	var r := _run()
+	var finished := []
+	r.finished.connect(func(score: int, cause: StringName) -> void: finished.append(cause))
+	for i in 151:
+		_wait(r, 0.5, Vector2.LEFT)
+		_wait(r, 0.5, Vector2.RIGHT)
+	assert_array(finished).is_equal([&"workday_over"])
+
+
+func test_walking_away_ends_the_run_after_twenty_seconds() -> void:
+	var r := _run()
+	var finished := []
+	r.finished.connect(func(score: int, cause: StringName) -> void: finished.append(cause))
+	_wait(r, 19.5)
+	assert_bool(r.is_over).is_false()
+	_wait(r, 0.6)
+	assert_array(finished).is_equal([&"idle"])
+
+
+func test_drifters_are_cleaned_up_after_they_leave() -> void:
+	var t := Tuning.new()
+	t.idle_limit = 1.0e9
+	t.run_time_cap = 1.0e9
+	var r := Run.new(t, 5)
+	for i in 10000:
+		r.step(DT, Vector2.ZERO, false)
+	assert_int(r.drifters.size()).is_less(60)
+	assert_bool(r.is_over).is_false()
+
+
+func test_spawning_brings_drifters_in() -> void:
+	var r := Run.new(Tuning.new(), 5)
+	_wait(r, 3.0, Vector2.RIGHT)
+	assert_int(r.drifters.size()).is_greater(0)

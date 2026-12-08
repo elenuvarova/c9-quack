@@ -1,0 +1,227 @@
+class_name Run
+extends RefCounted
+## One whole run of Quack with no nodes: the scene feeds input to step() and
+## draws what it finds here. Tests, the attract-mode bot and the soak test
+## drive the same class.
+
+signal quacked(pos: Vector2, radius: float, knocked: int)
+signal bug_eaten(drifter: DrifterState)
+signal feature_eaten(drifter: DrifterState)
+signal combo(count: int)
+signal level_up(level: int)
+signal bounced
+signal life_lost(cause: StringName)
+signal finished(score: int, cause: StringName)
+
+var tuning: Tuning
+var gauge: BuildGauge
+var charge: QuackCharge
+var drifters: Array[DrifterState] = []
+## False in tests that place every drifter by hand.
+var spawning := true
+
+var duck_pos := Vector2.ZERO
+## 0..3, grows on level up.
+var duck_size := 0
+var lives := 0
+var score := 0
+var elapsed := 0.0
+var is_over := false
+## Seconds of safety left after losing a life.
+var grace_left := 0.0
+## Seconds left being pushed by a notification.
+var bump_left := 0.0
+
+var _bump_vel := Vector2.ZERO
+var _was_held := false
+var _idle := 0.0
+var _spawner: DriftSpawner
+## Moths knocked by one quack: {"moths": Array[DrifterState], "eaten": int}.
+var _groups: Array[Dictionary] = []
+
+
+func _init(tuning_: Tuning, seed_value: int) -> void:
+	tuning = tuning_
+	gauge = BuildGauge.new(tuning)
+	charge = QuackCharge.new(tuning)
+	_spawner = DriftSpawner.new(tuning, seed_value)
+	duck_pos = tuning.field.get_center()
+	lives = tuning.lives
+
+
+func duck_radius() -> float:
+	return tuning.duck_radius[duck_size]
+
+
+func level() -> int:
+	return gauge.level
+
+
+func step(dt: float, move: Vector2, quack_held: bool) -> void:
+	if is_over:
+		return
+	elapsed += dt
+	grace_left = maxf(grace_left - dt, 0.0)
+	_track_idle(dt, move, quack_held)
+	_handle_quack(dt, quack_held)
+	_move_duck(dt, move)
+	if spawning:
+		drifters.append_array(_spawner.tick(dt, gauge.level, elapsed))
+	for d in drifters:
+		d.advance(dt)
+	_drop_woken_groups()
+	_collide()
+	_despawn()
+	if is_over:
+		return
+	if elapsed >= tuning.run_time_cap:
+		_finish(&"workday_over")
+	elif _idle >= tuning.idle_limit:
+		_finish(&"idle")
+
+
+func _track_idle(dt: float, move: Vector2, quack_held: bool) -> void:
+	if move == Vector2.ZERO and not quack_held:
+		_idle += dt
+	else:
+		_idle = 0.0
+
+
+func _handle_quack(dt: float, held: bool) -> void:
+	var radius := 0.0
+	if held and not _was_held and bump_left <= 0.0:
+		charge.press()
+	elif not held and _was_held:
+		radius = charge.release()
+	_was_held = held
+	var squeak := charge.tick(dt)
+	if squeak > 0.0:
+		radius = squeak
+	if radius > 0.0:
+		_quack(radius)
+
+
+func _quack(radius: float) -> void:
+	var knocked := 0
+	var moths: Array[DrifterState] = []
+	for d in drifters:
+		if d.is_airborne() and duck_pos.distance_to(d.pos) <= radius + d.radius:
+			d.knock_down(tuning.stun_time)
+			knocked += 1
+			if d.kind == DrifterState.Kind.MOTH:
+				moths.append(d)
+	if moths.size() >= tuning.combo_min:
+		_groups.append({"moths": moths, "eaten": 0})
+	quacked.emit(duck_pos, radius, knocked)
+
+
+func _move_duck(dt: float, move: Vector2) -> void:
+	var v := Vector2.ZERO
+	if bump_left > 0.0:
+		bump_left -= dt
+		v = _bump_vel
+	elif not charge.is_charging() and move != Vector2.ZERO:
+		v = move.normalized() * tuning.duck_speed[duck_size]
+	duck_pos += v * dt
+	_clamp_duck()
+
+
+func _clamp_duck() -> void:
+	var f := tuning.field
+	var r := duck_radius()
+	duck_pos.x = clampf(duck_pos.x, f.position.x + r, f.end.x - r)
+	duck_pos.y = clampf(duck_pos.y, f.position.y + r, f.end.y - r)
+
+
+func _touches(d: DrifterState, scale: float) -> bool:
+	return duck_pos.distance_to(d.pos) <= duck_radius() + d.radius * scale
+
+
+func _collide() -> void:
+	for d in drifters.duplicate():
+		if is_over:
+			return
+		match d.kind:
+			DrifterState.Kind.MOTH:
+				if d.is_knocked_down() and _touches(d, tuning.food_hit_scale):
+					_eat_moth(d)
+			DrifterState.Kind.FEATURE:
+				if d.is_knocked_down() and grace_left <= 0.0 and _touches(d, tuning.hazard_hit_scale):
+					_eat_feature(d)
+			DrifterState.Kind.CURSOR:
+				if d.warn_left <= 0.0 and grace_left <= 0.0 and _touches(d, tuning.hazard_hit_scale):
+					drifters.erase(d)
+					_lose_life(&"cursor")
+			DrifterState.Kind.NOTIFICATION:
+				if bump_left <= 0.0 and _touches(d, tuning.hazard_hit_scale):
+					_bump_from(d)
+
+
+func _eat_moth(d: DrifterState) -> void:
+	drifters.erase(d)
+	score += d.value
+	bug_eaten.emit(d)
+	_count_for_combo(d)
+	if gauge.add(d.value) == BuildGauge.Outcome.LEVEL_UP:
+		duck_size = mini(gauge.level - 1, tuning.duck_radius.size() - 1)
+		_clamp_duck()
+		level_up.emit(gauge.level)
+
+
+func _eat_feature(d: DrifterState) -> void:
+	drifters.erase(d)
+	feature_eaten.emit(d)
+	if gauge.spoil(tuning.feature_penalty) == BuildGauge.Outcome.LIFE_LOST:
+		_lose_life(&"build_failed")
+
+
+func _bump_from(d: DrifterState) -> void:
+	var away := duck_pos - d.pos
+	if away == Vector2.ZERO:
+		away = Vector2.LEFT
+	_bump_vel = away.normalized() * tuning.bump_speed
+	bump_left = tuning.bump_time
+	charge.cancel()
+	bounced.emit()
+
+
+func _lose_life(cause: StringName) -> void:
+	lives -= 1
+	life_lost.emit(cause)
+	if lives <= 0:
+		_finish(&"no_lives")
+		return
+	duck_pos = tuning.field.get_center()
+	grace_left = tuning.respawn_grace
+	bump_left = 0.0
+	charge.cancel()
+
+
+func _count_for_combo(d: DrifterState) -> void:
+	for g in _groups.duplicate():
+		if g["moths"].has(d):
+			g["eaten"] += 1
+			if g["eaten"] == g["moths"].size():
+				_groups.erase(g)
+				score += g["eaten"]
+				combo.emit(g["eaten"])
+
+
+## A group whose uneaten moth woke up can no longer be a combo.
+func _drop_woken_groups() -> void:
+	for g in _groups.duplicate():
+		for m: DrifterState in g["moths"]:
+			if m.is_airborne() and drifters.has(m):
+				_groups.erase(g)
+				break
+
+
+func _despawn() -> void:
+	var keep := tuning.field.grow(tuning.despawn_margin)
+	drifters = drifters.filter(func(d: DrifterState) -> bool: return keep.has_point(d.pos))
+
+
+func _finish(cause: StringName) -> void:
+	is_over = true
+	charge.cancel()
+	finished.emit(score, cause)

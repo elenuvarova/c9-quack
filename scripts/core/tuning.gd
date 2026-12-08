@@ -65,3 +65,30 @@ extends Resource
 @export var cursor_warning: float = 0.6
 @export var notification_radius: float = 10.0
 @export var notification_speed: float = 30.0
+
+@export_group("Duck")
+## Radius and walking speed for each of the four sizes.
+@export var duck_radius: PackedFloat32Array = PackedFloat32Array([7.0, 9.0, 12.0, 15.0])
+@export var duck_speed: PackedFloat32Array = PackedFloat32Array([72.0, 66.0, 60.0, 54.0])
+@export var lives: int = 3
+## Seconds of safety after losing a life.
+@export var respawn_grace: float = 1.5
+## A notification pushes the duck: how long, how fast (px/s).
+@export var bump_time: float = 0.5
+@export var bump_speed: float = 120.0
+
+@export_group("Rules")
+## Seconds a knocked-down moth or feature lies on its back.
+@export var stun_time: float = 2.5
+## Hitbox of hazards as a share of their radius (forgiving).
+@export var hazard_hit_scale: float = 0.8
+## Reach for food as a share of its radius (generous).
+@export var food_hit_scale: float = 1.2
+## Moths from one quack, all eaten before any wakes, that make a combo.
+@export var combo_min: int = 3
+## Hard cap on a run, seconds ("18:00, workday over").
+@export var run_time_cap: float = 150.0
+## Seconds without any input that end a run (the player walked away).
+@export var idle_limit: float = 20.0
+## Drifters this far outside the field are removed.
+@export var despawn_margin: float = 24.0
