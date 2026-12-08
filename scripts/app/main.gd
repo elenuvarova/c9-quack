@@ -5,6 +5,9 @@ extends Node2D
 var session_log_path := "user://sessions.csv"
 var tuning: Tuning = preload("res://data/tuning.tres")
 var scores_path := "user://scores.json"
+var booth_path := BoothConfig.PATH
+## Seconds Esc must be held to open the operator menu.
+const OPERATOR_HOLD := 2.0
 ## Returns {"move": Vector2, "quack": bool}. --demo swaps in an autopilot.
 var input_source: Callable = Controls.read
 var _pilot: DemoPilot
@@ -19,6 +22,12 @@ var _sound: Sound
 var _last_name := ""
 var _quack_blocked := false
 var _lives_lost: Array[StringName] = []
+var booth: BoothConfig
+var _hold := HoldToggle.new()
+var _menu: OperatorMenu
+var _menu_view: OperatorMenuView
+var _esc_held := 0.0
+var _esc_was_down := false
 
 @onready var _arena_slot: Node2D = $ArenaSlot
 @onready var _view_slot: Node2D = $ViewSlot
@@ -30,6 +39,10 @@ func _ready() -> void:
 		get_tree().change_scene_to_file.call_deferred("res://scenes/dev/screens_preview.tscn")
 		return
 	Controls.ensure()
+	# Main keeps running while the game is paused for the operator menu.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_arena_slot.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_view_slot.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_sound = Sound.new()
 	add_child(_sound)
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
@@ -38,11 +51,13 @@ func _ready() -> void:
 	scores.path = scores_path
 	scores.load_table()
 	scores.changed.connect(_on_scores_changed)
+	booth = BoothConfig.load_from(booth_path)
 	flow = BoothFlow.new(tuning, scores.table)
 	flow.screen_changed.connect(_on_screen_changed)
 	flow.name_confirmed.connect(_on_name_confirmed)
 	if "--demo" in OS.get_cmdline_user_args():
 		use_demo_pilot()
+	_apply_booth()
 	_show_screen(flow.screen)
 
 
@@ -53,15 +68,23 @@ func use_demo_pilot() -> void:
 
 func _process(delta: float) -> void:
 	var input: Dictionary = input_source.call()
+	if _operator_tick(delta, input):
+		return
 	var was_screen := flow.screen
 	flow.tick(delta, input)
-	if was_screen != flow.screen and flow.screen == BoothFlow.Screen.PLAY and bool(input.get("quack", false)):
-		_quack_blocked = true
+	var down := bool(input.get("quack", false))
+	if was_screen != flow.screen and flow.screen == BoothFlow.Screen.PLAY:
+		_hold.reset(down)
+		if down:
+			_quack_blocked = true
 	_current_input = input.duplicate(true)
+	# Toggle-hold mode only changes what the duck sees, never the screen flow.
+	_current_input["quack"] = _hold.filter(down)
 	if _quack_blocked:
 		_current_input["quack"] = false
-		if not bool(input.get("quack", false)):
+		if not down:
 			_quack_blocked = false
+			_hold.reset(false)
 	if flow.screen == BoothFlow.Screen.NAME and flow.picker != null:
 		var now := flow.picker.name() + str(flow.picker.slot)
 		if now != _last_name:
@@ -69,6 +92,74 @@ func _process(delta: float) -> void:
 			_last_name = now
 	if is_instance_valid(_view):
 		_view.queue_redraw()
+
+
+## Hold Esc for two seconds to open the operator menu; while it is open the
+## game is paused and input goes to the menu. Returns true while open.
+func _operator_tick(delta: float, input: Dictionary) -> bool:
+	var esc := Input.is_physical_key_pressed(KEY_ESCAPE)
+	var esc_pressed := esc and not _esc_was_down
+	_esc_was_down = esc
+	_esc_held = _esc_held + delta if esc else 0.0
+	if _menu == null:
+		if _esc_held >= OPERATOR_HOLD:
+			open_operator_menu()
+			_esc_held = -INF # do not reopen until Esc is released
+		return false
+	match _menu.tick(input.get("move", Vector2.ZERO), bool(input.get("quack", false))):
+		&"changed":
+			_sound.play(&"blip")
+			_apply_booth()
+			booth.save(booth_path)
+		&"reset":
+			_sound.play(&"build_failed")
+			scores.reset()
+		&"close":
+			close_operator_menu()
+	if esc_pressed:
+		close_operator_menu()
+	if is_instance_valid(_menu_view):
+		_menu_view.queue_redraw()
+	return true
+
+
+func open_operator_menu() -> void:
+	var screens := 1 if OS.has_feature("web") else DisplayServer.get_screen_count()
+	_menu = OperatorMenu.new(booth, screens)
+	_menu_view = OperatorMenuView.new()
+	_menu_view.menu = _menu
+	_menu_view.z_index = 20
+	_menu_view.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_menu_view)
+	get_tree().paused = true
+
+
+func close_operator_menu() -> void:
+	booth.save(booth_path)
+	if is_instance_valid(_menu_view):
+		_menu_view.queue_free()
+	_menu = null
+	_menu_view = null
+	get_tree().paused = false
+
+
+func is_operator_menu_open() -> bool:
+	return _menu != null
+
+
+## Puts the booth settings into effect.
+func _apply_booth() -> void:
+	var bus := AudioServer.get_bus_index(&"Master")
+	AudioServer.set_bus_mute(bus, booth.volume <= 0.0)
+	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(booth.volume, 0.001)))
+	_sound.music_enabled = booth.music
+	tuning.run_time_cap = booth.run_cap
+	_hold.enabled = booth.toggle_hold
+	if is_instance_valid(arena):
+		arena.shake_enabled = booth.shake
+	if not OS.has_feature("web") and booth.screen < DisplayServer.get_screen_count():
+		if DisplayServer.window_get_current_screen() != booth.screen:
+			DisplayServer.window_set_current_screen(booth.screen)
 
 
 func _on_run_finished(score: int, cause: StringName) -> void:
@@ -128,6 +219,7 @@ func _replace_arena(with_sound := false) -> void:
 	_clear_arena()
 	arena = load("res://scenes/game/arena.tscn").instantiate() as Arena
 	arena.input_source = _read_arena_input
+	arena.shake_enabled = booth.shake
 	if with_sound:
 		arena.sound = _sound
 	_arena_slot.add_child(arena)

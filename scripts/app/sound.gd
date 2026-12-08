@@ -22,6 +22,12 @@ var _streams := {}
 var _music: AudioStreamPlayer
 ## Names actually played, newest last; tests read it.
 var played: Array[StringName] = []
+## Set from the operator menu; music() stays silent while it is off.
+var music_enabled := true:
+	set(value):
+		music_enabled = value
+		if not value and _music != null:
+			_music.stop()
 
 
 func _ready() -> void:
@@ -54,7 +60,7 @@ func play(sfx: StringName, pitch := 1.0, volume_db := 0.0) -> void:
 func music(on: bool) -> void:
 	if _music == null:
 		return
-	if not on:
+	if not on or not music_enabled:
 		_music.stop()
 		return
 	if _music.playing:

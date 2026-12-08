@@ -42,6 +42,11 @@ func _ready() -> void:
 			v.table = table
 			v.last_rank = 3
 			return v,
+		func() -> Node2D:
+			var v := OperatorMenuView.new()
+			v.menu = OperatorMenu.new(BoothConfig.new(), 2)
+			v.menu.selected = OperatorMenu.Item.RUN_CAP
+			return v,
 	]
 	_next()
 

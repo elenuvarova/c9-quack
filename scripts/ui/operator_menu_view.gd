@@ -1,0 +1,28 @@
+class_name OperatorMenuView
+extends Node2D
+## Draws the operator menu over whatever is on screen.
+
+var menu: OperatorMenu
+
+
+func _draw() -> void:
+	ScreenKit.backdrop(self, 0.85)
+	var box := Rect2(40, 14, 240, 152)
+	ScreenKit.panel(self, box, "booth.cfg")
+	ScreenKit.title(self, "OPERATOR", 36, 8, Style.QUACK)
+	if menu == null:
+		return
+	var rows := menu.rows()
+	for i in rows.size():
+		var y := 52.0 + i * 12.0
+		var active := i == menu.selected
+		if active:
+			draw_rect(Rect2(box.position.x + 4, y - 8.5, box.size.x - 8, 11), Color(Style.QUACK, 0.16))
+			draw_rect(Rect2(box.position.x + 4, y - 8.5, 1.5, 11), Style.QUACK)
+		var danger := i == OperatorMenu.Item.RESET and menu.reset_armed
+		ScreenKit.text(self, rows[i][0], Vector2(54, y), 16, Style.TEXT if active else Style.MUTED)
+		var value: String = rows[i][1]
+		if value != "":
+			var shown := "< %s >" % value if active and i < OperatorMenu.Item.RESET else value
+			draw_string(Style.BODY, Vector2(130, y), shown, HORIZONTAL_ALIGNMENT_RIGHT, 140, 16 if value.length() < 18 else 8, Style.DANGER if danger else Style.DUCK)
+	ScreenKit.text(self, "arrows: choose and change    button: select    esc: close", Vector2(0, 160), 8, Style.MUTED, ScreenKit.W)

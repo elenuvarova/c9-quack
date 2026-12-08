@@ -54,6 +54,8 @@ var _hit_stop_left := 0.0
 var _rng := RandomNumberGenerator.new()
 ## Optional: set by Main for real play; null on attract and in tests (silent).
 var sound: Sound
+## Off in the operator menu for players who find screen shake uncomfortable.
+var shake_enabled := true
 var _last_fill := 0.0
 var _eat_streak := 0
 var _eat_streak_left := 0.0
@@ -134,7 +136,7 @@ func _physics_process(delta: float) -> void:
 	_hurt_pose_left = maxf(0.0, _hurt_pose_left - delta)
 	_trauma = Juice.decay(_trauma, delta)
 	# Shake the play field; keep the HUD still.
-	position = Juice.shake(_trauma, _time)
+	position = Juice.shake(_trauma, _time) if shake_enabled else Vector2.ZERO
 	_hud.position = -position
 	if _hit_stop_left > 0.0:
 		_hit_stop_left -= delta

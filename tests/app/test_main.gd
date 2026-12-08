@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 const DT := 1.0 / 60.0
 const SESSIONS_PATH := "user://test_main_sessions.csv"
 const SCORES_PATH := "user://test_main_scores.json"
+const BOOTH_PATH := "user://test_main_booth.cfg"
 
 var _quack := false
 
@@ -11,6 +12,7 @@ var _quack := false
 func _main(initial_pressed := false) -> Main:
 	var m: Main = auto_free(load("res://scenes/main.tscn").instantiate())
 	m.session_log_path = SESSIONS_PATH
+	m.booth_path = BOOTH_PATH
 	_quack = initial_pressed
 	m.input_source = func() -> Dictionary: return {"move": Vector2.ZERO, "quack": _quack}
 	add_child(m)
@@ -40,7 +42,8 @@ func _tap(m: Main) -> void:
 
 
 func after_test() -> void:
-	for path in [SESSIONS_PATH, SCORES_PATH, SCORES_PATH + ".tmp"]:
+	get_tree().paused = false
+	for path in [SESSIONS_PATH, SCORES_PATH, SCORES_PATH + ".tmp", BOOTH_PATH]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
@@ -164,3 +167,31 @@ func test_returning_to_attract_replaces_the_old_run() -> void:
 	_tap(m)
 	assert_int(flow.screen).is_equal(BoothFlow.Screen.PLAY)
 	assert_object(m.arena.run).is_not_same(first)
+
+
+func test_operator_menu_pauses_the_game_and_saves_changes() -> void:
+	var m := _main()
+	m.open_operator_menu()
+	assert_bool(m.is_operator_menu_open()).is_true()
+	assert_bool(get_tree().paused).is_true()
+	# Move to "Run length" (4 steps down) and shorten it.
+	var menu: OperatorMenu = m.get("_menu")
+	menu.selected = OperatorMenu.Item.RUN_CAP
+	m.input_source = func() -> Dictionary: return {"move": Vector2.LEFT, "quack": false}
+	m._process(DT)
+	assert_float(m.tuning.run_time_cap).is_equal(120.0)
+	assert_float(BoothConfig.load_from(BOOTH_PATH).run_cap).is_equal(120.0)
+	m.close_operator_menu()
+	assert_bool(get_tree().paused).is_false()
+
+
+func test_toggle_hold_turns_two_taps_into_a_hold_during_play() -> void:
+	var m := _main()
+	m.booth.toggle_hold = true
+	m.call("_apply_booth")
+	_tap(m) # starts play
+	assert_int(_flow(m).screen).is_equal(BoothFlow.Screen.PLAY)
+	_tap(m)
+	assert_bool(m.call("_read_arena_input")["quack"]).is_true()
+	_tap(m)
+	assert_bool(m.call("_read_arena_input")["quack"]).is_false()

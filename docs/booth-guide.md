@@ -1,0 +1,41 @@
+# Quack booth guide
+
+One page for whoever runs the booth.
+
+## Start
+
+1. Plug in the keyboard or gamepad, then start Quack (macOS: `Quack.app`; Windows: `Quack.exe`). It opens on the attract screen in a 1920×1080 window; on a 1080p monitor drag it into place or use the system's full-screen button.
+2. Players press the big button (Space, Enter, Z, or gamepad A/B) to start. Arrows or the stick walk; hold the button and let go to quack.
+3. A run lasts up to 2:30. After it: the result log, three letters for the top ten, today's leaderboard, then back to attract. Nothing needs resetting between players.
+
+If nobody touches the game for 20 seconds, the run ends and the booth returns to attract by itself.
+
+## Operator menu
+
+Hold **Esc** for **2 seconds**. The game pauses. Arrows choose and change, the button selects, Esc closes. Changes are saved at once to `booth.cfg` and survive restarts.
+
+| Setting | What it does |
+|---|---|
+| Volume | 0–100 % in steps of 10. 0 mutes everything. |
+| Music | Music plays only during a run; turn it off if the hall is loud or neighbours complain. |
+| Screen shake | Turn off for players who find it uncomfortable. |
+| Quack button | "Hold and let go" (default), or "press to start, press to quack" for players who cannot hold a button. |
+| Run length | 1:00, 1:30, 2:00 or 2:30. Shorter runs move a long queue faster. Takes effect at once, including a run in progress. |
+| Display | Which monitor the game uses, when more than one is connected. |
+| Reset scores | Clears the whole leaderboard. Press twice to confirm. |
+
+## Where files live
+
+| File | macOS | Windows |
+|---|---|---|
+| Scores | `~/Library/Application Support/Godot/app_userdata/Quack/scores.json` | `%APPDATA%\Godot\app_userdata\Quack\scores.json` |
+| Booth settings | same folder, `booth.cfg` | same folder, `booth.cfg` |
+| Run log (CSV) | same folder, `sessions.csv` | same folder, `sessions.csv` |
+
+Deleting `booth.cfg` restores the default settings. A damaged `scores.json` gives an empty leaderboard; the game keeps running.
+
+## If something goes wrong
+
+- **No sound:** check the operator menu volume, then the computer's volume.
+- **Wrong monitor:** operator menu → Display.
+- **Game frozen or closed:** start it again. Scores are saved after every name entry.
