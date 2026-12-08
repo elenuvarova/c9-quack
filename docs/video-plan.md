@@ -15,8 +15,10 @@ Up to 3 minutes. Judges may score from the video alone, without running the game
 
 Capture 10–30 s screen clips whenever something interesting happens, so the "how it was made" part is assembled from real moments, not staged afterwards. Keep them in one folder outside the repo and list them below.
 
-- Agents cannot capture the screen (no screen-recording permission, and they may not open windows). Elena records Rider, Junie and Air clips herself (⌘⇧5 records a selection).
-- Game footage without a person can come from the agent: the web build recorded in headless Chromium, or `--write-movie` (see `AI_SHOWCASE.md`). Ask the agent for it.
+- The agent records the clips (Elena's decision, 8 Dec), with `screencapture -x -v -V <seconds>` into `~/Movies/Quack clips/`; screen-recording permission works since 8 Dec. It records the whole screen as it is, so notifications and other windows end up in the clip; crop later.
+- Air moments (the agent at work, PixelLab generating a sprite that lands in the project) the agent records on its own.
+- Rider editor, Junie and the ▶ run change what is on Elena's screen or open a game window, so the agent asks first ("recording 30 s now?") and records on her yes.
+- Game footage without a person: the web build in headless Chromium, or `--write-movie` (see `AI_SHOWCASE.md`).
 
 ## Clip list
 
