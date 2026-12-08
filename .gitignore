@@ -19,3 +19,5 @@ export_credentials.cfg
 .playwright-mcp/
 .superpowers/
 .idea/doctool/
+# Test reports
+/reports/
