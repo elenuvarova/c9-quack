@@ -17,6 +17,7 @@ var tuning: Tuning
 var gauge: BuildGauge
 var charge: QuackCharge
 var drifters: Array[DrifterState] = []
+var eaten: Array[Dictionary] = []
 ## False in tests that place every drifter by hand.
 var spawning := true
 
@@ -168,6 +169,7 @@ func _collide() -> void:
 
 func _eat_bug(d: DrifterState) -> void:
 	drifters.erase(d)
+	eaten.append({"look": d.look, "size": d.size})
 	score += d.value
 	bug_eaten.emit(d)
 	_count_for_combo(d)

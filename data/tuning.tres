@@ -7,6 +7,7 @@ script = ExtResource("1")
 level_goal_base = 12
 level_goal_step = 4
 feature_penalty = 3
+bug_look_weights = PackedInt32Array(55, 15, 15, 15)
 quack_radius_min = 22.0
 quack_radius_max = 64.0
 quack_charge_time = 1.0

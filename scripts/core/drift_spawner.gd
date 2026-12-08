@@ -7,6 +7,7 @@ const FIRST_DELAY := 0.5
 
 var _tuning: Tuning
 var _rng := RandomNumberGenerator.new()
+var _look_rng := RandomNumberGenerator.new()
 var _timer := FIRST_DELAY
 var _first_done := false
 
@@ -14,6 +15,7 @@ var _first_done := false
 func _init(tuning: Tuning, seed_value: int) -> void:
 	_tuning = tuning
 	_rng.seed = seed_value
+	_look_rng.seed = seed_value
 
 
 ## Advances time and returns whatever arrives during it.
@@ -54,6 +56,8 @@ func _spawn(level: int, elapsed: float) -> DrifterState:
 			if opening:
 				size = mini(size, DrifterState.MEDIUM)
 			_make_bug(d, size)
+			if not opening:
+				d.look = _pick_bug_look()
 		DrifterState.Kind.FEATURE:
 			d.radius = _tuning.feature_radius
 			d.vel = Vector2(_tuning.feature_speed, 0)
@@ -74,6 +78,21 @@ func _make_bug(d: DrifterState, size: int) -> void:
 	d.radius = _tuning.bug_radius[size]
 	d.value = _tuning.bug_value[size]
 	d.vel = Vector2(_tuning.bug_speed[size], 0)
+
+
+func _pick_bug_look() -> DrifterState.Look:
+	var count := mini(_tuning.bug_look_weights.size(), 4)
+	var total := 0
+	for i in count:
+		total += maxi(_tuning.bug_look_weights[i], 0)
+	if total <= 0:
+		return DrifterState.Look.BEETLE
+	var roll := _look_rng.randi_range(1, total)
+	for i in count:
+		roll -= maxi(_tuning.bug_look_weights[i], 0)
+		if roll <= 0:
+			return i as DrifterState.Look
+	return DrifterState.Look.BEETLE
 
 
 ## d.vel.x holds the base speed on entry; this sets position and direction.

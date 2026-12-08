@@ -19,6 +19,21 @@ func _kinds(list: Array[DrifterState]) -> Array:
 	return list.map(func(d: DrifterState) -> int: return d.kind)
 
 
+func _bug_look(d: DrifterState) -> int:
+	for property in d.get_property_list():
+		if property["name"] == "look":
+			return int(d.get("look"))
+	return -1
+
+
+func _set_bug_look_weights(tuning: Tuning, weights: PackedInt32Array) -> bool:
+	for property in tuning.get_property_list():
+		if property["name"] == "bug_look_weights":
+			tuning.set("bug_look_weights", weights)
+			return true
+	return false
+
+
 func test_same_seed_same_sequence() -> void:
 	var a := _spawn_many(4, 60, 42)
 	var b := _spawn_many(4, 60, 42)
@@ -137,3 +152,53 @@ func test_cursor_and_notification_are_never_airborne() -> void:
 		var d := DrifterState.new()
 		d.kind = kind
 		assert_bool(d.is_airborne()).is_false()
+
+
+func test_all_four_bug_looks_appear_in_five_hundred_spawns() -> void:
+	var looks := {}
+	for d in _spawn_many(1, 500):
+		var look := _bug_look(d)
+		if look >= 0:
+			looks[look] = true
+	assert_array(looks.keys()).contains_same([0, 1, 2, 3])
+
+
+func test_first_bug_and_all_bugs_during_the_opening_are_beetles() -> void:
+	var spawns := _spawn_many(1, 20, 7, 3.0)
+	assert_int(_bug_look(spawns[0])).is_greater_equal(0)
+	if _bug_look(spawns[0]) < 0:
+		return
+	for d in spawns:
+		assert_int(_bug_look(d)).is_equal(0)
+
+
+func test_zero_joke_weights_only_spawn_beetles() -> void:
+	var t := Tuning.new()
+	var has_weights := _set_bug_look_weights(t, PackedInt32Array([100, 0, 0, 0]))
+	assert_bool(has_weights).is_true()
+	if not has_weights:
+		return
+	var s := DriftSpawner.new(t, 7)
+	var spawns: Array[DrifterState] = []
+	var guard := 0
+	while spawns.size() < 200 and guard < 2000:
+		spawns.append_array(s.tick(t.spawn_interval_base, 1, LATE))
+		guard += 1
+	for d in spawns:
+		assert_int(_bug_look(d)).is_equal(0)
+
+
+func test_bug_looks_do_not_shift_the_seeded_spawn_sequence() -> void:
+	var spawns := _spawn_many(1, 6, 7)
+	var expected_sizes := [0, 0, 0, 2, 0, 1]
+	var expected_positions := [
+		Vector2(-5.0, 96.0),
+		Vector2(325.0, 123.83020),
+		Vector2(-5.0, 140.65779),
+		Vector2(252.90382, 3.0),
+		Vector2(229.74008, 7.0),
+		Vector2(244.87099, 187.0),
+	]
+	for i in spawns.size():
+		assert_int(spawns[i].size).is_equal(expected_sizes[i])
+		assert_vector(spawns[i].pos).is_equal_approx(expected_positions[i], Vector2(0.001, 0.001))

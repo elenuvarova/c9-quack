@@ -1,6 +1,6 @@
 # Handoff: 8 Dec 2026, from Claude (Air in Rider) to Junie
 
-Branch `proto/greybox` started with 13 commits at the original handoff. No work has been merged into `main` or pushed. Tests: `tools/test.sh` now gives **80/80 green**.
+Branch `proto/greybox` started with 13 commits at the original handoff. No work has been merged into `main` or pushed. After the bug-look work, `tools/test.sh` gives **86/86 green**.
 
 The approved plan is `docs/plan.ru.md` (in Russian; Elena approved it on 8 Dec). The game rules are `docs/design.md`. Your working rules are `.junie/guidelines.md`. Everything you need from the plan is restated below in English.
 
@@ -8,8 +8,8 @@ The approved plan is `docs/plan.ru.md` (in Russian; Elena approved it on 8 Dec).
 
 | Date | What |
 |---|---|
-| **13 Dec** | Grey-box playtest gate. Elena decides: is it funny, do people play again unasked, is it clear in 5 seconds, is the median run 60–90 s? |
-| 14–18 Dec | Full booth flow (T8–T13) |
+| **13 Dec** | Grey-box playtest (still planned; Stage 2 is already underway). Elena checks: is it funny, do people play again unasked, is it clear in 5 seconds, is the median run 60–90 s? |
+| 8–18 Dec | Full booth flow (T8–T13) |
 | 12–21 Dec | Art and sound; Elena draws, the agent wires them in |
 | **21 Dec** | Complete playable game with art and sound, web link works |
 | 22 Dec – 3 Jan | Pause for Busy Cat and Moo (separate repos) |
@@ -27,7 +27,7 @@ The approved plan is `docs/plan.ru.md` (in Russian; Elena approved it on 8 Dec).
 | T0.5 | Three palettes of one frame and 16 duck sketches (PixelLab). **Elena has not chosen yet** | `docs/img/probe-1/` |
 | T1 | Build bar: fill, level up, spoil, life lost when empty | `scripts/core/build_gauge.gd` |
 | T2 | Quack charge: tap 22 px, full hold 64 px, overhold squeak, cooldown, cancel | `scripts/core/quack_charge.gd` |
-| T3 | Drifters and spawner: seeded, edge arrivals, cast unlocks by level, slow opening, cursor edge warning | `scripts/core/drifter_state.gd`, `drift_spawner.gd` |
+| T3 | Drifters and spawner: seeded, edge arrivals, four bug looks from a separate RNG, beetle-only opening, cast unlocks by level, cursor edge warning | `scripts/core/drifter_state.gd`, `drift_spawner.gd`, `data/tuning.tres` |
 | T4 | `Run`: the whole game with no nodes | `scripts/core/run.gd` |
 | T5 | Grey-box arena with a programmer duck in glasses and a hoodie; HUD with a 09:00→18:00 workday clock; controls registered from code | `scripts/game/arena.gd`, `scripts/game/palette.gd`, `scripts/ui/hud.gd`, `scripts/app/controls.gd` |
 | T6 | Loop title → play → score → again; per-run CSV log; `quack_eats` playtest switch; `--demo` autopilot (now holds a live pilot reference) | `scripts/app/main.gd`, `scripts/app/session_log.gd`, `scripts/app/demo_pilot.gd` |
@@ -35,7 +35,7 @@ The approved plan is `docs/plan.ru.md` (in Russian; Elena approved it on 8 Dec).
 
 ## Not done yet (start here)
 
-1. **Finish looking at the game.** The `--demo` pilot's lifetime bug is fixed and covered by `test_demo_pilot_starts_and_plays`. Elena looked at the first programmer duck (a round blob with sunglasses) and rejected it: it did not read as a duck, and the moths did not read as moths. The duck is now a side-view bath duck in glasses and a purple hoodie that faces where it walks; the bugs are green beetles that lie on their backs kicking six legs when knocked down. See `docs/img/greybox-2026-12-08.png` (4x zoom). Frames show the quack ring reads well. Still to check: notification text (not seen in sampled frames), and the level-1 duck (r 7) looks small next to big beetles, which is a `Tuning` question for the playtest. To record more frames without playing, run `godot --path . --write-movie /tmp/quack/f.png --fixed-fps 30 --quit-after 900 -- --demo`.
+1. **Visual check (done for the bug-look task).** The `--demo` pilot's lifetime bug is fixed and covered by `test_demo_pilot_starts_and_plays`. Elena rejected the round duck and asked for something other than only beetles. The duck remains the temporary side-view bath duck in glasses and a purple hoodie; bugs now appear as beetle, red squiggle, `NULL`, and semicolon. A sampled `Got a min?` label was clipped at the field edge; its box is now clamped inside the field and has an edge test. The level-1 duck (r 7) still looks small next to large bugs; leave that balance question for the playtest. See `docs/img/bug-looks-2026-12-08.png` and `docs/img/notification-bounds-2026-12-08.png` (4× demo frames).
 2. **Run T7's playtest.** The web and macOS exports are built, `docs/playtest.md` is ready, and `tools/sessions_report.gd` prints the median duration and causes of lost lives from `user://sessions.csv`. Elena still needs to play five runs, then test with one or two people who do not usually play games. On macOS the log is `~/Library/Application Support/Godot/app_userdata/Quack/sessions.csv`; the report covers every row, so isolate the five session rows if older data is present.
 3. **Playtest remains planned for 13 Dec, but it is no longer a gate for Stage 2.** Elena asked on 8 Dec to proceed with all T8–T13 now. The playtest sheet is still useful; feedback may mean revisiting screens or tuning.
 4. Palette and sketch choice are still open. Elena said none of the three palettes appeals yet; she wants a programmer duck in glasses and a hoodie, and beetles instead of moths. The grey box follows that; no palette or sketch was selected, and `sheet-ducks.png` did not open on her side. `scripts/game/palette.gd` still uses blue editor as a placeholder only.
@@ -46,10 +46,10 @@ The approved plan is `docs/plan.ru.md` (in Russian; Elena approved it on 8 Dec).
   - API: `submit(name, score, unix_time) -> int` (rank), `top(n, since_unix := 0) -> Array[Dictionary]`, `qualifies(score, n := 10) -> bool`, `to_json()`, `static from_json(text)`. Keep at most 100 entries. Write through a temp file plus rename to `user://scores.json`.
   - Tests: sorted descending, with the earlier entry first on a tie; names forced to three letters A–Z; garbage or empty JSON gives an empty table; trimmed to 100.
 - **T9 Full screens.**
-  - Flow: ATTRACT → PLAY → RESULT (logbook page with the eaten beetles taped in) → NAME (only if top 10; three letters, picked with the arrows) → BOARD → ATTRACT.
+  - Flow: ATTRACT → PLAY → RESULT (logbook page with the eaten bugs taped in) → NAME (only if top 10; three letters, picked with the arrows) → BOARD → ATTRACT.
   - 15 s without input on any screen returns to ATTRACT. A run ending with `&"idle"` skips the name.
   - Each run gets a new `Run`, and no nodes may leak from it.
-- **T10 `DuckBot.decide(run) -> Dictionary`.** Replaces `DemoPilot`. It plays real runs behind the title on attract and shows the leaderboard every 12 s. On the web, the first press unlocks audio.
+- **T10 `DuckBot.decide(run) -> Dictionary`.** Replaces `DemoPilot`. It plays real runs behind the title on attract and shows the leaderboard every 12 s.
 - **T11 Second-monitor leaderboard window.** `Booth.board_mode(screen_count, is_web)` returns `WINDOW` or `INLINE`; with one screen, or on the web, the board lives inside attract. Test on a real second monitor before 21 Dec.
 - **T12 Operator menu.** Hold Esc for 2 s: reset scores, volume, screen choice, run cap, toggle-hold mode. Save to `user://booth.cfg`. Write `docs/booth-guide.md`, one page.
 - **T13 Soak.** `tools/soak.sh` makes the bot play many runs. Test: 1000 runs at high speed, and the node and object counts after run 1 and run 1000 are equal. Then 2 hours at normal speed.
@@ -58,7 +58,7 @@ The approved plan is `docs/plan.ru.md` (in Russian; Elena approved it on 8 Dec).
 ## Decisions taken without Elena (check these)
 
 - Field 320×168 under a 12 px HUD.
-- Beetle (`Kind.BUG`) radius 4/6/8 px, speed 40/32/24 px/s, size mix 50/35/15.
+- Bug radius 4/6/8 px, speed 40/32/24 px/s, size mix 50/35/15; visual look weights are 55/15/15/15 after the beetle-only opening.
 - Feature r6 at 36 px/s, cursor r6 at 45 px/s, notification r10 at 30 px/s.
 - Arrivals every 0.8 s, 0.04 s sooner per level, never faster than 0.35 s.
 - Duck radius 7/9/12/15 px, speed 72/66/60/54 px/s.
@@ -69,7 +69,7 @@ All of these sit in `Tuning` and are for the playtest to settle.
 - The combo bonus adds to the score, not to the build bar.
 - Respawn grace (1.5 s) protects against cursors and features, but not against notification bumps.
 - Drifters do not grow along with the duck (ConSumo's do). The playtest may ask for this.
-- Beetles replaced moths on screen and in `docs/design.md`; the separate behavior-preserving code rename now uses `Kind.BUG` and `bug_*` identifiers.
+- Bugs replaced moths on screen and in `docs/design.md`; the separate behavior-preserving code rename now uses `Kind.BUG` and `bug_*` identifiers. The four joke looks are visual only.
 - Hoodie colour is a purple of my choosing (`Palette.HOODIE`); dark grey made the duck look like a penguin.
 - A button held at launch, or through game over, is ignored until it is released. The score screen ignores the button for 1 s.
 - Input actions are registered in code (`Controls.ensure()`), not in the `project.godot` input map.

@@ -172,7 +172,7 @@ func _outlined_ellipse(at: Vector2, radii: Vector2, fill: Color) -> void:
 func _draw_drifter(d: DrifterState) -> void:
 	match d.kind:
 		DrifterState.Kind.BUG:
-			_draw_beetle(d)
+			_draw_bug(d)
 		DrifterState.Kind.FEATURE:
 			_draw_winged(d, Palette.FEATURE, Palette.WHITE)
 		DrifterState.Kind.CURSOR:
@@ -181,25 +181,55 @@ func _draw_drifter(d: DrifterState) -> void:
 			_draw_notification(d)
 
 
-## The bug is drawn as a beetle seen from above: shell, head, antennae.
-func _draw_beetle(d: DrifterState) -> void:
+func _draw_bug(d: DrifterState) -> void:
 	var r := maxf(3.0, d.radius)
 	if d.is_knocked_down():
-		# On its back: pale belly up, six legs kicking.
-		var kick := sin(_time * 18.0) * 1.2
-		for i in 3:
-			var y := d.pos.y + (i - 1) * r * 0.45
-			for side in [-1.0, 1.0]:
-				var sway: float = kick if (i % 2 == 0) == (side > 0.0) else -kick
-				draw_line(Vector2(d.pos.x + side * r * 0.5, y), Vector2(d.pos.x + side * (r * 1.1 + sway), y - r * 0.4), Palette.INK, 1.0)
-		_outlined_ellipse(d.pos, Vector2(r * 0.7, r * 0.9), Palette.BUG_BELLY)
-		draw_line(d.pos + Vector2(0, -r * 0.6), d.pos + Vector2(0, r * 0.6), Palette.BUG_SHADE, 1.0)
+		_draw_bug_legs(d.pos, r)
+		match d.look:
+			DrifterState.Look.BEETLE:
+				_draw_beetle_belly(d.pos, r)
+			DrifterState.Look.SQUIGGLE:
+				_draw_squiggle(d.pos, r, true)
+			DrifterState.Look.NULL_TAG:
+				_draw_bug_text(d.pos, "NULL", clampi(roundi(r * 1.25), 5, 11), true)
+			DrifterState.Look.SEMICOLON:
+				_draw_bug_text(d.pos, ";", clampi(roundi(r * 1.7), 7, 14), true)
 		return
 	var at := d.pos - Vector2(0, FLY_HEIGHT)
-	# Clear wings buzz out from under the open shell.
-	var buzz := 0.7 + 0.3 * absf(sin(_time * 20.0 + d.pos.x))
+	_draw_bug_wings(at, r)
+	match d.look:
+		DrifterState.Look.BEETLE:
+			_draw_beetle(at, r)
+		DrifterState.Look.SQUIGGLE:
+			_draw_squiggle(at, r)
+		DrifterState.Look.NULL_TAG:
+			_draw_bug_text(at, "NULL", clampi(roundi(r * 1.25), 5, 11))
+		DrifterState.Look.SEMICOLON:
+			_draw_bug_text(at, ";", clampi(roundi(r * 1.7), 7, 14))
+
+
+func _draw_bug_wings(at: Vector2, r: float) -> void:
+	var buzz := 0.7 + 0.3 * absf(sin(_time * 20.0 + at.x))
 	for side in [-1.0, 1.0]:
 		draw_circle(at + Vector2(side * r * 0.9, r * 0.1), r * 0.6 * buzz, Palette.BUG_WING)
+
+
+func _draw_bug_legs(at: Vector2, r: float) -> void:
+	var kick := sin(_time * 18.0) * 1.2
+	for i in 3:
+		var y := at.y + (i - 1) * r * 0.45
+		for side in [-1.0, 1.0]:
+			var sway: float = kick if (i % 2 == 0) == (side > 0.0) else -kick
+			draw_line(Vector2(at.x + side * r * 0.5, y), Vector2(at.x + side * (r * 1.1 + sway), y - r * 0.4), Palette.INK, 1.0)
+
+
+func _draw_beetle_belly(at: Vector2, r: float) -> void:
+	_outlined_ellipse(at, Vector2(r * 0.7, r * 0.9), Palette.BUG_BELLY)
+	draw_line(at + Vector2(0, -r * 0.6), at + Vector2(0, r * 0.6), Palette.BUG_SHADE, 1.0)
+
+
+## The bug is drawn as a beetle seen from above: shell, head, antennae.
+func _draw_beetle(at: Vector2, r: float) -> void:
 	draw_line(at + Vector2(-r * 0.25, -r * 1.0), at + Vector2(-r * 0.55, -r * 1.45), Palette.INK, 1.0)
 	draw_line(at + Vector2(r * 0.25, -r * 1.0), at + Vector2(r * 0.55, -r * 1.45), Palette.INK, 1.0)
 	_outlined_circle(at + Vector2(0, -r * 0.75), r * 0.35, Palette.INK)
@@ -207,6 +237,36 @@ func _draw_beetle(d: DrifterState) -> void:
 	draw_line(at + Vector2(0, -r * 0.65), at + Vector2(0, r * 0.9), Palette.INK, 1.0)
 	draw_circle(at + Vector2(-r * 0.3, r * 0.1), maxf(0.8, r * 0.15), Palette.BUG_SHADE)
 	draw_circle(at + Vector2(r * 0.3, r * 0.35), maxf(0.8, r * 0.15), Palette.BUG_SHADE)
+
+
+func _draw_squiggle(at: Vector2, r: float, inverted := false) -> void:
+	if inverted:
+		draw_set_transform(at, PI, Vector2.ONE)
+		at = Vector2.ZERO
+	var points := PackedVector2Array([
+		at + Vector2(-1.4 * r, 0),
+		at + Vector2(-0.7 * r, -0.55 * r),
+		at + Vector2(0, 0.45 * r),
+		at + Vector2(0.7 * r, -0.55 * r),
+		at + Vector2(1.4 * r, 0),
+	])
+	draw_polyline(points, Palette.INK, maxf(2.0, r * 0.5))
+	draw_polyline(points, Palette.DANGER, maxf(1.0, r * 0.25))
+	if inverted:
+		draw_set_transform(Vector2.ZERO)
+
+
+func _draw_bug_text(at: Vector2, text: String, font_size: int, inverted := false) -> void:
+	if inverted:
+		draw_set_transform(at, PI, Vector2.ONE)
+		at = Vector2.ZERO
+	var font := ThemeDB.fallback_font
+	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var baseline := at + Vector2(-width * 0.5, font_size * 0.35)
+	draw_string_outline(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 1, Palette.INK)
+	draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Palette.DANGER)
+	if inverted:
+		draw_set_transform(Vector2.ZERO)
 
 
 func _draw_winged(d: DrifterState, wing: Color, body: Color) -> void:
@@ -247,10 +307,21 @@ func _draw_edge_warning(outside: Vector2) -> void:
 
 
 func _draw_notification(d: DrifterState) -> void:
-	var box := Rect2(d.pos - Vector2(24, 7), Vector2(48, 14))
+	var box := _notification_box(d)
 	draw_rect(box.grow(1.0), Palette.INK)
 	draw_rect(box, Palette.WHITE)
 	draw_string(ThemeDB.fallback_font, box.position + Vector2(3, 10), "Got a min?", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Palette.INK)
+
+
+func _notification_box(d: DrifterState) -> Rect2:
+	var size := Vector2(48.0, 14.0)
+	var inset := size * 0.5 + Vector2.ONE
+	var field := run.tuning.field
+	var centre := Vector2(
+		clampf(d.pos.x, field.position.x + inset.x, field.end.x - inset.x),
+		clampf(d.pos.y, field.position.y + inset.y, field.end.y - inset.y),
+	)
+	return Rect2(centre - size * 0.5, size)
 
 
 func _draw_ring(ring: Dictionary) -> void:

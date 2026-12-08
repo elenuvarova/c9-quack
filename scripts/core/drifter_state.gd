@@ -4,6 +4,7 @@ extends RefCounted
 ## (feature), a mouse cursor or a "Got a minute?" notification.
 
 enum Kind { BUG, FEATURE, CURSOR, NOTIFICATION }
+enum Look { BEETLE, SQUIGGLE, NULL_TAG, SEMICOLON }
 
 const SMALL := 0
 const MEDIUM := 1
@@ -13,6 +14,7 @@ const LARGE := 2
 const _EPS := 0.0001
 
 var kind: Kind = Kind.BUG
+var look: Look = Look.BEETLE
 var size: int = SMALL
 var pos := Vector2.ZERO
 var vel := Vector2.ZERO

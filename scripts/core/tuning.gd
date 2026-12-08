@@ -57,6 +57,8 @@ extends Resource
 @export var bug_value: PackedInt32Array = PackedInt32Array([1, 2, 4])
 @export var bug_speed: PackedFloat32Array = PackedFloat32Array([40.0, 32.0, 24.0])
 @export var bug_size_weights: PackedInt32Array = PackedInt32Array([50, 35, 15])
+## Beetle, red squiggle, NULL, missing semicolon.
+@export var bug_look_weights: PackedInt32Array = PackedInt32Array([55, 15, 15, 15])
 @export var feature_radius: float = 6.0
 @export var feature_speed: float = 36.0
 @export var cursor_radius: float = 6.0

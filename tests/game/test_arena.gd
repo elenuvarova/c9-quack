@@ -43,6 +43,27 @@ func test_quack_ring_appears_and_fades() -> void:
 	assert_int(arena.ring_count()).is_equal(0)
 
 
+func test_notification_box_stays_inside_the_play_field() -> void:
+	var arena := _arena()
+	assert_bool(arena.has_method("_notification_box")).is_true()
+	if not arena.has_method("_notification_box"):
+		return
+	var field := arena.run.tuning.field
+	for at in [Vector2(-100, -100), Vector2(420, 260)]:
+		var notification := DrifterState.new()
+		notification.pos = at
+		var box: Rect2 = arena.call("_notification_box", notification)
+		assert_float(box.position.x).is_greater_equal(field.position.x)
+		assert_float(box.position.y).is_greater_equal(field.position.y)
+		assert_float(box.end.x).is_less_equal(field.end.x)
+		assert_float(box.end.y).is_less_equal(field.end.y)
+		var outline := box.grow(1.0)
+		assert_float(outline.position.x).is_greater_equal(field.position.x)
+		assert_float(outline.position.y).is_greater_equal(field.position.y)
+		assert_float(outline.end.x).is_less_equal(field.end.x)
+		assert_float(outline.end.y).is_less_equal(field.end.y)
+
+
 func test_start_again_replaces_the_run() -> void:
 	var arena := _arena()
 	var first := arena.run

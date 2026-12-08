@@ -11,6 +11,13 @@ func _run() -> Run:
 	return r
 
 
+func _has_property(object: Object, property_name: String) -> bool:
+	for property in object.get_property_list():
+		if property["name"] == property_name:
+			return true
+	return false
+
+
 func _add(r: Run, kind: DrifterState.Kind, at: Vector2, vel := Vector2.ZERO) -> DrifterState:
 	var d := DrifterState.new()
 	d.kind = kind
@@ -301,3 +308,26 @@ func test_quack_eats_switch_also_swallows_features() -> void:
 	_add(r, DrifterState.Kind.FEATURE, r.duck_pos + Vector2(18, 0))
 	_quack(r)
 	assert_int(r.gauge.points).is_equal(2)
+
+
+func test_run_records_eaten_bug_looks_and_sizes_in_order() -> void:
+	var r := _run()
+	assert_bool(_has_property(r, "eaten")).is_true()
+	if not _has_property(r, "eaten"):
+		return
+	var first := _add(r, DrifterState.Kind.BUG, r.duck_pos)
+	var second := _add(r, DrifterState.Kind.BUG, r.duck_pos)
+	assert_bool(_has_property(first, "look")).is_true()
+	if not _has_property(first, "look"):
+		return
+	first.set("look", 2)
+	first.size = DrifterState.MEDIUM
+	second.set("look", 3)
+	second.size = DrifterState.LARGE
+	r._eat_bug(first)
+	r._eat_bug(second)
+	var eaten: Array = r.get("eaten")
+	assert_array(eaten).is_equal([
+		{"look": 2, "size": DrifterState.MEDIUM},
+		{"look": 3, "size": DrifterState.LARGE},
+	])
