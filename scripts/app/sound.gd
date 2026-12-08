@@ -7,6 +7,11 @@ extends Node
 const SFX_DIR := "res://assets/audio/sfx/"
 const MUSIC_PATH := "res://assets/audio/music/gameplay.mp3"
 const POOL := 8
+## Loop points of the gameplay theme (from PixelLab make_music_loop): the
+## intro plays once, then 45.627-123.707 s repeats. The audio after the loop
+## end matches the audio after the loop start, so jumping back is seamless.
+const LOOP_START := 45.627
+const LOOP_END := 123.707
 ## Effects and music sit a little below full scale so stacked sounds do not clip.
 const SFX_DB := -4.0
 const MUSIC_DB := -12.0
@@ -58,6 +63,13 @@ func music(on: bool) -> void:
 		_music.stream = load(MUSIC_PATH)
 	if _music.stream != null:
 		_music.play()
+
+
+func _process(_delta: float) -> void:
+	if _music != null and _music.playing:
+		var pos := _music.get_playback_position()
+		if pos >= LOOP_END:
+			_music.seek(LOOP_START + (pos - LOOP_END))
 
 
 func _stream(sfx: StringName) -> AudioStream:

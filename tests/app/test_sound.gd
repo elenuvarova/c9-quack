@@ -69,3 +69,10 @@ func test_attract_arena_is_silent() -> void:
 	arena.start(Tuning.new(), 3)
 	arena.run.quacked.emit(arena.run.duck_pos, 30.0, 1)
 	assert_object(arena.sound).is_null()
+
+
+func test_music_loop_points_fit_inside_the_track() -> void:
+	var stream: AudioStream = load(Sound.MUSIC_PATH)
+	assert_float(Sound.LOOP_START).is_greater(0.0)
+	assert_float(Sound.LOOP_END).is_greater(Sound.LOOP_START)
+	assert_float(stream.get_length()).is_greater(Sound.LOOP_END)
