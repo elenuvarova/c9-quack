@@ -6,3 +6,4 @@ Some sprites start as sketches generated with PixelLab and are redrawn by hand. 
 
 | File | Source | Licence |
 |---|---|---|
+| `assets/sprites/sketch/duck.png` (pending) | PixelLab sketch requested by Elena; not generated in this session | Temporary sketch only, not final art; remove before submission |

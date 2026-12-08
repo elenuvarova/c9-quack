@@ -1,6 +1,6 @@
 # Handoff: 8 Dec 2026, from Claude (Air in Rider) to Junie
 
-Branch `proto/greybox` started with 13 commits at the original handoff. No work has been merged into `main` or pushed. After the bug-look work, `tools/test.sh` gives **86/86 green**.
+Branch `proto/greybox` started with 13 commits at the original handoff. No work has been merged into `main` or pushed. The bug-look work had **86/86 green**; after adding the optional duck sketch slot, `tools/test.sh` gives **88/88 green** and the arena suite gives **8/8 green**.
 
 The approved plan is `docs/plan.ru.md` (in Russian; Elena approved it on 8 Dec). The game rules are `docs/design.md`. Your working rules are `.junie/guidelines.md`. Everything you need from the plan is restated below in English.
 
@@ -29,7 +29,7 @@ The approved plan is `docs/plan.ru.md` (in Russian; Elena approved it on 8 Dec).
 | T2 | Quack charge: tap 22 px, full hold 64 px, overhold squeak, cooldown, cancel | `scripts/core/quack_charge.gd` |
 | T3 | Drifters and spawner: seeded, edge arrivals, four bug looks from a separate RNG, beetle-only opening, cast unlocks by level, cursor edge warning | `scripts/core/drifter_state.gd`, `drift_spawner.gd`, `data/tuning.tres` |
 | T4 | `Run`: the whole game with no nodes | `scripts/core/run.gd` |
-| T5 | Grey-box arena with a programmer duck in glasses and a hoodie; HUD with a 09:00→18:00 workday clock; controls registered from code | `scripts/game/arena.gd`, `scripts/game/palette.gd`, `scripts/ui/hud.gd`, `scripts/app/controls.gd` |
+| T5 | Grey-box arena with a programmer duck in glasses and a hoodie; optional sketch loader with shape fallback; HUD with a 09:00→18:00 workday clock; controls registered from code | `scripts/game/arena.gd`, `scripts/game/palette.gd`, `scripts/ui/hud.gd`, `scripts/app/controls.gd` |
 | T6 | Loop title → play → score → again; per-run CSV log; `quack_eats` playtest switch; `--demo` autopilot (now holds a live pilot reference) | `scripts/app/main.gd`, `scripts/app/session_log.gd`, `scripts/app/demo_pilot.gd` |
 | T7 prep | Web and macOS exports built; playtest sheet and CSV summary utility ready | `build/web/index.html`, `build/macos/Quack.zip`, `docs/playtest.md`, `tools/sessions_report.gd` |
 
@@ -38,10 +38,11 @@ The approved plan is `docs/plan.ru.md` (in Russian; Elena approved it on 8 Dec).
 1. **Visual check (done for the bug-look task).** The `--demo` pilot's lifetime bug is fixed and covered by `test_demo_pilot_starts_and_plays`. Elena rejected the round duck and asked for something other than only beetles. The duck remains the temporary side-view bath duck in glasses and a purple hoodie; bugs now appear as beetle, red squiggle, `NULL`, and semicolon. A sampled `Got a min?` label was clipped at the field edge; its box is now clamped inside the field and has an edge test. The level-1 duck (r 7) still looks small next to large bugs; leave that balance question for the playtest. See `docs/img/bug-looks-2026-12-08.png` and `docs/img/notification-bounds-2026-12-08.png` (4× demo frames).
 2. **Run T7's playtest.** The web and macOS exports are built, `docs/playtest.md` is ready, and `tools/sessions_report.gd` prints the median duration and causes of lost lives from `user://sessions.csv`. Elena still needs to play five runs, then test with one or two people who do not usually play games. On macOS the log is `~/Library/Application Support/Godot/app_userdata/Quack/sessions.csv`; the report covers every row, so isolate the five session rows if older data is present.
 3. **Playtest remains planned for 13 Dec, but it is no longer a gate for Stage 2.** Elena asked on 8 Dec to proceed with all T8–T13 now. The playtest sheet is still useful; feedback may mean revisiting screens or tuning.
-4. Palette and sketch choice are still open. Elena said none of the three palettes appeals yet; she wants a programmer duck in glasses and a hoodie, and beetles instead of moths. The grey box follows that; no palette or sketch was selected, and `sheet-ducks.png` did not open on her side. `scripts/game/palette.gd` still uses blue editor as a placeholder only.
+4. Palette and sketch choice are still open. Elena said none of the three palettes appeals yet; she wants a programmer duck in glasses and a hoodie. No palette or sketch was selected, and `sheet-ducks.png` did not open on her side. `scripts/game/palette.gd` still uses blue editor as a placeholder only.
 
 ## Stage 2 (in progress since 8 Dec), in order
 
+- **Step 2, duck sketch slot (8 Dec):** `Arena` loads `assets/sprites/sketch/duck.png` once if it exists, mirrors it to face movement, scales it with duck radius and quack charge, and keeps the existing shape drawing as fallback. Tests cover a missing image and the expected sizes. PixelLab was unavailable to Junie, so the PNG and contact sheet do not exist yet; see `docs/img/probe-2/README.md` for the prompt and the two ways to get the files. Remove any temporary sketch before submission.
 - **T8 `ScoreTable` + `Scores`.** Both are ordinary objects created by `Main`; no autoloads.
   - API: `submit(name, score, unix_time) -> int` (rank), `top(n, since_unix := 0) -> Array[Dictionary]`, `qualifies(score, n := 10) -> bool`, `to_json()`, `static from_json(text)`. Keep at most 100 entries. Write through a temp file plus rename to `user://scores.json`.
   - Tests: sorted descending, with the earlier entry first on a tie; names forced to three letters A–Z; garbage or empty JSON gives an empty table; trimmed to 100.

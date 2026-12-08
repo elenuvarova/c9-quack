@@ -10,11 +10,14 @@ const RING_TIME := 0.25
 const POPUP_TIME := 0.9
 ## Airborne things float this many px above their shadow.
 const FLY_HEIGHT := 5.0
+const DUCK_TEXTURE_PATH := "res://assets/sprites/sketch/duck.png"
+const DUCK_SPRITE_RADIUS_SCALE := 2.6
 
 var run: Run
 ## Returns {"move": Vector2, "quack": bool}. Defaults to the keyboard and gamepad.
 var input_source: Callable = Controls.read
 
+var _duck_texture: Texture2D
 var _rings: Array[Dictionary] = []
 var _popups: Array[Dictionary] = []
 var _code_rows: Array[Rect2] = []
@@ -23,6 +26,10 @@ var _time := 0.0
 var _facing := 1.0
 
 @onready var _hud: Hud = $Hud
+
+
+func _ready() -> void:
+	_duck_texture = _load_duck_texture(DUCK_TEXTURE_PATH)
 
 
 func start(tuning: Tuning, seed_value: int) -> void:
@@ -43,6 +50,17 @@ func start(tuning: Tuning, seed_value: int) -> void:
 
 func ring_count() -> int:
 	return _rings.size()
+
+
+func _load_duck_texture(path: String) -> Texture2D:
+	if not ResourceLoader.exists(path):
+		return null
+	return load(path) as Texture2D
+
+
+func _duck_sketch_size(radius: float, charge_fill: float) -> Vector2:
+	var side := radius * DUCK_SPRITE_RADIUS_SCALE * (1.0 + 0.3 * clampf(charge_fill, 0.0, 1.0))
+	return Vector2.ONE * side
 
 
 func _physics_process(delta: float) -> void:
@@ -135,6 +153,12 @@ func _draw_duck() -> void:
 	if run.grace_left > 0.0 and fmod(_time, 0.4) < 0.2: # under 3 flashes a second
 		return
 	_draw_shadow(at + Vector2(0, r * 0.75), r)
+	if _duck_texture != null:
+		var size := _duck_sketch_size(run.duck_radius(), run.charge.fill())
+		draw_set_transform(at, 0.0, Vector2(_facing, 1.0))
+		draw_texture_rect(_duck_texture, Rect2(-size * 0.5, size), false)
+		draw_set_transform(Vector2.ZERO)
+		return
 	# Side view, like a bath duck: tail, body in a hoodie, head with glasses, beak.
 	var f := _facing
 	var p := func(x: float, y: float) -> Vector2: return at + Vector2(f * x * r, y * r)
