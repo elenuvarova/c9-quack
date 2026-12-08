@@ -21,3 +21,6 @@ export_credentials.cfg
 .idea/doctool/
 # Test reports
 /reports/
+
+# Screenshots waiting for review before they go into docs/
+/evidence/

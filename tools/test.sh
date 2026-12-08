@@ -4,8 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 GODOT="${GODOT_BIN:-godot}"
 TARGET="${1:-res://tests}"
-# First run after a fresh clone: build the class cache so class_name lookups resolve.
-if [ ! -f .godot/global_script_class_cache.cfg ]; then
-	"$GODOT" --headless --path . --import >/dev/null 2>&1 || true
-fi
-"$GODOT" --headless --path . -s -d res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a "$TARGET" -c --ignoreHeadlessMode
+
+# Rescan scripts so new class_name declarations resolve.
+"$GODOT" --headless --path . --import >/dev/null 2>&1 || true
+# --remote-debug to a closed port stops Godot from dropping into its "debug>" prompt on a script error.
+"$GODOT" --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a "$TARGET" -c --ignoreHeadlessMode

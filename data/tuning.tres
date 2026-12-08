@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Tuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+level_goal_base = 12
+level_goal_step = 4
+feature_penalty = 3
