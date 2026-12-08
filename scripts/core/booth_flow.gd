@@ -15,6 +15,9 @@ var last_score := 0
 var last_cause := &""
 var last_rank := 0
 var picker: NamePicker
+## The attract screen shows the leaderboard by itself; false while the board
+## has its own window on a second monitor.
+var inline_board := true
 
 var _tuning: Tuning
 var _table: ScoreTable
@@ -57,6 +60,16 @@ func tick(dt: float, input: Dictionary) -> void:
 		Screen.BOARD:
 			if just_pressed or screen_time + _EPS >= _tuning.board_time:
 				to_attract()
+
+
+## True while the attract screen should show the leaderboard instead of the
+## title: the last attract_board_time seconds of every attract_board_every.
+## An empty table is never shown; the title says more to a queue.
+func attract_board_visible() -> bool:
+	if screen != Screen.ATTRACT or not inline_board or _table.top(1).is_empty():
+		return false
+	var every := maxf(_tuning.attract_board_every, _EPS)
+	return fmod(screen_time, every) + _EPS >= every - _tuning.attract_board_time
 
 
 func run_finished(score: int, cause: StringName, today_start: int) -> void:

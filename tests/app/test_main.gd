@@ -102,6 +102,15 @@ func test_attract_arena_is_played_by_the_bot() -> void:
 	assert_vector(m.arena.run.duck_pos).is_not_equal(start)
 
 
+func test_attract_view_gets_the_scores_for_its_inline_board() -> void:
+	var m := _main()
+	var view := m.get("_view") as Attract
+	assert_object(view).is_not_null()
+	if view == null:
+		return
+	assert_object(view.get("scores")).is_same(m.scores)
+
+
 func test_attract_arena_starts_over_when_its_run_ends() -> void:
 	var m := _main()
 	var first := m.arena

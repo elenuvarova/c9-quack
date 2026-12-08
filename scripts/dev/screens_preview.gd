@@ -27,6 +27,16 @@ func _ready() -> void:
 			_start_arena()
 			return Attract.new(),
 		func() -> Node2D:
+			# Attract in its leaderboard slot: 8 s into the 12 s cycle.
+			_start_arena()
+			var scores := Scores.new()
+			scores.table = table
+			var v := Attract.new()
+			v.scores = scores
+			v.flow = BoothFlow.new(Tuning.new(), table)
+			v.flow.screen_time = 8.0
+			return v,
+		func() -> Node2D:
 			var v := ResultLogbook.new()
 			v.eaten = eaten
 			v.score = 26
@@ -64,7 +74,7 @@ func _next() -> void:
 	_left = SHOW_FOR
 	if is_instance_valid(_view):
 		_view.queue_free()
-	if is_instance_valid(_arena) and _index != 0:
+	if is_instance_valid(_arena) and _index > 1:
 		_arena.queue_free()
 	_view = _views[_index].call()
 	_view.z_index = 10

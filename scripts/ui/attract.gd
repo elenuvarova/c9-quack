@@ -2,12 +2,16 @@ class_name Attract
 extends Node2D
 ## Title over the running arena: what the game is, what to eat, what to avoid,
 ## how to play and how to start. Readable in five seconds from a booth queue.
+## Every few seconds the leaderboard takes the title's place (BoothFlow decides when).
 
 var flow: BoothFlow
-
+var scores: Scores
 
 
 func _draw() -> void:
+	if flow != null and scores != null and flow.attract_board_visible():
+		Leaderboard.paint(self, scores.table, scores.today_start(), 0, Leaderboard.Footer.PROMPT, -1, 0.55)
+		return
 	ScreenKit.backdrop(self, 0.55)
 	var box := Rect2(40, 16, 240, 150)
 	ScreenKit.panel(self, box, "quack.gd")

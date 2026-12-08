@@ -208,6 +208,7 @@ func _show_screen(next: BoothFlow.Screen) -> void:
 			_replace_arena()
 			var attract := Attract.new()
 			attract.flow = flow
+			attract.scores = scores
 			_set_view(attract)
 		BoothFlow.Screen.PLAY:
 			_last_run = null

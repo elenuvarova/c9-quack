@@ -96,3 +96,52 @@ func test_name_timeout_saves_the_letters_on_screen() -> void:
 	flow.tick(15.1, _flow_input())
 	assert_int(flow.screen).is_equal(BoothFlow.Screen.BOARD)
 	assert_array(confirmed).is_equal([["AAA", 50]])
+
+func _flow_with_score() -> BoothFlow:
+	var table := ScoreTable.new()
+	table.submit("ELE", 31, 100)
+	return BoothFlow.new(Tuning.new(), table)
+
+
+func _attract_at(flow: BoothFlow, seconds: float) -> bool:
+	flow.screen_time = 0.0
+	flow.tick(seconds, _flow_input())
+	return flow.attract_board_visible()
+
+
+func test_attract_shows_the_board_for_the_last_five_of_every_twelve_seconds() -> void:
+	var flow := _flow_with_score()
+	assert_bool(_attract_at(flow, 0.0)).is_false()
+	assert_bool(_attract_at(flow, 6.9)).is_false()
+	assert_bool(_attract_at(flow, 7.1)).is_true()
+	assert_bool(_attract_at(flow, 11.9)).is_true()
+	assert_bool(_attract_at(flow, 12.1)).is_false()
+	assert_bool(_attract_at(flow, 19.1)).is_true()
+
+
+func test_attract_never_shows_an_empty_board() -> void:
+	var flow := _flow()
+	assert_bool(_attract_at(flow, 7.1)).is_false()
+	assert_bool(_attract_at(flow, 19.1)).is_false()
+
+
+func test_attract_board_is_off_when_the_board_has_its_own_window() -> void:
+	var flow := _flow_with_score()
+	flow.inline_board = false
+	assert_bool(_attract_at(flow, 7.1)).is_false()
+
+
+func test_attract_board_is_only_for_attract() -> void:
+	var flow := _flow_with_score()
+	_start(flow)
+	flow.tick(7.1, _flow_input())
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.PLAY)
+	assert_bool(flow.attract_board_visible()).is_false()
+
+
+func test_button_starts_play_while_the_attract_board_is_showing() -> void:
+	var flow := _flow_with_score()
+	flow.tick(8.0, _flow_input())
+	assert_bool(flow.attract_board_visible()).is_true()
+	flow.tick(DT, _flow_input(true))
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.PLAY)
