@@ -157,7 +157,7 @@ Shapes instead of sprites: circles, labels. The goal is to find out whether it i
   Test: `Booth.board_mode(screen_count: int, is_web: bool)` → `WINDOW` or `INLINE`.
 - [ ] **T12 Operator menu.** Hold Esc for 2 s: reset the table, volume, screen choice, run cap, a "press to hold" mode for people who find it hard to hold the button. `user://booth.cfg`. `docs/booth-guide.md` on one page.
 - [x] **T13 Stability.** `tools/soak.sh`: the bot plays runs one after another, every 100 runs it writes the number of objects and the memory to `user://soak.log`. Test: 1000 runs at speed-up, the number of nodes and objects after the first and the thousandth run is the same. Separately, two hours at normal speed, even frame time.
-- [ ] **T14 Web address** *(after your "yes")*. `quack.ontwrpn.com` with your usual Coolify setup: a Dockerfile builds the web build and serves it through nginx with `X-Robots-Tag: noindex`, an A record in Cloudflare, an auto-deploy webhook. Fallback: itch.io. Windows and macOS builds go to GitHub Releases.
+- [x] **T14 Web address** *(Elena said yes on 9 Dec; live at https://quack.ontwrpn.com)*. `quack.ontwrpn.com` with your usual Coolify setup: a Dockerfile builds the web build and serves it through nginx with `X-Robots-Tag: noindex`, an A record in Cloudflare, an auto-deploy webhook. Fallback: itch.io. Windows and macOS builds go to GitHub Releases.
 
 ## 9. Stage 3. Graphics and sound (12–21 December, in parallel with stage 2)
 
