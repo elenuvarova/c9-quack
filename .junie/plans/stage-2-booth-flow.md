@@ -6,146 +6,146 @@ sessionId: session-261208-102549-1r4z
 
 ### Overview & Goals
 
-Этап 2 из утверждённого плана (`docs/plan.ru.md`, T8–T13): из серого прототипа получается полная игра для стенда. Плюс две правки, о которых ты попросила: утка и «не только жуки».
+Stage 2 of the approved plan (`docs/plan.md`, T8–T13): the grey prototype becomes the full booth game. Plus the two changes Elena asked for: the duck, and "not only bugs".
 
-Что должно получиться:
-- заставка, где играет бот → партия → страница журнала → ввод имени (если счёт в десятке) → таблица → снова заставка;
-- рекорды хранятся в файле и переживают перезапуск, сеть не нужна;
-- таблица на втором мониторе, если он есть; если нет, она внутри заставки;
-- меню оператора по удержанию Esc;
-- прогон на 1000 партий подряд без утечек;
-- вместо части жуков летают шутки программистов;
-- утка рисуется из картинки-наброска, а не из кругов.
+What should come out of it:
+- an attract screen where a bot plays → a run → a logbook page → name entry (if the score is in the top ten) → the table → the attract screen again;
+- scores stored in a file that survives a restart, no network needed;
+- the table on a second monitor if there is one; if not, it is inside the attract screen;
+- an operator menu opened by holding Esc;
+- a run of 1000 games in a row without leaks;
+- programmer jokes fly in place of some of the bugs;
+- the duck is drawn from a sketch picture, not from circles.
 
-**Два факта, которые важно знать до старта:**
-- **Остановку 13 декабря пропускаем по твоему решению.** Запишу это в `AI_SHOWCASE.md` и `docs/handoff.md`. Лист `docs/playtest.md` остаётся в силе: проверку можно провести 13 декабря уже на более полной сборке. Если игра окажется скучной, часть экранов придётся переделать.
-- **У Junie нет подключения к PixelLab.** Оно настроено только у Claude (в Air). Ключ из чужих настроек я брать не буду. Поэтому место под картинку утки делаю в любом случае, а сам набросок появится одним из двух способов: ты подключаешь PixelLab к Junie, или запускаешь готовый запрос через Claude в Air и кладёшь файл в папку. До этого на экране остаётся нынешняя утка из фигур.
+**Two facts that matter before the start:**
+- **The 13 December stop is skipped by Elena's decision.** I will record this in `AI_SHOWCASE.md` and `docs/handoff.md`. The `docs/playtest.md` sheet stays valid: the check can still be done on 13 December, on a fuller build. If the game turns out to be boring, some of the screens will have to be redone.
+- **Junie has no connection to PixelLab.** It is set up only for Claude (in Air). I will not take the key from someone else's settings. So I make the place for the duck picture in any case, and the sketch itself will appear in one of two ways: Elena connects PixelLab to Junie, or runs the ready-made prompt through Claude in Air and puts the file in the folder. Until then the screen keeps the current duck made of shapes.
 
 ### Scope
 
 #### In Scope
-- T8 таблица рекордов и её файл.
-- T9 все экраны и правила переходов между ними.
-- T10 бот и заставка.
-- T11 окно таблицы на втором экране.
-- T12 меню оператора, `user://booth.cfg`, `docs/booth-guide.md`.
-- T13 прогон на устойчивость, `tools/soak.sh`.
-- Шутки программистов среди багов; в коде моль (`Kind.MOTH`) становится багом (`Kind.BUG`).
-- Место под спрайт утки и набросок PixelLab с пометкой «набросок, не финал».
-- После каждой задачи: коммит в `proto/greybox`, строка в `AI_SHOWCASE.md`, правка `docs/handoff.md`.
+- T8 the leaderboard and its file.
+- T9 all screens and the rules for moving between them.
+- T10 the bot and the attract screen.
+- T11 the table window on the second screen.
+- T12 the operator menu, `user://booth.cfg`, `docs/booth-guide.md`.
+- T13 the stability run, `tools/soak.sh`.
+- Programmer jokes among the bugs; in code the moth (`Kind.MOTH`) becomes a bug (`Kind.BUG`).
+- A place for the duck sprite and a PixelLab sketch marked "sketch, not final".
+- After every task: a commit to `proto/greybox`, a line in `AI_SHOWCASE.md`, an update to `docs/handoff.md`.
 
 #### Out of Scope
-- T14 (веб-адрес, DNS, Coolify): нужно твоё отдельное «да».
-- Слияние в `main` и отправка на GitHub.
-- Звук. Его ещё нет, поэтому «первое нажатие в вебе включает звук» делать не из чего; громкость в меню оператора сохраняется и начнёт работать, когда появится звук.
-- Финальная графика и новая палитра. Голубая остаётся временной.
-- Проверка на настоящем втором мониторе: его сейчас нет. Окно проверю только принудительным запуском на одном экране.
-- Сама проверка 13 декабря с людьми.
+- T14 (web address, DNS, Coolify): needs Elena's separate "yes".
+- Merging into `main` and pushing to GitHub.
+- Sound. There is none yet, so "the first press on the web turns the sound on" has nothing to work with; the volume in the operator menu is saved and will start to work when sound appears.
+- Final graphics and a new palette. The blue one stays as a temporary one.
+- Testing on a real second monitor: there is none right now. I will check the window only by forcing it on a single screen.
+- The 13 December check with people.
 
 ### User Stories
-- Как посетитель стенда, я вижу, как утка сама играет на заставке, и за пять секунд понимаю, что делать.
-- Как игрок, после партии я вижу свой счёт, ввожу три буквы стрелками и нахожу себя в таблице.
-- Как оператор стенда, я держу Esc две секунды и могу сбросить таблицу, поменять длину партии и включить режим «нажал — держит».
-- Как Елена, я хочу, чтобы игра работала весь день без перезапуска.
+- As a booth visitor, I see the duck play by itself on the attract screen and understand within five seconds what to do.
+- As a player, after a run I see my score, enter three letters with the arrows and find myself in the table.
+- As a booth operator, I hold Esc for two seconds and can reset the table, change the run length and turn on the "press to hold" mode.
+- As Elena, I want the game to work all day without a restart.
 
 ### Functional Requirements
 
-**Баги-шутки**
-- Съедобные баги бывают четырёх видов: жук, красная волнистая линия, `NULL`, потерянная точка с запятой.
-- Вид не влияет на правила: цена и скорость по-прежнему зависят от размера.
-- Первый баг партии и все баги в первые 8 секунд всегда жуки, чтобы новичок сначала понял правило.
-- Доли видов лежат в `data/tuning.tres` (стартово 55 / 15 / 15 / 15).
-- Сбитый баг любого вида лежит на «земле», перевёрнут и дёргается; летящий имеет тень и крылышки.
-- Бабочка, курсор и уведомление не меняются.
+**Joke bugs**
+- Edible bugs come in four kinds: a beetle, a red squiggly line, `NULL`, a lost semicolon.
+- The kind does not affect the rules: the price and speed still depend on the size.
+- The first bug of a run and all bugs in the first 8 seconds are always beetles, so that a newcomer first understands the rule.
+- The shares of the kinds live in `data/tuning.tres` (starting at 55 / 15 / 15 / 15).
+- A knocked-down bug of any kind lies on the "ground", upside down and twitching; a flying one has a shadow and little wings.
+- The butterfly, cursor and notification do not change.
 
-**Утка**
-- Если есть файл `assets/sprites/sketch/duck.png`, утка рисуется из него: смотрит туда, куда идёт, надувается при заряде, мигает после потери жизни.
-- Если файла нет, рисуется нынешняя утка из фигур, игра не падает.
-- Картинка рисуется крупнее круга столкновений (в 2,6 раза от радиуса), правила при этом не меняются.
-- Набросок записан в `assets/ASSETS.md` как временный; в `docs/handoff.md` стоит пункт «удалить перед подачей».
-- Лист с вариантами я открываю тебе в «Просмотре» командой `open`, раз прошлый лист у тебя не открылся.
+**The duck**
+- If the file `assets/sprites/sketch/duck.png` exists, the duck is drawn from it: it faces the way it walks, inflates while charging, and blinks after losing a life.
+- If the file is missing, the current duck made of shapes is drawn, and the game does not crash.
+- The picture is drawn larger than the collision circle (2.6 times the radius), and the rules do not change.
+- The sketch is recorded in `assets/ASSETS.md` as temporary; `docs/handoff.md` has an item "delete before submission".
+- I open the sheet with the variants for Elena in Preview with the `open` command, since the previous sheet did not open for her.
 
-**Рекорды (T8)**
-- Сортировка по убыванию счёта; при равенстве выше тот, кто раньше.
-- Имя всегда три буквы A–Z.
-- Не больше 100 записей.
-- Пустой, испорченный или недоступный файл даёт пустую таблицу, игра не падает.
-- Запись через временный файл и переименование.
+**Scores (T8)**
+- Sorted by score, descending; on a tie the earlier one is higher.
+- The name is always three letters A–Z.
+- No more than 100 entries.
+- An empty, corrupt or inaccessible file gives an empty table, and the game does not crash.
+- Writing goes through a temporary file and a rename.
 
-**Экраны (T9)**
+**Screens (T9)**
 - ATTRACT → PLAY → RESULT → NAME → BOARD → ATTRACT.
-- NAME показывается, только если счёт входит в сегодняшнюю десятку и он больше нуля.
-- Партия, оконченная простоем (`idle`), сразу возвращает на заставку: игрок ушёл.
-- RESULT и BOARD листаются сами через 6 с, кнопка пропускает; первую секунду RESULT кнопка не действует.
-- 15 с без ввода на NAME: счёт сохраняется под теми буквами, что на экране.
-- Каждая партия получает новый `Run` и новую арену; после возврата на заставку от прошлой партии не остаётся узлов.
-- Страница журнала показывает съеденных багов «приклеенными» (до 40 штук, дальше «+N more»), счёт и причину конца.
+- NAME is shown only if the score makes today's top ten and is greater than zero.
+- A run that ended by idling (`idle`) goes straight back to the attract screen: the player has left.
+- RESULT and BOARD advance by themselves after 6 s, and the button skips them; for the first second of RESULT the button does nothing.
+- 15 s without input on NAME: the score is saved under the letters shown on the screen.
+- Every run gets a new `Run` and a new arena; after returning to the attract screen no nodes of the previous run remain.
+- The logbook page shows the eaten bugs "taped" on (up to 40, then "+N more"), the score and the reason the run ended.
 
-**Заставка и бот (T10)**
-- На заставке бот играет настоящие партии; поверх название и «PRESS ●».
-- Партии бота не попадают ни в журнал партий, ни в таблицу.
-- `--demo` заменяет игрока ботом на всех экранах (для записи кадров).
+**Attract screen and bot (T10)**
+- On the attract screen the bot plays real runs; the title and "PRESS ●" are on top.
+- The bot's runs go neither into the run log nor into the table.
+- `--demo` replaces the player with the bot on all screens (for recording frames).
 
-**Второй экран (T11)**
-- Два экрана и не веб: таблица в отдельном окне (десятка за сегодня, лучший за всё время, счёт текущего игрока вживую).
-- Один экран, веб, или монитор выдернули на ходу: таблица показывается внутри заставки каждые 12 с.
+**Second screen (T11)**
+- Two screens and not the web: the table is in a separate window (today's top ten, the best of all time, the current player's score live).
+- One screen, the web, or the monitor was unplugged on the fly: the table is shown inside the attract screen every 12 s.
 
-**Меню оператора (T12)**
-- Esc 2 с открывает меню с любого экрана; стрелки и кнопка управляют.
-- Пункты: сброс таблицы (с подтверждением), громкость, экран для таблицы, потолок партии (90/120/150/180 с), режим «нажал — держит».
-- Настройки живут в `user://booth.cfg`; испорченный файл даёт значения по умолчанию.
-- После закрытия игра возвращается на заставку.
+**Operator menu (T12)**
+- Esc held for 2 s opens the menu from any screen; the arrows and the button control it.
+- Items: reset the table (with confirmation), volume, the screen for the table, the run cap (90/120/150/180 s), the "press to hold" mode.
+- Settings live in `user://booth.cfg`; a corrupt file gives the defaults.
+- After closing, the game returns to the attract screen.
 
-**Устойчивость (T13)**
-- Тест: 1000 партий подряд, число узлов и объектов после первой и тысячной совпадает.
-- `tools/soak.sh` пишет в `user://soak.log` каждые 100 партий: число объектов, узлов, память, худшее время кадра.
-- Прогон не трогает настоящие `sessions.csv` и `scores.json`.
+**Stability (T13)**
+- Test: 1000 runs in a row, the number of nodes and objects after the first and the thousandth is the same.
+- `tools/soak.sh` writes to `user://soak.log` every 100 runs: the number of objects, nodes, memory, the worst frame time.
+- The run does not touch the real `sessions.csv` and `scores.json`.
 
 ### Non-Functional Requirements
-- Только GDScript, Godot 4.7.2, холст 320×180.
-- Сначала тест, потом код; все числа баланса и времени экранов в `Tuning`.
-- Текст в игре и документах на английском.
-- Весь набор тестов остаётся быстрым: тест на 1000 партий укладывается в 90 с.
+- GDScript only, Godot 4.7.2, 320×180 canvas.
+- Test first, then code; all balance numbers and screen times go in `Tuning`.
+- Text in the game and in the documents is in English.
+- The whole test suite stays fast: the 1000-run test fits in 90 s.
 
 # Technical Design
 
 ### Current Implementation
-- `scripts/core/run.gd` (`Run`): вся партия без узлов, `step(dt, move, quack_held)`, сигналы `bug_eaten`, `life_lost`, `finished`.
-- `scripts/core/drifter_state.gd`: `enum Kind { MOTH, FEATURE, CURSOR, NOTIFICATION }`; `drift_spawner.gd` выбирает вид и размер одним генератором с зерном.
-- `scripts/game/arena.gd` (`Arena`): каждый физический кадр зовёт `input_source.call()` и `run.step`, рисует всё фигурами (`_draw_duck`, `_draw_beetle`).
-- `scripts/app/main.gd` (`Main`): три экрана `TITLE / PLAY / SCORE` в одном файле, один постоянный узел `Arena` из `scenes/main.tscn`, журнал партий через `SessionLog`.
-- `scripts/app/demo_pilot.gd`: скриптовый автопилот для `--demo`.
-- Зависимости в тестах подменяются через поля (`m.session_log_path`, `m.input_source`), автозагрузок в `project.godot` нет.
-- Состояние: ветка `proto/greybox`, дерево чистое, по `docs/handoff.md` 80/80 тестов.
+- `scripts/core/run.gd` (`Run`): the whole run without nodes, `step(dt, move, quack_held)`, signals `bug_eaten`, `life_lost`, `finished`.
+- `scripts/core/drifter_state.gd`: `enum Kind { MOTH, FEATURE, CURSOR, NOTIFICATION }`; `drift_spawner.gd` picks the kind and size with one seeded generator.
+- `scripts/game/arena.gd` (`Arena`): every physics frame it calls `input_source.call()` and `run.step`, and draws everything with shapes (`_draw_duck`, `_draw_beetle`).
+- `scripts/app/main.gd` (`Main`): three screens `TITLE / PLAY / SCORE` in one file, one permanent `Arena` node from `scenes/main.tscn`, the run log through `SessionLog`.
+- `scripts/app/demo_pilot.gd`: a scripted autopilot for `--demo`.
+- Dependencies are replaced in tests through fields (`m.session_log_path`, `m.input_source`), there are no autoloads in `project.godot`.
+- State: branch `proto/greybox`, clean tree, 80/80 tests according to `docs/handoff.md`.
 
 ### Key Decisions
-- **Правила экранов живут отдельно, без узлов** (`BoothFlow`), по образцу `Run`. Ты попросила выбрать лучший вариант: этот проверяется тестами целиком и позволяет гонять 1000 партий на ускорении. Экраны в `scripts/ui/` только рисуют.
-- **Без автозагрузок.** В плане `scores.gd` и `booth.gd` помечены как autoload, но я делаю их обычными объектами, которые создаёт `Main`. Так тесты подставляют свои пути к файлам, как уже сделано с `session_log_path`, и нет глобального состояния. Имена файлов из плана сохраняю.
-- **Вид бага — отдельное поле `look`, а не новый `Kind`.** Правила не меняются. Вид выбирает отдельный генератор с тем же зерном, поэтому прежние последовательности появления не сдвигаются и старые тесты остаются в силе.
-- **`Kind.MOTH` → `Kind.BUG`, `moth_*` → `bug_*`** отдельным коммитом-переименованием до добавления видов. В `data/tuning.tres` этих полей нет, файл не ломается.
-- **Бот отдаёт тот же словарь, что и клавиатура:** `{"move", "quack"}`, а не `quack_held` из плана. Тогда он подключается к `Arena.input_source` без переходников.
-- **Времена экранов лежат в `Tuning`** (новая группа `Booth`), потолок партии из меню оператора накладывается на копию `Tuning`.
-- **Партия по простою идёт сразу на заставку**, минуя RESULT и BOARD.
-- **Картинка утки крупнее круга столкновений** (константа рисования в `Arena`, как `FLY_HEIGHT`), баланс не трогаю.
-- **PixelLab только через доступный инструмент.** Если в сессии его нет, ключи из настроек Claude не беру; остаётся готовый запрос и пустое место под файл.
+- **The screen rules live separately, without nodes** (`BoothFlow`), following the example of `Run`. Elena asked me to choose the best option: this one can be tested completely and lets us run 1000 games at speed-up. The screens in `scripts/ui/` only draw.
+- **No autoloads.** The plan marks `scores.gd` and `booth.gd` as autoload, but I make them ordinary objects created by `Main`. This way the tests substitute their own file paths, as is already done with `session_log_path`, and there is no global state. I keep the file names from the plan.
+- **The bug kind is a separate `look` field, not a new `Kind`.** The rules do not change. A separate generator with the same seed picks the kind, so the earlier spawn sequences do not shift and the old tests stay valid.
+- **`Kind.MOTH` → `Kind.BUG`, `moth_*` → `bug_*`** in a separate rename commit before the kinds are added. `data/tuning.tres` has no such fields, so the file does not break.
+- **The bot returns the same dictionary as the keyboard:** `{"move", "quack"}`, not `quack_held` from the plan. Then it plugs into `Arena.input_source` without adapters.
+- **Screen times live in `Tuning`** (a new `Booth` group); the run cap from the operator menu is applied to a copy of `Tuning`.
+- **A run ended by idling goes straight to the attract screen**, skipping RESULT and BOARD.
+- **The duck picture is larger than the collision circle** (a drawing constant in `Arena`, like `FLY_HEIGHT`); I do not touch the balance.
+- **PixelLab only through an available tool.** If it is not in the session, I do not take keys from Claude's settings; what remains is a ready-made prompt and an empty place for the file.
 
 ### Proposed Changes
 
-**Баги.** Переименование по `scripts/` и `tests/`. `DriftSpawner` получает второй генератор `_look_rng` и ставит `d.look`; первый баг и все баги до `opening_time` — `BEETLE`. В `Arena` `_draw_drifter` для `Kind.BUG` разводит по `look`: существующий `_draw_beetle`, новые `_draw_squiggle`, `_draw_null_tag`, `_draw_semicolon`; общие крылышки `Palette.BUG_WING` в полёте и общий «лежит перевёрнутый» вид. `Run` копит список съеденного для журнала.
+**Bugs.** Rename across `scripts/` and `tests/`. `DriftSpawner` gets a second generator `_look_rng` and sets `d.look`; the first bug and all bugs before `opening_time` are `BEETLE`. In `Arena`, `_draw_drifter` for `Kind.BUG` branches on `look`: the existing `_draw_beetle`, and the new `_draw_squiggle`, `_draw_null_tag`, `_draw_semicolon`; shared little wings `Palette.BUG_WING` in flight and a shared "lying upside down" look. `Run` collects a list of what was eaten for the logbook.
 
-**Утка.** `Arena._ready` один раз проверяет `ResourceLoader.exists` и запоминает текстуру. `_draw_duck` при наличии текстуры рисует её через `draw_set_transform(at, 0, Vector2(_facing, 1))` и `draw_texture_rect`; иначе идёт нынешний код фигурами. Набросок: 8 вариантов 32×32 (вид сбоку, вправо, очки, худи, невозмутимая морда, толстый контур, прозрачный фон) в `docs/img/probe-2/`, лист через `tools/contact_sheet.gd`, выбранный копируется в `assets/sprites/sketch/duck.png`.
+**The duck.** `Arena._ready` checks `ResourceLoader.exists` once and remembers the texture. `_draw_duck`, when there is a texture, draws it through `draw_set_transform(at, 0, Vector2(_facing, 1))` and `draw_texture_rect`; otherwise the current shape code runs. The sketch: 8 variants at 32×32 (side view, facing right, glasses, hoodie, deadpan face, thick outline, transparent background) in `docs/img/probe-2/`, a sheet through `tools/contact_sheet.gd`, and the chosen one is copied to `assets/sprites/sketch/duck.png`.
 
-**Рекорды.** `ScoreTable` — чистые данные и правила. `Scores` читает и пишет файл: запись в `path + ".tmp"`, затем `DirAccess.rename_absolute`; любая ошибка даёт `push_warning`, таблица остаётся в памяти.
+**Scores.** `ScoreTable` is pure data and rules. `Scores` reads and writes the file: it writes to `path + ".tmp"`, then `DirAccess.rename_absolute`; any error gives a `push_warning` and the table stays in memory.
 
-**Экраны.** `Main` становится сборщиком: создаёт `Scores`, `BoothFlow`, `Booth`, слушает `flow.screen_changed`. На ATTRACT и PLAY создаёт новую `Arena` из `scenes/game/arena.tscn` и освобождает старую через `queue_free`. По `arena.run_finished` в PLAY пишет строку `SessionLog` и зовёт `flow.run_finished`. По `flow.name_confirmed` зовёт `scores.submit` и кладёт место в `flow.last_rank`. Постоянный узел `Arena` и `Overlay` в `scenes/main.tscn` заменяются на пустой `ArenaSlot` и узлы экранов. Логика «кнопка, зажатая при входе, не считается» и секунда блокировки переезжают из `Main` в `BoothFlow`.
+**Screens.** `Main` becomes an assembler: it creates `Scores`, `BoothFlow`, `Booth`, and listens to `flow.screen_changed`. On ATTRACT and PLAY it creates a new `Arena` from `scenes/game/arena.tscn` and frees the old one through `queue_free`. On `arena.run_finished` in PLAY it writes a `SessionLog` line and calls `flow.run_finished`. On `flow.name_confirmed` it calls `scores.submit` and puts the place in `flow.last_rank`. The permanent `Arena` and `Overlay` nodes in `scenes/main.tscn` are replaced by an empty `ArenaSlot` and the screen nodes. The logic "a button held on entry does not count" and the one-second lock move from `Main` to `BoothFlow`.
 
-**Бот и заставка.** `DuckBot` решает по состоянию `Run`: идти к ближайшему сбитому багу; коротко крякнуть, если летящий баг в радиусе тапа; заряжать, если подлетают несколько багов и рядом нет бабочки; уходить вбок от курсора и не наступать на сбитую бабочку. На заставке `Main` запускает арену с ботом и перезапускает её по окончании. `DemoPilot` и его файл удаляются; `--demo` включает `use_bot_player()`: бот в партии, тап кнопкой раз в полсекунды на остальных экранах.
+**Bot and attract screen.** `DuckBot` decides from the state of `Run`: walk to the nearest knocked-down bug; give a short quack if a flying bug is within the tap radius; charge if several bugs are approaching and there is no butterfly nearby; step sideways away from the cursor and do not step on a knocked-down butterfly. On the attract screen `Main` starts an arena with the bot and restarts it when it ends. `DemoPilot` and its file are deleted; `--demo` turns on `use_bot_player()`: the bot in the run, a button tap every half second on the other screens.
 
-**Второй экран.** `Booth` раз в секунду сверяет `DisplayServer.get_screen_count()` и открывает или закрывает `Window` с узлом `Leaderboard` (масштаб содержимого 320×180, целочисленный). В `project.godot` добавляется `display/window/subwindows/embed_subwindows=false`, иначе окно не станет настоящим. `Attract` показывает таблицу внутри себя только в режиме `INLINE`. Флаг `-- --board-window` открывает окно на единственном экране для проверки глазами.
+**Second screen.** Once a second `Booth` compares `DisplayServer.get_screen_count()` and opens or closes a `Window` with a `Leaderboard` node (content scale 320×180, integer). `display/window/subwindows/embed_subwindows=false` is added to `project.godot`, otherwise the window will not be a real one. `Attract` shows the table inside itself only in `INLINE` mode. The flag `-- --board-window` opens the window on a single screen for checking by eye.
 
-**Меню оператора.** В `Controls.KEYS` и `PAD_BUTTONS` добавляется действие `operator` (Esc, без кнопки геймпада). `Booth` считает удержание 2 с и открывает `OperatorMenu`; пока меню открыто, `Main` не тикает поток и арену. `HoldToggle` оборачивает кнопку игрока только в PLAY и сбрасывается, когда заряд закончился (кряк или писк).
+**Operator menu.** The action `operator` (Esc, no gamepad button) is added to `Controls.KEYS` and `PAD_BUTTONS`. `Booth` counts the 2 s hold and opens `OperatorMenu`; while the menu is open, `Main` does not tick the flow and the arena. `HoldToggle` wraps the player's button only in PLAY and resets when the charge is over (quack or squeak).
 
-**Устойчивость.** `--soak` включает бота-игрока, пути `user://soak-sessions.csv` и `user://soak-scores.json`, запись в `user://soak.log` через `Performance.get_monitor` (`OBJECT_COUNT`, `OBJECT_NODE_COUNT`, `OBJECT_ORPHAN_NODE_COUNT`, `MEMORY_STATIC`). `tools/soak.sh fast` — без окна, `Engine.time_scale` 16 и поднятый `max_physics_steps_per_frame`; `tools/soak.sh long` — с окном, обычная скорость, 2 часа.
+**Stability.** `--soak` turns on the bot as the player, the paths `user://soak-sessions.csv` and `user://soak-scores.json`, and writes to `user://soak.log` through `Performance.get_monitor` (`OBJECT_COUNT`, `OBJECT_NODE_COUNT`, `OBJECT_ORPHAN_NODE_COUNT`, `MEMORY_STATIC`). `tools/soak.sh fast` runs without a window, with `Engine.time_scale` 16 and a raised `max_physics_steps_per_frame`; `tools/soak.sh long` runs with a window, at normal speed, for 2 hours.
 
 ### Data Models / Contracts
 
@@ -247,16 +247,16 @@ enum BoardMode { WINDOW, INLINE }
 static func board_mode(screen_count: int, is_web: bool) -> BoardMode
 ```
 
-Переходы `BoothFlow`:
+`BoothFlow` transitions:
 
-| Откуда | Событие | Куда |
+| From | Event | To |
 |---|---|---|
-| ATTRACT | нажатие кнопки | PLAY |
-| PLAY | `run_finished`, причина `idle` | ATTRACT |
-| PLAY | `run_finished`, другая причина | RESULT |
-| RESULT | кнопка после `result_lock` или прошло `result_time` | NAME, если `qualifies`; иначе BOARD |
-| NAME | имя подтверждено или `screen_idle_limit` без ввода | BOARD (`name_confirmed`) |
-| BOARD | кнопка или прошло `board_time` | ATTRACT |
+| ATTRACT | button press | PLAY |
+| PLAY | `run_finished`, cause `idle` | ATTRACT |
+| PLAY | `run_finished`, any other cause | RESULT |
+| RESULT | button after `result_lock` or `result_time` has passed | NAME if `qualifies`; otherwise BOARD |
+| NAME | name confirmed or `screen_idle_limit` without input | BOARD (`name_confirmed`) |
+| BOARD | button or `board_time` has passed | ATTRACT |
 
 ### File Structure
 
@@ -302,7 +302,7 @@ docs/design.md, docs/handoff.md, README.md, AI_SHOWCASE.md updated
 
 ### Architecture Diagram
 
-`Main` собирает всё вместе. Ввод (клавиатура или бот) идёт в `BoothFlow` и в `Arena`. `BoothFlow` решает, какой экран показан, и сообщает `Main`. Экраны в `scripts/ui/` читают `BoothFlow` и `ScoreTable` и только рисуют. `Scores` и `BoothConfig` работают с файлами.
+`Main` puts everything together. Input (keyboard or bot) goes to `BoothFlow` and to `Arena`. `BoothFlow` decides which screen is shown and tells `Main`. The screens in `scripts/ui/` read `BoothFlow` and `ScoreTable` and only draw. `Scores` and `BoothConfig` work with files.
 
 ```mermaid
 graph TD
@@ -325,117 +325,117 @@ graph TD
 ```
 
 ### Risks
-- **Нет доступа к PixelLab у Junie.** Тогда этап 2 оставляет место под файл и готовый запрос, утка остаётся из фигур. Остальные этапы от этого не зависят.
-- **Набросок 32×32 рисуется в размерах 18–39 px**, то есть с дробным масштабом; пиксели будут неровными. Для временной картинки это допустимо, финальный спрайт получит свои размеры.
-- **Шутки могут ухудшить понятность за 5 секунд.** Смягчение: первые 8 секунд только жуки, доля шуток меняется в `tuning.tres` (нули возвращают одних жуков).
-- **Надпись `NULL` шире круга столкновений** у мелкого размера. Смотрю на кадрах; если мешает, мелкий `NULL` получает укороченную метку.
-- **Многодневный стенд и предел в 100 записей.** Старые высокие счета могут вытеснять сегодняшние низкие. В `docs/booth-guide.md` будет правило: сбрасывать таблицу в начале дня.
-- **Второе окно на macOS не проверено на настоящем мониторе.** Код и переключение `WINDOW`/`INLINE` покрыты тестом, вид окна проверяется флагом `--board-window`; честный пробел остаётся в `handoff.md`.
-- **Переименование не должно менять поведение.** Оно идёт отдельным коммитом, набор тестов до и после зелёный.
-- **`queue_free` срабатывает в конце кадра.** Тесты на утечки ждут кадр перед подсчётом узлов.
-- **Двухчасовой прогон дольше одной команды.** Запускаю в фоне в конце; если сессия закроется раньше, записываю это как несделанное.
+- **Junie has no access to PixelLab.** Then stage 2 leaves a place for the file and a ready-made prompt, and the duck stays made of shapes. The other steps do not depend on it.
+- **A 32×32 sketch is drawn at 18–39 px**, that is, at a fractional scale; the pixels will be uneven. For a temporary picture this is acceptable; the final sprite will get its own sizes.
+- **The jokes may make the game harder to grasp in 5 seconds.** Mitigation: the first 8 seconds are beetles only, and the share of jokes is changed in `tuning.tres` (zeros bring back beetles only).
+- **The label `NULL` is wider than the collision circle** at the small size. I will look at the frames; if it gets in the way, the small `NULL` gets a shortened label.
+- **A multi-day booth and the 100-entry limit.** Old high scores may push out today's low ones. `docs/booth-guide.md` will have a rule: reset the table at the start of the day.
+- **The second window on macOS is not tested on a real monitor.** The code and the `WINDOW`/`INLINE` switch are covered by a test, the look of the window is checked with the `--board-window` flag; the honest gap stays in `handoff.md`.
+- **The rename must not change behaviour.** It goes in a separate commit, and the test suite is green before and after.
+- **`queue_free` takes effect at the end of the frame.** The leak tests wait a frame before counting nodes.
+- **The two-hour run is longer than one command.** I start it in the background at the end; if the session closes sooner, I record it as not done.
 
 # Testing
 
 ### Validation Approach
-- Каждая задача начинается с теста GdUnit4, который сначала падает по нужной причине; потом код; потом весь набор через `tools/test.sh`.
-- После этапов с изменениями на экране записываю кадры: `godot --path . --write-movie <scratch>/f.png --fixed-fps 30 --quit-after 1800 -- --demo`, смотрю увеличенные кадры каждого экрана.
-- В конце `tools/export.sh web` и `tools/export.sh macos`.
+- Every task starts with a GdUnit4 test that first fails for the right reason; then the code; then the whole suite through `tools/test.sh`.
+- After the stages with on-screen changes I record frames: `godot --path . --write-movie <scratch>/f.png --fixed-fps 30 --quit-after 1800 -- --demo`, and look at enlarged frames of every screen.
+- At the end `tools/export.sh web` and `tools/export.sh macos`.
 
 ### Key Scenarios
-- **Баги:** одно зерно даёт ту же последовательность видов, размеров и мест, что и до правки (кроме поля `look`); на 500 появлениях встречаются все четыре вида; первый баг и баги первых 8 секунд — жуки; нулевые доли шуток дают только жуков; `Run.eaten` растёт на каждый съеденный баг.
-- **Утка:** арена запускается и без файла наброска; размер рисунка считается из радиуса и заряда.
-- **`ScoreTable`:** порядок по убыванию, при равенстве раньше ранний; имя `"ab1"` → три буквы A–Z; мусор и пустая строка → пустая таблица; 101-я запись обрезается; `top(n, since)` отсекает вчерашние; `qualifies(0)` → false; `day_start` для двух часовых поясов.
-- **`Scores`:** сохранил, загрузил новым объектом — записи на месте; недоступный путь не роняет игру; после записи нет файла `.tmp`.
-- **`BoothFlow`:** каждая строка таблицы переходов; кнопка, зажатая при входе на экран, не считается; первая секунда RESULT глуха к кнопке; `idle` ведёт сразу на ATTRACT; счёт вне десятки пропускает NAME; простой на NAME сохраняет счёт.
-- **`NamePicker`:** вверх A→B, вниз A→Z, вправо меняет ячейку, кнопка на третьей ячейке подтверждает.
-- **`Main`:** полный круг ATTRACT → … → ATTRACT; после круга число узлов такое же, как до него; партия бота на заставке не пишет в `sessions.csv` и в таблицу; `--demo` доходит до PLAY и дальше до BOARD.
-- **`DuckBot`:** идёт к сбитому багу; крякает под летящим; уходит от курсора; одно зерно — одна партия; доигрывает партию со счётом больше нуля.
-- **`Booth`:** `board_mode(1, false)` и `board_mode(2, true)` → `INLINE`, `board_mode(2, false)` → `WINDOW`; смена числа экранов на ходу переключает режим.
-- **Меню оператора:** сброс требует двух нажатий; потолок партии попадает в `tuning.run_time_cap` новой партии; настройки переживают сохранение и загрузку.
-- **`HoldToggle`:** нажал — держит, нажал снова — отпустил; сброс после писка.
-- **Устойчивость:** 1000 партий через `Main` с ботом (короткий потолок партии и крупный шаг времени), счётчики узлов и объектов после 1-й и 1000-й равны.
+- **Bugs:** one seed gives the same sequence of kinds, sizes and places as before the change (except the `look` field); 500 spawns contain all four kinds; the first bug and the bugs of the first 8 seconds are beetles; zero joke shares give only beetles; `Run.eaten` grows with every eaten bug.
+- **The duck:** the arena starts without the sketch file; the picture size is computed from the radius and the charge.
+- **`ScoreTable`:** descending order, on a tie the earlier is first; the name `"ab1"` → three letters A–Z; garbage and an empty string → an empty table; the 101st entry is cut; `top(n, since)` drops yesterday's; `qualifies(0)` → false; `day_start` for two time zones.
+- **`Scores`:** save, load with a new object, the entries are in place; an inaccessible path does not crash the game; after writing there is no `.tmp` file.
+- **`BoothFlow`:** every row of the transition table; a button held on entry to a screen does not count; the first second of RESULT is deaf to the button; `idle` leads straight to ATTRACT; a score outside the top ten skips NAME; idling on NAME saves the score.
+- **`NamePicker`:** up A→B, down A→Z, right changes the slot, the button on the third slot confirms.
+- **`Main`:** a full lap ATTRACT → … → ATTRACT; after the lap the number of nodes is the same as before; a bot run on the attract screen writes neither to `sessions.csv` nor to the table; `--demo` reaches PLAY and then BOARD.
+- **`DuckBot`:** walks to a knocked-down bug; quacks under a flying one; steps away from the cursor; one seed, one run; finishes a run with a score above zero.
+- **`Booth`:** `board_mode(1, false)` and `board_mode(2, true)` → `INLINE`, `board_mode(2, false)` → `WINDOW`; a change in the screen count on the fly switches the mode.
+- **Operator menu:** reset needs two presses; the run cap lands in `tuning.run_time_cap` of the new run; settings survive saving and loading.
+- **`HoldToggle`:** press holds, press again releases; reset after a squeak.
+- **Stability:** 1000 runs through `Main` with the bot (short run cap and a large time step), the node and object counts after the 1st and the 1000th are equal.
 
 ### Edge Cases
-- Файл `scores.json` или `booth.cfg` пустой, с мусором, только для чтения.
-- Счёт равен десятому в таблице: в десятку не входит.
-- Монитор выдернули, пока открыто окно таблицы.
-- Esc удержан во время партии: партия брошена, в журнал партий не пишется.
-- Уведомление «Got a min?» на кадрах: в прошлый раз не попалось, ищу его на записи уровня 4.
+- `scores.json` or `booth.cfg` empty, with garbage, read-only.
+- A score equal to the tenth in the table: it does not make the top ten.
+- The monitor is unplugged while the table window is open.
+- Esc held during a run: the run is dropped and is not written to the run log.
+- The notification "Got a min?" on the frames: it did not show up last time, so I look for it in the level 4 recording.
 
 ### Test Changes
-- `tests/app/test_main.gd`: переписывается под `BoothFlow.Screen`; `test_demo_pilot_starts_and_plays` становится тестом бота-игрока.
-- `tests/core/test_drift_spawner.gd`, `test_run.gd`, `tests/game/test_arena.gd`: переименование `MOTH` → `BUG` и новые тесты видов.
-- Новые файлы тестов перечислены в Technical Design → File Structure.
-- Не проверяется автоматически: вид окна на втором мониторе, двухчасовой прогон, веб-сборка в браузере.
+- `tests/app/test_main.gd`: rewritten for `BoothFlow.Screen`; `test_demo_pilot_starts_and_plays` becomes a test of the bot player.
+- `tests/core/test_drift_spawner.gd`, `test_run.gd`, `tests/game/test_arena.gd`: the `MOTH` → `BUG` rename and new tests for the kinds.
+- The new test files are listed in Technical Design → File Structure.
+- Not checked automatically: the look of the window on a second monitor, the two-hour run, the web build in a browser.
 
 # Delivery Steps
 
-### ✓ Step 1: Баги: Kind.BUG и шутки программистов
-Среди съедобных багов летают жук, красная волнистая линия, NULL и точка с запятой; в коде моль переименована в баг.
+### ✓ Step 1: Bugs: Kind.BUG and programmer jokes
+Among the edible bugs fly a beetle, a red squiggly line, NULL and a semicolon; in code the moth is renamed to bug.
 
-- Отдельным коммитом переименовать `Kind.MOTH` → `Kind.BUG` и `moth_*` → `bug_*` в `scripts/core/` (`drifter_state.gd`, `drift_spawner.gd`, `run.gd`, `tuning.gd`), `scripts/game/arena.gd` и тестах; набор тестов зелёный до и после.
-- Сначала тесты в `tests/core/test_drift_spawner.gd` и `test_run.gd`: все четыре вида на 500 появлениях, первые 8 секунд только жуки, прежняя последовательность по зерну не сдвинулась, `Run.eaten` растёт.
-- Добавить `DrifterState.Look` и поле `look`, `Tuning.bug_look_weights`, отдельный генератор вида в `DriftSpawner`, список `Run.eaten`.
-- В `Arena` нарисовать три новых вида в полёте и сбитыми; жук остаётся как есть.
-- Записать кадры `--demo`, посмотреть увеличенными, заодно найти уведомление «Got a min?».
-- Обновить таблицу персонажей в `docs/design.md`, `docs/handoff.md`, строку в `AI_SHOWCASE.md` (включая решение начать этап 2 до 13 декабря).
+- In a separate commit rename `Kind.MOTH` → `Kind.BUG` and `moth_*` → `bug_*` in `scripts/core/` (`drifter_state.gd`, `drift_spawner.gd`, `run.gd`, `tuning.gd`), `scripts/game/arena.gd` and the tests; the test suite is green before and after.
+- Tests first in `tests/core/test_drift_spawner.gd` and `test_run.gd`: all four kinds in 500 spawns, only beetles in the first 8 seconds, the earlier seeded sequence has not shifted, `Run.eaten` grows.
+- Add `DrifterState.Look` and the `look` field, `Tuning.bug_look_weights`, a separate kind generator in `DriftSpawner`, the `Run.eaten` list.
+- In `Arena` draw the three new kinds in flight and knocked down; the beetle stays as it is.
+- Record `--demo` frames, look at them enlarged, and find the notification "Got a min?" while at it.
+- Update the character table in `docs/design.md`, `docs/handoff.md`, and the line in `AI_SHOWCASE.md` (including the decision to start stage 2 before 13 December).
 
-### ✓ Step 2: Утка: место под спрайт и набросок PixelLab
-Утка рисуется из `assets/sprites/sketch/duck.png`, если файл есть, и из фигур, если его нет.
+### ✓ Step 2: The duck: a place for the sprite and a PixelLab sketch
+The duck is drawn from `assets/sprites/sketch/duck.png` if the file exists, and from shapes if it does not.
 
-- Тест в `tests/game/test_arena.gd`: арена работает без файла; размер рисунка считается из радиуса и заряда.
-- В `scripts/game/arena.gd`: загрузка текстуры один раз, рисование с поворотом по `_facing`, масштаб 2,6 радиуса, прежняя утка как запасной путь.
-- Если в сессии есть инструмент PixelLab: 8 вариантов 32×32 в `docs/img/probe-2/`, лист через `tools/contact_sheet.gd`, открыть лист командой `open`, один вариант положить в `assets/sprites/sketch/duck.png`.
-- Если инструмента нет: ключи из настроек Claude не брать; записать готовый запрос в `docs/img/probe-2/README.md` и сообщить Елене два способа получить файл.
-- Строка в `assets/ASSETS.md` («временный набросок PixelLab»), пункт «удалить перед подачей» в `docs/handoff.md`, строка в `AI_SHOWCASE.md`.
+- A test in `tests/game/test_arena.gd`: the arena works without the file; the picture size is computed from the radius and the charge.
+- In `scripts/game/arena.gd`: load the texture once, draw with a turn by `_facing`, scale 2.6 of the radius, the old duck as the fallback.
+- If the session has a PixelLab tool: 8 variants at 32×32 in `docs/img/probe-2/`, a sheet through `tools/contact_sheet.gd`, open the sheet with the `open` command, put one variant in `assets/sprites/sketch/duck.png`.
+- If there is no tool: do not take keys from Claude's settings; write the ready-made prompt to `docs/img/probe-2/README.md` and tell Elena the two ways to get the file.
+- A line in `assets/ASSETS.md` ("temporary PixelLab sketch"), an item "delete before submission" in `docs/handoff.md`, a line in `AI_SHOWCASE.md`.
 
-### ✓ Step 3: T8: таблица рекордов и её файл
-Рекорды сортируются, обрезаются до 100 и переживают перезапуск игры.
+### ✓ Step 3: T8: the leaderboard and its file
+Scores are sorted, trimmed to 100 and survive a restart of the game.
 
-- Сначала `tests/core/test_score_table.gd`: порядок и равенство, три буквы A–Z, мусор и пустая строка, обрезка, `top` с датой, `qualifies`, `day_start`.
-- Написать `scripts/core/score_table.gd` (`ScoreTable`).
-- Сначала `tests/app/test_scores.gd`: сохранить и загрузить, недоступный путь, нет остатка `.tmp`.
-- Написать `scripts/app/scores.gd` (`Scores`): запись через временный файл и `DirAccess.rename_absolute`, сигнал `changed`, `reset()`, `today_start()`.
-- Коммит, строка в `AI_SHOWCASE.md`.
+- First `tests/core/test_score_table.gd`: order and ties, three letters A–Z, garbage and an empty string, trimming, `top` with a date, `qualifies`, `day_start`.
+- Write `scripts/core/score_table.gd` (`ScoreTable`).
+- First `tests/app/test_scores.gd`: save and load, an inaccessible path, no `.tmp` left over.
+- Write `scripts/app/scores.gd` (`Scores`): writing through a temporary file and `DirAccess.rename_absolute`, the `changed` signal, `reset()`, `today_start()`.
+- Commit, a line in `AI_SHOWCASE.md`.
 
-### * Step 4: T9: правила экранов и сами экраны
-Игра проходит круг заставка → партия → журнал → имя → таблица → заставка, и после круга не остаётся узлов прошлой партии.
+### * Step 4: T9: the screen rules and the screens themselves
+The game goes through the lap attract screen → run → logbook → name → table → attract screen, and after the lap no nodes of the previous run remain.
 
-- Добавить группу `Booth` в `scripts/core/tuning.gd`.
-- Сначала `tests/core/test_booth_flow.gd` и `test_name_picker.gd` по таблице переходов; затем `scripts/core/booth_flow.gd` и `name_picker.gd`.
-- Написать экраны в `scripts/ui/`: `result_logbook.gd` (съеденные баги из `Run.eaten`, счёт, причина), `name_entry.gd`, `leaderboard.gd` (десятка за сегодня, лучший за всё время, подсветка новой записи), `attract.gd` (пока название и «PRESS ●»).
-- Переписать `scripts/app/main.gd` и `scenes/main.tscn`: новая `Arena` на каждую партию, `SessionLog` как раньше, `scores.submit` по `name_confirmed`.
-- Переписать `tests/app/test_main.gd`: полный круг, счёт вне десятки, `idle`, равное число узлов до и после.
-- Записать кадры каждого экрана, проверить, что текст не уходит за края 320×180.
-- Обновить раздел Flow в `docs/design.md`, коммит, строка в `AI_SHOWCASE.md`.
+- Add the `Booth` group to `scripts/core/tuning.gd`.
+- First `tests/core/test_booth_flow.gd` and `test_name_picker.gd` following the transition table; then `scripts/core/booth_flow.gd` and `name_picker.gd`.
+- Write the screens in `scripts/ui/`: `result_logbook.gd` (eaten bugs from `Run.eaten`, the score, the reason), `name_entry.gd`, `leaderboard.gd` (today's top ten, the best of all time, highlighting of the new entry), `attract.gd` (for now the title and "PRESS ●").
+- Rewrite `scripts/app/main.gd` and `scenes/main.tscn`: a new `Arena` for every run, `SessionLog` as before, `scores.submit` on `name_confirmed`.
+- Rewrite `tests/app/test_main.gd`: a full lap, a score outside the top ten, `idle`, an equal number of nodes before and after.
+- Record frames of every screen and check that the text does not run past the edges of 320×180.
+- Update the Flow section in `docs/design.md`, commit, a line in `AI_SHOWCASE.md`.
 
-###   Step 5: T10: бот и живая заставка
-На заставке бот играет настоящие партии, а `--demo` проходит ботом все экраны.
+###   Step 5: T10: the bot and the live attract screen
+On the attract screen the bot plays real runs, and `--demo` takes the bot through all the screens.
 
-- Сначала `tests/core/test_duck_bot.gd`: идёт к сбитому багу, крякает под летящим, уходит от курсора, одно зерно — одна партия, счёт больше нуля.
-- Написать `scripts/core/duck_bot.gd` (`DuckBot.decide(run)`).
-- В `Main`: арена с ботом на ATTRACT, перезапуск по окончании, партии бота не пишутся в `sessions.csv` и таблицу; `use_bot_player()` для `--demo`.
-- В `scripts/ui/attract.gd`: показ таблицы внутри заставки каждые `attract_board_every` секунд.
-- Удалить `scripts/app/demo_pilot.gd`, заменить его тест в `tests/app/test_main.gd`.
-- Записать кадры заставки, коммит, строка в `AI_SHOWCASE.md`.
+- First `tests/core/test_duck_bot.gd`: walks to a knocked-down bug, quacks under a flying one, steps away from the cursor, one seed one run, score above zero.
+- Write `scripts/core/duck_bot.gd` (`DuckBot.decide(run)`).
+- In `Main`: an arena with the bot on ATTRACT, a restart when it ends, bot runs are not written to `sessions.csv` or the table; `use_bot_player()` for `--demo`.
+- In `scripts/ui/attract.gd`: show the table inside the attract screen every `attract_board_every` seconds.
+- Delete `scripts/app/demo_pilot.gd`, replace its test in `tests/app/test_main.gd`.
+- Record attract-screen frames, commit, a line in `AI_SHOWCASE.md`.
 
-###   Step 6: T11–T12: второй экран и меню оператора
-Таблица открывается в окне на втором экране, а оператор по Esc меняет настройки стенда.
+###   Step 6: T11–T12: the second screen and the operator menu
+The table opens in a window on the second screen, and the operator changes the booth settings with Esc.
 
-- Сначала `tests/app/test_booth.gd` (`board_mode`, смена числа экранов), `test_booth_config.gd`, `test_operator_menu.gd`, `tests/core/test_hold_toggle.gd`.
-- Написать `scripts/app/booth.gd`: окно с `Leaderboard`, опрос числа экранов раз в секунду, счёт текущего игрока вживую, флаг `--board-window`; добавить `embed_subwindows=false` в `project.godot`.
-- Написать `scripts/app/booth_config.gd` (`user://booth.cfg`), `scripts/app/operator_menu.gd`, `scripts/ui/operator_menu_view.gd`; действие `operator` в `scripts/app/controls.gd`.
-- Написать `scripts/core/hold_toggle.gd` и подключить его к кнопке игрока в PLAY; потолок партии накладывать на копию `Tuning`.
-- Написать `docs/booth-guide.md` на одну страницу, включая «сбрасывай таблицу в начале дня».
-- Проверить окно флагом `--board-window`; записать в `docs/handoff.md`, что настоящий второй монитор не проверен. Коммит, строка в `AI_SHOWCASE.md`.
+- First `tests/app/test_booth.gd` (`board_mode`, a change in the screen count), `test_booth_config.gd`, `test_operator_menu.gd`, `tests/core/test_hold_toggle.gd`.
+- Write `scripts/app/booth.gd`: a window with `Leaderboard`, polling the screen count once a second, the current player's score live, the `--board-window` flag; add `embed_subwindows=false` to `project.godot`.
+- Write `scripts/app/booth_config.gd` (`user://booth.cfg`), `scripts/app/operator_menu.gd`, `scripts/ui/operator_menu_view.gd`; the `operator` action in `scripts/app/controls.gd`.
+- Write `scripts/core/hold_toggle.gd` and connect it to the player's button in PLAY; apply the run cap to a copy of `Tuning`.
+- Write `docs/booth-guide.md` on one page, including "reset the table at the start of the day".
+- Check the window with the `--board-window` flag; record in `docs/handoff.md` that a real second monitor has not been tested. Commit, a line in `AI_SHOWCASE.md`.
 
-###   Step 7: T13: прогон на устойчивость и итог этапа
-Тысяча партий подряд не оставляет лишних узлов и объектов, а `tools/soak.sh` ведёт журнал прогона.
+###   Step 7: T13: the stability run and the stage wrap-up
+A thousand runs in a row leave no extra nodes and objects, and `tools/soak.sh` keeps a log of the run.
 
-- Сначала `tests/soak/test_soak.gd`: 1000 партий через `Main` с ботом, счётчики после 1-й и 1000-й равны; уложиться в 90 с за счёт короткого потолка партии и крупного шага.
-- Исправить найденные утечки.
-- Добавить в `Main` режим `--soak` (отдельные файлы `soak-sessions.csv`, `soak-scores.json`, запись в `user://soak.log`) и написать `tools/soak.sh fast|long`.
-- Запустить `tools/soak.sh fast`, затем десять минут обычной скорости, прочитать журнал; двухчасовой прогон запустить в фоне и записать результат или то, что он не завершён.
-- Весь набор `tools/test.sh`, `tools/export.sh web` и `macos`.
-- Обновить `docs/handoff.md` (сделано, честные пробелы, что дальше), `README.md` (стенд, прогон), строка в `AI_SHOWCASE.md`. В `main` не сливать и не отправлять.
+- First `tests/soak/test_soak.gd`: 1000 runs through `Main` with the bot, the counts after the 1st and the 1000th are equal; fit in 90 s by means of a short run cap and a large step.
+- Fix any leaks found.
+- Add the `--soak` mode to `Main` (separate files `soak-sessions.csv`, `soak-scores.json`, writing to `user://soak.log`) and write `tools/soak.sh fast|long`.
+- Run `tools/soak.sh fast`, then ten minutes at normal speed, read the log; start the two-hour run in the background and record the result or the fact that it did not finish.
+- The whole suite `tools/test.sh`, `tools/export.sh web` and `macos`.
+- Update `docs/handoff.md` (what is done, honest gaps, what next), `README.md` (booth, the run), a line in `AI_SHOWCASE.md`. Do not merge into `main` and do not push.

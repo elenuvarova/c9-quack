@@ -2,7 +2,7 @@
 
 Branch `proto/greybox` started with 13 commits at the original handoff. No work has been merged into `main` or pushed. The bug-look work had **86/86 green**; after the duck sketch slot, **88/88**; after T8, the full `tools/test.sh` suite gives **99/99 green**.
 
-The approved plan is `docs/plan.ru.md` (in Russian; Elena approved it on 8 Dec). The game rules are `docs/design.md`. Your working rules are `.junie/guidelines.md`. Everything you need from the plan is restated below in English.
+The approved plan is `docs/plan.md` (Elena approved it on 8 Dec). The game rules are `docs/design.md`. Your working rules are `.junie/guidelines.md`.
 
 ## Dates that matter
 
