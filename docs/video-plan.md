@@ -50,18 +50,57 @@ The ten takes of cut v0 (`~/Movies/Quack video/footage/`):
 
 **Cut v0.1 (9 Dec, morning):** the BUILD FAILED cut of the rush now comes from 05-rush-b at 9.78 s (in 07-buildfail a level-up, a feature and a lost life land on one frame, so BUILD PASSED, BUILD FAILED and THAT WAS A FEATURE overlapped); the finale uses 02-basics at 3.35 s and 08-nolives at 0.40 s instead; the caption over the leaderboard is gone (it covered "all-time best"); "how it was made" has no empty beats (sprites and terminal lines come in sooner); counters read 57 commits, 218 tests, 3847 lines in `scripts/`; loudness is −14 LUFS (two-pass loudnorm). File: `renders/quack-v0.1.mp4`.
 
+## Cut v0.2 (9 Dec 2026, evening)
+
+Rebuilt for the new rules (bugs are eaten on touch, `9cd7b7c`) and for the visual problems of v0.1. File: `renders/quack-v0.2.mp4`, 2:10, −14 LUFS. Scripts in `Atom/` (v0.1 kept as `*.v0.1.jsx`, project copy `quack-video v0.1.aep`).
+
+| Time | Part | On screen |
+|---|---|---|
+| 0:00–0:03 | Cold open | 01-open: the duck quacks three bugs down; freeze; the music starts on the hit |
+| 0:03–0:09 | Title | Unchanged, on a fuller code field |
+| 0:09–0:31 | How to play | 02-basics and 03-levelup on the whole field: walk into a bug, the BUILD bar, QUACK (close up), BUILD PASSED, TRIPLE FIX, more bugs every level |
+| 0:31–0:45 | The rush | Eight cuts close up: a feature, a quack, a pop, BUILD FAILED, a combo, a notification bump, the level-6 duck, the last life |
+| 0:45–1:06 | The booth | 18:00 and the build log, signing the commit, today's board, the second screen |
+| 1:06–1:47 | How it was made | Rider on `Run.step()` (lines 61–77, full width), run from the IDE (debug window, no black bars), Junie's nine commits at once with rows lighting up, the PixelLab cast, tests and soak, 66 commits / 236 tests / 3990 lines / 37 sounds and sprites in a 2 × 2 grid, 1 HUMAN + 2 AGENTS |
+| 1:47–1:56 | Finale | Six best moments close up, then a zoom out to the whole field |
+| 1:56–2:10 | End card | The window opens full: duck and QUACK centred, the address, the tools, 18:00 |
+
+What changed against v0.1, and why:
+
+- **Captions live in a status bar** at the bottom of the frame (`Q.statusBar`, `Q.barCaption`), so no cursor, bug or line of code crosses them.
+- **Two zooms only**: the whole field (1) or close (2). Close up, the HUD strip stays fully out of frame; the duck sits in the middle of what the status bar leaves visible.
+- **The camera holds still on big moments** (`shot(..., holds)`), so THAT WAS A FEATURE, BUILD FAILED and POP! stay whole in the frame instead of being left behind by a camera that follows the duck.
+- **Words no longer overlap in the game itself** (`cca0376`): every floating word starts over the duck's head and stacks above any still showing. Found while reshooting; the takes were filmed again after the fix.
+- **Code bars reach across the frame**, so the title and end card no longer sit on a field that is empty on the right.
+- **Booth stills are lifted** by half the status bar, so the board's last line is not under it.
+
+The takes of cut v0.2 (`~/Movies/Quack video/footage-v2/`, build `cca0376`; booth stills in `footage-v2/screens/` from `--screens-preview` in headless Chromium):
+
+| Take | Seed | First frame | Frames | Moments (seconds into the take) |
+|---|---|---|---|---|
+| 01-open | 10 | 640 | 360 | big quack knocks 3 at 2.65, TRIPLE FIX 4.25 |
+| 02-basics | 6 | 0 | 1020 | quacks 6.38 and 9.80, TRIPLE FIX 11.28, BUILD PASSED 11.72, TRIPLE FIX 15.27 |
+| 03-levelup | 11 | 900 | 540 | big quack 1.02, TRIPLE FIX 3.07, level 3 at 5.27 |
+| 04-feature | 13 | 1500 | 360 | a feature eaten at 3.15 |
+| 05-buildfail | 41 | 3440 | 360 | BUILD FAILED at 3.02 |
+| 06-pop | 13 | 2800 | 360 | a cursor pops the duck at 2.97 |
+| 07-bump | 10 | 4480 | 360 | "Got a min?" bump at 2.50 |
+| 08-nolives | 18 | 3700 | 900 | the last life at 3.22, NO LIVES LEFT |
+| 09-workday | 12 | 5000 | 900 | level 6 at 0.88, 18:00 at 7.53, the build log |
+| 10-late | 1 | 4880 | 560 | level 6 at 0.48, a bump at 6.93 |
+
 **Voice:** recommended for the final cut, not v0. The cut works silently, but a short dry voice-over helps most in "how it was made", which judges score twice (Presentation, and Technological Implementation for the JetBrains tools). Record the script below in January on the final cut; render both versions and pick by ear.
 
 **Still to do for the final cut (8–11 Jan):** reshoot the takes on the final build; replace the Junie and Air stand-ins with real screen recordings (Junie solving a task in Rider; Claude in Air sending a sprite from PixelLab into the project); film the real booth with two monitors and a player's hands; optional voice-over (script below); burn the captions into the YouTube upload as they are.
 
 ## Voice-over script (optional, about 2 minutes)
 
-Written for the v0 cut; each line fits its part. Read it calmly, a little dry; the jokes are in the picture.
+Written for the v0 cut and updated for v0.2's rules; each line fits its part. Read it calmly, a little dry; the jokes are in the picture.
 
 - **0:03–0:10 (title):** "This is Quack: a rubber duck that finally fixes the bugs itself."
-- **0:10–0:30 (how to play):** "Arrows to walk. Hold the button, let go, and the quack knocks the bugs down. Walk over them to eat. Every bug fills the build bar, and when it's full, the build passes and the duck grows."
+- **0:09–0:31 (how to play):** "Arrows to walk. Walk into a bug and it's fixed. Every bug fills the build bar, and when it's full, the build passes and the duck grows. Hold the button and let go: the quack freezes a swarm, and three frozen bugs make a triple fix."
 - **0:30–0:49 (the rush):** "Then it gets busy. Don't eat the features. Mouse cursors pop ducks. And 'got a minute?' always comes at the worst time."
-- **0:49–1:11 (the booth):** "It's made for an event booth. One button, two and a half minutes, then your bugs are taped into the build log and you sign the commit. A second screen shows today's leaderboard, so the queue plays along. No Wi-Fi needed."
+- **0:49–1:11 (the booth):** "It's made for an event booth. One button, a minute and a half, then your bugs are taped into the build log and you sign the commit. A second screen shows today's leaderboard, so the queue plays along. No Wi-Fi needed."
 - **1:11–2:05 (how it was made):** "I built it in JetBrains Rider with Godot. The whole game is one class, so it's tested without a screen. Junie took whole tasks from my plan: the leaderboard, the playtest report. Claude, inside JetBrains Air, drew and animated the cast in PixelLab, and I picked every one. Two hundred tests and a thousand-run soak keep the booth alive all day."
 - **2:05–2:29 (end):** "Quack. Play it now at quack dot ontwrpn dot com."
 
