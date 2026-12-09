@@ -52,7 +52,7 @@ func test_duck_cannot_leave_the_field() -> void:
 	_wait(r, 6.0, Vector2.UP)
 	var f := Tuning.new().field
 	assert_float(r.duck_pos.x).is_equal_approx(f.position.x + r.duck_radius(), 0.01)
-	assert_float(r.duck_pos.y).is_equal_approx(f.position.y + r.duck_radius(), 0.01)
+	assert_float(r.duck_pos.y).is_equal_approx(f.position.y + r.duck_radius() * Run.DUCK_TALL, 0.01)
 
 
 func test_diagonal_is_not_faster_than_straight() -> void:
@@ -369,3 +369,27 @@ func test_run_records_eaten_bug_looks_and_sizes_in_order() -> void:
 		{"look": 2, "size": DrifterState.MEDIUM},
 		{"look": 3, "size": DrifterState.LARGE},
 	])
+
+
+## Food is caught by the whole drawn duck: a knocked bug at the edge of the
+## body is eaten on the frame it is touched, without walking further.
+func test_knocked_bug_at_the_edge_of_the_body_is_eaten_at_once() -> void:
+	var r := _run()
+	var at := r.duck_pos + Vector2(r.duck_radius() + 4.0 * r.tuning.food_hit_scale - 0.5, 0)
+	var bug := _add(r, DrifterState.Kind.BUG, at)
+	bug.knock_down(2.0)
+	r.step(DT, Vector2.ZERO, false)
+	assert_int(r.score).is_equal(1)
+
+
+## Hazards must reach the smaller core: a cursor grazing the drawn edge
+## does not cost a life.
+func test_cursor_grazing_the_edge_of_the_body_does_not_hurt() -> void:
+	var r := _run()
+	# Overlaps the drawn duck (closer than both radii) but misses the core.
+	var gap := r.duck_hurt_radius() + 6.0 * r.tuning.hazard_hit_scale + 0.5
+	assert_float(gap).is_less(r.duck_radius() + 6.0)
+	_add(r, DrifterState.Kind.CURSOR, r.duck_pos + Vector2(gap, 0))
+	r.step(DT, Vector2.ZERO, false)
+	assert_int(r.lives).is_equal(r.tuning.lives)
+	assert_bool(r.duck_hurt_radius() < r.duck_radius()).is_true()

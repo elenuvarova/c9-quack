@@ -73,6 +73,9 @@ extends Resource
 ## drawn duck body (about 22 sprite pixels at that size's scale), so what
 ## overlaps on screen is what touches.
 @export var duck_radius: PackedFloat32Array = PackedFloat32Array([7.5, 11.0, 14.5, 18.0])
+## Smaller core that hazards must reach (cursors, notifications, stepping on a
+## butterfly): grazing the edge of the drawn duck does not hurt.
+@export var duck_hurt_radius: PackedFloat32Array = PackedFloat32Array([7.0, 9.0, 12.0, 15.0])
 @export var duck_speed: PackedFloat32Array = PackedFloat32Array([72.0, 66.0, 60.0, 54.0])
 @export var lives: int = 3
 ## Seconds of safety after losing a life.

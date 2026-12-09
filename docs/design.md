@@ -59,7 +59,7 @@ Three lives. After a loss the duck reappears in the centre and is safe for 1.5 s
 ## Fairness
 
 - A cursor is marked at the screen edge 0.6 s before it enters.
-- Hazard hitboxes are 80 % of the sprite; food hitboxes 120 %.
+- Hazard hitboxes are 80 % of the sprite; food hitboxes 120 %. Food is caught by the whole drawn duck; hazards must reach a smaller core (radius 7, 9, 12, 15 px), so grazing the edge of the duck does not hurt.
 - Every sound has a visual twin (the booth is loud).
 - No more than three flashes per second (WCAG 2.3.1).
 - Operator option: toggle-hold for players who cannot hold a button.

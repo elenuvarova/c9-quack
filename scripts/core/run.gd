@@ -16,6 +16,9 @@ signal charge_lost
 signal life_lost(cause: StringName)
 signal finished(score: int, cause: StringName)
 
+## Drawn duck height over width (57 / 46 sprite pixels), for the field edges.
+const DUCK_TALL := 1.25
+
 var tuning: Tuning
 var gauge: BuildGauge
 var charge: QuackCharge
@@ -59,6 +62,11 @@ func _init(tuning_: Tuning, seed_value: int) -> void:
 
 func duck_radius() -> float:
 	return tuning.duck_radius[duck_size]
+
+
+## The core hazards have to reach; food counts against the whole duck_radius().
+func duck_hurt_radius() -> float:
+	return tuning.duck_hurt_radius[duck_size]
 
 
 func level() -> int:
@@ -153,11 +161,16 @@ func _clamp_duck() -> void:
 	var f := tuning.field
 	var r := duck_radius()
 	duck_pos.x = clampf(duck_pos.x, f.position.x + r, f.end.x - r)
-	duck_pos.y = clampf(duck_pos.y, f.position.y + r, f.end.y - r)
+	# The duck is drawn taller than wide, so it keeps more room above and below.
+	duck_pos.y = clampf(duck_pos.y, f.position.y + r * DUCK_TALL, f.end.y - r * DUCK_TALL)
 
 
 func _touches(d: DrifterState, scale: float) -> bool:
 	return duck_pos.distance_to(d.pos) <= duck_radius() + d.radius * scale
+
+
+func _hurts(d: DrifterState) -> bool:
+	return duck_pos.distance_to(d.pos) <= duck_hurt_radius() + d.radius * tuning.hazard_hit_scale
 
 
 func _collide() -> void:
@@ -169,14 +182,14 @@ func _collide() -> void:
 				if d.is_knocked_down() and _touches(d, tuning.food_hit_scale):
 					_eat_bug(d)
 			DrifterState.Kind.FEATURE:
-				if d.is_knocked_down() and grace_left <= 0.0 and _touches(d, tuning.hazard_hit_scale):
+				if d.is_knocked_down() and grace_left <= 0.0 and _hurts(d):
 					_eat_feature(d)
 			DrifterState.Kind.CURSOR:
-				if d.warn_left <= 0.0 and grace_left <= 0.0 and _touches(d, tuning.hazard_hit_scale):
+				if d.warn_left <= 0.0 and grace_left <= 0.0 and _hurts(d):
 					drifters.erase(d)
 					_lose_life(&"cursor")
 			DrifterState.Kind.NOTIFICATION:
-				if bump_left <= 0.0 and _touches(d, tuning.hazard_hit_scale):
+				if bump_left <= 0.0 and _hurts(d):
 					_bump_from(d)
 
 
