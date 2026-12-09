@@ -87,6 +87,13 @@ func attract_board_visible(today_start := 0) -> bool:
 	return screen == Screen.ATTRACT and attract_phase(today_start) == AttractPhase.BOARD
 
 
+## Whole seconds before a quiet name screen saves the letters shown; 0 elsewhere.
+func name_seconds_left() -> int:
+	if screen != Screen.NAME:
+		return 0
+	return maxi(ceili(_tuning.screen_idle_limit - _idle_time - _EPS), 0)
+
+
 func run_finished(score: int, cause: StringName, today_start: int) -> void:
 	last_score = score
 	last_cause = cause

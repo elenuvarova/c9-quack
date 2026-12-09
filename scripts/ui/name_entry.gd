@@ -3,6 +3,10 @@ extends Node2D
 ## Three letters for the leaderboard, picked with the arrows, saved with the button.
 
 var picker: NamePicker
+## For the countdown to the automatic save.
+var flow: BoothFlow
+## The countdown shows for the last this many seconds.
+const COUNTDOWN_FROM := 5
 
 const SLOT := Vector2(24, 30)
 const GAP := 8.0
@@ -25,6 +29,9 @@ func _draw() -> void:
 				_arrow(Vector2(cell.get_center().x, cell.position.y - 4), -1.0)
 				_arrow(Vector2(cell.get_center().x, cell.end.y + 4), 1.0)
 	ScreenKit.text(self, "up/down letter   left/right slot", Vector2(0, 118), 16, Style.MUTED, ScreenKit.W)
+	var left := flow.name_seconds_left() if flow != null else 0
+	if left > 0 and left <= COUNTDOWN_FROM:
+		ScreenKit.text(self, "auto-save in %d" % left, Vector2(0, 130), 16, Style.QUACK, ScreenKit.W)
 	ScreenKit.prompt(self, "PRESS", "TO SAVE", 142)
 
 

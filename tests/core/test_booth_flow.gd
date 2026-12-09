@@ -97,6 +97,21 @@ func test_name_timeout_saves_the_letters_on_screen() -> void:
 	assert_int(flow.screen).is_equal(BoothFlow.Screen.BOARD)
 	assert_array(confirmed).is_equal([["AAA", 50]])
 
+
+func test_name_screen_counts_down_to_the_automatic_save() -> void:
+	var flow := _flow()
+	assert_int(flow.name_seconds_left()).is_equal(0)
+	_start(flow)
+	flow.run_finished(50, &"no_lives", 100)
+	flow.tick(6.1, _flow_input())
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.NAME)
+	assert_int(flow.name_seconds_left()).is_equal(15)
+	flow.tick(10.5, _flow_input())
+	assert_int(flow.name_seconds_left()).is_equal(5)
+	# Any arrow starts the count again.
+	flow.tick(DT, _flow_input(false, Vector2.UP))
+	assert_int(flow.name_seconds_left()).is_equal(15)
+
 func _flow_with_score() -> BoothFlow:
 	var table := ScoreTable.new()
 	table.submit("ELE", 31, 100)

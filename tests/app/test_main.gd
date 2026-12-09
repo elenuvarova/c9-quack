@@ -118,6 +118,16 @@ func test_attract_demo_is_played_by_the_hero_bot_and_shown_to_the_view() -> void
 	assert_object(view.run_source.call()).is_same(m.arena.run)
 
 
+func test_name_entry_view_gets_the_flow_for_its_countdown() -> void:
+	var m := _main()
+	_flow(m).run_finished(50, &"no_lives", 100)
+	_flow(m).tick(6.1, {"move": Vector2.ZERO, "quack": false})
+	assert_int(_flow(m).screen).is_equal(BoothFlow.Screen.NAME)
+	var view := m.get("_view") as NameEntry
+	assert_object(view).is_not_null()
+	assert_object(view.flow).is_same(_flow(m))
+
+
 func test_dev_runs_keep_the_board_inline_and_feed_it_the_live_score() -> void:
 	var m := _main()
 	assert_bool(m.board.window_allowed).is_false()

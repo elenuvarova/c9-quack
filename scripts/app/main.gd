@@ -341,7 +341,8 @@ func _show_screen(next: BoothFlow.Screen) -> void:
 		BoothFlow.Screen.RESULT:
 			_clear_arena()
 			var logbook := ResultLogbook.new()
-			logbook.eaten = _last_run.eaten.duplicate(true) if _last_run != null else []
+			if _last_run != null:
+				logbook.eaten = _last_run.eaten.duplicate(true)
 			logbook.score = flow.last_score
 			logbook.cause = flow.last_cause
 			_set_view(logbook)
@@ -349,6 +350,7 @@ func _show_screen(next: BoothFlow.Screen) -> void:
 			_clear_arena()
 			var name_entry := NameEntry.new()
 			name_entry.picker = flow.picker
+			name_entry.flow = flow
 			_last_name = flow.picker.name() + str(flow.picker.slot)
 			_set_view(name_entry)
 		BoothFlow.Screen.BOARD:
