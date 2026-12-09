@@ -43,6 +43,7 @@ var take_skip := 0
 ## draws by hand and needs no visible window.
 var grab_dir := ""
 var _grab_frame := 0
+var _grab_track: Array[String] = []
 ## This frame's delta, so the --demo bot keeps time on 120 Hz screens too.
 var _frame_dt := 1.0 / 60.0
 
@@ -139,6 +140,9 @@ func _grab() -> void:
 	RenderingServer.force_draw(false)
 	var image := get_viewport().get_texture().get_image()
 	image.save_png(grab_dir.path_join("f%08d.png" % _grab_frame))
+	# Where the duck is on this frame, in game units, so the video's camera can follow it.
+	if is_instance_valid(arena) and arena.run != null:
+		_grab_track.append("%d,%.2f,%.2f,%d" % [_grab_frame, arena.run.duck_pos.x, arena.run.duck_pos.y, arena.run.level()])
 	_grab_frame += 1
 
 
@@ -148,6 +152,11 @@ func _save_grab_sounds() -> void:
 	for e: Array in _sound.event_log:
 		file.store_line("%d,%s,%.4f,%.2f" % e)
 	file.close()
+	var track := FileAccess.open(grab_dir.path_join("duck.csv"), FileAccess.WRITE)
+	track.store_line("frame,x,y,level")
+	for line in _grab_track:
+		track.store_line(line)
+	track.close()
 
 
 func _notification(what: int) -> void:

@@ -74,7 +74,7 @@ An audit of the branch found these, each fixed with a test first (206 tests gree
 - **Publishing.** `tools/make_web_shell.py --check` runs before the clean-tree check in `publish_web.sh`, so a stale `web/shell.html` stops the publish instead of dirtying the tree mid-way.
 - **Dead code** used only by tests was removed (`Arena._load_duck_texture`, `_duck_sketch_size`, `Juice.walk_scale`, `Juice.charge_scale`).
 
-**The night soak (9 Dec, 02:00) did not finish:** `soak_hours.log` stops after run 1 at 02:02 and `soak_night_2026-12-09.txt` is empty, most likely because the Mac slept. The quiet two-hour rerun for frame times is still owed; run it with `caffeinate -i tools/soak.sh --hours 2`. A fast soak of 200 runs after the fixes: `RESULT clean`, nodes 19, orphans 0.
+**The night soak (9 Dec, 02:00) is not quiet after all.** It was still running at 02:30 (`soak_hours.log` had reached run 10); an earlier reading of the log taken at run 1 was wrong. During it the agent ran tests, exports and video takes on the same Mac, so its long-frame counts are spoiled again (1504 long frames by run 10). Objects and memory stay valid. The quiet two-hour rerun for frame times is still owed; run it with `caffeinate -i tools/soak.sh --hours 2` on a night with nothing else running. A fast soak of 200 runs after the fixes: `RESULT clean`, nodes 19, orphans 0.
 
 ## Decisions taken without Elena (check these)
 

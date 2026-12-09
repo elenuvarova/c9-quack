@@ -26,7 +26,7 @@ def main() -> int:
     rows = list(csv.DictReader((out / "sounds.csv").open()))
     target = out / "take.wav"
     if not rows:
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+        subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
                         f"anullsrc=r=48000:cl=stereo", "-t", f"{seconds:.3f}", str(target)], check=True)
         return 0
     inputs, filters, labels = [], [], []
@@ -39,12 +39,12 @@ def main() -> int:
             f"[{i}]asetrate={RATE * pitch:.1f},aresample=48000,volume={gain}dB,"
             f"adelay={delay}|{delay},aformat=channel_layouts=stereo[s{i}]")
         labels.append(f"[s{i}]")
-    mix = "".join(labels) + f"amix=inputs={len(labels)}:normalize=0:dropout_transition=0,apad,atrim=0:{seconds:.3f}[out]"
+    mix = "".join(labels) + f"amix=inputs={len(labels)}:normalize=0:dropout_transition=0,apad=whole_dur={seconds:.3f}[out]"
     script = ";\n".join(filters + [mix])
     graph = out / "mix.ffgraph"
     graph.write_text(script)
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *inputs, "-/filter_complex", str(graph),
-                    "-map", "[out]", "-ar", "48000", str(target)], check=True)
+    subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", *inputs, "-/filter_complex", str(graph),
+                    "-map", "[out]", "-t", f"{seconds:.3f}", "-ar", "48000", str(target)], check=True)
     graph.unlink()
     return 0
 
