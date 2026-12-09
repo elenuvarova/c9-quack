@@ -42,7 +42,7 @@ The risk: a big quack knocks down butterflies too. They lie among the bugs, and 
 
 ## Growth and difficulty
 
-Level goal: 12 points, +4 per level. Four duck sizes (radius 7, 9, 12, 15 px); after the fourth, levels keep rising without growth. New things arrive one at a time, which replaces a tutorial.
+Level goal: 12 points, +4 per level. Four duck sizes (radius 7.5, 11, 14.5, 18 px, matching the drawn body; the sprite is centred on the hitbox); after the fourth, levels keep rising without growth of either. New things arrive one at a time, which replaces a tutorial.
 
 | Level | What flies | Share, % |
 |---|---|---|

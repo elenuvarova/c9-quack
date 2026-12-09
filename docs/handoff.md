@@ -90,7 +90,7 @@ An audit of the branch found these, each fixed with a test first (206 tests gree
 - Bug radius 4/6/8 px, speed 40/32/24 px/s, size mix 50/35/15; visual look weights are 55/15/15/15 after the beetle-only opening.
 - Feature r6 at 36 px/s, cursor r6 at 45 px/s, notification r10 at 30 px/s.
 - Arrivals every 0.8 s, 0.04 s sooner per level, never faster than 0.35 s.
-- Duck radius 7/9/12/15 px, speed 72/66/60/54 px/s.
+- Duck radius 7.5/11/14.5/18 px (was 7/9/12/15 until 09.12: the sprite outgrew the hitbox and sat above it, so touches on screen often did not count), speed 72/66/60/54 px/s.
 - Notification bump: 0.5 s at 120 px/s.
 
 All of these sit in `Tuning` and are for the playtest to settle.

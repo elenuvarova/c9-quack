@@ -44,7 +44,7 @@ Everything in this section, except the ConSumo skeleton and the already agreed "
 
 That is the risk: a big quack knocks down both moths and butterflies. The butterflies lie among the prey, and you must not step on them. A butterfly takes 3 notches of the build bar, and with an empty bar it takes a life ("BUILD FAILED").
 
-**Growth.** Level goal: 12 points, then +4 per level. Four duck sizes (radius 7, 9, 12, 15 px), after that levels go on without growth. New hazards come in one at a time; this replaces a tutorial:
+**Growth.** Level goal: 12 points, then +4 per level. Four duck sizes (radius 7.5, 11, 14.5, 18 px, matching the drawn body), after that levels go on without growth. New hazards come in one at a time; this replaces a tutorial:
 
 | Level | What flies | Shares |
 |---|---|---|

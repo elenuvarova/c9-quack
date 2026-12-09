@@ -13,6 +13,21 @@ func test_duck_grows_one_screen_pixel_per_level() -> void:
 	assert_array(steps).is_equal([2, 3, 4, 5])
 
 
+func test_duck_stops_growing_after_the_fourth_size() -> void:
+	assert_float(Style.duck_texel(7, 6.0)).is_equal(Style.duck_texel(4, 6.0))
+
+
+## The duck sprite is 46 sprite pixels wide at its widest (beak to tail). Its
+## hitbox should cover most of that body at every size, and not much more, or
+## the player sees a touch that does not count (or a hit that never touched).
+func test_duck_hitbox_matches_the_drawn_body_at_every_size() -> void:
+	var tuning: Tuning = load("res://data/tuning.tres")
+	for size in tuning.duck_radius.size():
+		var half_width := 23.0 * Style.duck_texel(size + 1, 6.0)
+		var r := tuning.duck_radius[size]
+		assert_float(r).is_between(half_width * 0.85, half_width * 1.05)
+
+
 func test_texel_never_drops_below_one_screen_pixel() -> void:
 	assert_float(Style.texel_for(0.0, 6.0) * 6.0).is_equal_approx(1.0, 0.0001)
 

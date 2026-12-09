@@ -335,10 +335,11 @@ func _draw_duck() -> void:
 	var at := run.duck_pos
 	if run.grace_left > 0.0 and fmod(_time, 0.4) < 0.2: # under 3 flashes a second
 		return
-	_draw_shadow(at + Vector2(0, r * 0.75), r)
 	if _duck_texture != null:
 		# Grows a whole screen pixel per sprite pixel with each build level.
-		var texel := Style.duck_texel(run.gauge.level, _screen_scale())
+		var texel := Style.duck_texel(run.duck_size + 1, _screen_scale())
+		# Shadow under the feet, which sit about 0.4 of the frame below the centre.
+		_draw_shadow(at + Vector2(0, _duck_texture.get_size().y * texel * 0.38), r * 0.8)
 		_draw_charge(at, run.duck_radius())
 		var texture := _duck_texture
 		var frame := 0
@@ -351,11 +352,14 @@ func _draw_duck() -> void:
 			texture = _sprites[&"duck_walk"]
 			frame = int(_time * WALK_FPS)
 		var size_y := texture.get_size().y * texel
-		# Keep the whole duck below the HUD when it walks along the top edge.
-		var centre := at - Vector2(0, size_y * 0.18)
-		centre.y = maxf(centre.y, run.tuning.field.position.y + size_y * 0.36)
+		# The sprite is centred on the hitbox, so touching looks like touching.
+		# Near the top and bottom edges it is nudged in to stay fully visible.
+		var centre := at
+		centre.y = maxf(centre.y, run.tuning.field.position.y + size_y * 0.44)
+		centre.y = minf(centre.y, run.tuning.field.end.y - size_y * 0.42)
 		_draw_sprite(texture, centre, frame, texel, _facing)
 		return
+	_draw_shadow(at + Vector2(0, r * 0.75), r)
 	# Side view, like a bath duck: tail, body in a hoodie, head with glasses, beak.
 	var f := _facing
 	var p := func(x: float, y: float) -> Vector2: return at + Vector2(f * x * r, y * r)

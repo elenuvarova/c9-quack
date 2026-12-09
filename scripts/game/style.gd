@@ -107,9 +107,13 @@ static func texel_for(growth: float, screen_scale: float) -> float:
 
 
 ## Units per texel for the duck at build level `level` (1-based): 2 screen
-## pixels per sprite pixel at level 1 on a 1080p screen, one more per level.
+## pixels per sprite pixel at level 1 on a 1080p screen, one more per level,
+## up to the fourth size (the hitbox stops growing there too).
+const DUCK_SIZES := 4
+
+
 static func duck_texel(level: int, screen_scale: float) -> float:
-	var px := maxf(1.0, roundf(screen_scale * float(1 + maxi(level, 1)) / 6.0))
+	var px := maxf(1.0, roundf(screen_scale * float(1 + clampi(level, 1, DUCK_SIZES)) / 6.0))
 	return px / screen_scale
 
 
