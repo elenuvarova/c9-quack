@@ -13,6 +13,9 @@ export_one() { # preset name, output path
 	echo "exported $1 -> $2"
 }
 
+# The web loading screen inlines the game's fonts and sprites; rebuild it so it never drifts.
+case "$WHICH" in web|all) python3 tools/make_web_shell.py ;; esac
+
 case "$WHICH" in
 	web) export_one "Web" build/web/index.html ;;
 	macos) export_one "macOS" build/macos/Quack.zip ;;
