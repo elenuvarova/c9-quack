@@ -733,11 +733,19 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		canvas.dispatchEvent(new KeyboardEvent(down ? "keydown" : "keyup", init));
 	}
 	function placePad() {
-		const w = innerWidth, h = innerHeight, r = Math.round(Math.min(72, Math.max(48, Math.min(w, h) * 0.15)));
+		const w = innerWidth, h = innerHeight;
+		let r = Math.round(Math.min(72, Math.max(48, Math.min(w, h) * 0.15)));
+		// The game scales by whole numbers, so a tablet or a phone held upright has an empty band
+		// under the field. If the pad fits there, it goes there instead of over the field's corners.
+		const scale = Math.max(1, Math.floor(Math.min(w / 320, h / 180)));
+		const band = (h - 180 * scale) / 2;
+		const inBand = band >= 112;
+		if (inBand) r = Math.min(r, Math.floor((band - 16) / 2));
 		stick.style.setProperty("--r", r + "px");
 		const gap = Math.max(24, r * 0.5);
-		home.x = gap + r; home.y = h - gap - r - 8;
-		qbtn.style.left = w - gap - 52 + "px"; qbtn.style.top = h - gap - 52 - 8 + "px";
+		const cy = inBand ? h - band / 2 : h - gap - r - 8;
+		home.x = gap + r; home.y = cy;
+		qbtn.style.left = w - gap - 52 + "px"; qbtn.style.top = cy + "px";
 		if (!stickTouch) { stick.style.left = home.x + "px"; stick.style.top = home.y + "px"; }
 	}
 	const home = { x: 0, y: 0 };
