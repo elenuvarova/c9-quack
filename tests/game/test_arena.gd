@@ -162,3 +162,37 @@ func test_score_words_clear_the_duck_at_every_size() -> void:
 	var big := Arena.above_duck(r, 2.0)
 	assert_float(small.y).is_less(r.duck_pos.y - 12.0)
 	assert_float(big.y).is_less(small.y)
+
+
+## Words that pop up together stack upwards instead of printing over each
+## other (TRIPLE FIX and BUILD PASSED on one bite, a feature that fails the build).
+func test_words_popping_together_never_overlap() -> void:
+	var arena := _arena()
+	var r := arena.run
+	r.combo.emit(3)
+	r.level_up.emit(2)
+	var f := DrifterState.new()
+	f.kind = DrifterState.Kind.FEATURE
+	f.pos = r.duck_pos
+	r.feature_eaten.emit(f)
+	r.life_lost.emit(&"build_failed")
+	for frame in 40:
+		var boxes := arena.popup_boxes()
+		assert_int(boxes.size()).is_equal(4)
+		for i in boxes.size():
+			for j in range(i + 1, boxes.size()):
+				assert_bool(boxes[i].grow(-0.01).intersects(boxes[j].grow(-0.01))).override_failure_message("%s overlaps %s at frame %d" % [boxes[i], boxes[j], frame]).is_false()
+		arena._physics_process(DT)
+
+
+## Bad news floats over the duck's head too, not across its body.
+func test_feature_and_build_failed_words_clear_the_duck() -> void:
+	var arena := _arena()
+	var r := arena.run
+	var f := DrifterState.new()
+	f.kind = DrifterState.Kind.FEATURE
+	f.pos = r.duck_pos + Vector2(6, 4)
+	r.feature_eaten.emit(f)
+	r.life_lost.emit(&"build_failed")
+	for box in arena.popup_boxes():
+		assert_float(box.end.y).is_less(r.duck_pos.y - r.duck_radius())

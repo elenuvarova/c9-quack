@@ -77,7 +77,7 @@ func start(tuning: Tuning, seed_value: int) -> void:
 		_eat_streak_left = 1.0
 		_sfx(&"eat", 1.0 + 0.07 * mini(_eat_streak, 8)))
 	run.feature_eaten.connect(func(d: DrifterState) -> void:
-		_popup(d.pos, "THAT WAS A FEATURE")
+		_popup(above_duck(run, 12.0), "THAT WAS A FEATURE")
 		_eat_pose_left = EAT_POSE_TIME
 		_sfx(&"feature"))
 	run.combo.connect(func(n: int) -> void: _popup(above_duck(run, 12.0), "TRIPLE FIX" if n == 3 else "%dx FIX" % n))
@@ -199,7 +199,7 @@ func glyph_count() -> int:
 func _on_life_lost(cause: StringName) -> void:
 	_sfx(&"build_failed" if cause == &"build_failed" else &"hurt")
 	_hurt_pose_left = HURT_POSE_TIME
-	_popup(run.duck_pos + Vector2(0, -24), "BUILD FAILED" if cause == &"build_failed" else "POP!")
+	_popup(above_duck(run, 12.0), "BUILD FAILED" if cause == &"build_failed" else "POP!")
 
 
 ## A point `gap` units above the top of the duck's sprite, whatever its size,
@@ -208,8 +208,40 @@ static func above_duck(r: Run, gap: float) -> Vector2:
 	return r.duck_pos + Vector2(0, -r.duck_radius() * 1.8 - gap)
 
 
+## Height of one popup line (monogram at 16) plus a little air.
+const POPUP_LINE := 13.0
+## How far a popup floats up over its life.
+const POPUP_RISE := 14.0
+
+
+## Adds a floating word. A word that would land on one still showing goes
+## above it instead: older words float up more slowly than new ones (the rise
+## eases out), so a gap set now never closes.
 func _popup(pos: Vector2, text: String) -> void:
-	_popups.append({"pos": pos, "text": text, "age": 0.0})
+	var w := Style.BODY.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	var y := pos.y
+	var moved := true
+	while moved:
+		moved = false
+		for p in _popups:
+			var py: float = _popup_y(p)
+			if absf(p["pos"].x - pos.x) < (w + float(p["w"])) * 0.5 and absf(py - y) < POPUP_LINE:
+				y = py - POPUP_LINE
+				moved = true
+	_popups.append({"pos": Vector2(pos.x, y), "text": text, "age": 0.0, "w": w})
+
+
+func _popup_y(p: Dictionary) -> float:
+	return p["pos"].y - POPUP_RISE * Juice.ease_out(float(p["age"]) / POPUP_TIME)
+
+
+## Where each live popup's word is drawn now, as boxes in field units (tests).
+func popup_boxes() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for p in _popups:
+		var w: float = p["w"]
+		out.append(Rect2(p["pos"].x - w * 0.5, _popup_y(p) - POPUP_LINE * 0.5, w, POPUP_LINE))
+	return out
 
 
 func _build_code_rows(seed_value: int) -> void:
@@ -637,7 +669,7 @@ func _draw_word(text: String, at: Vector2, size: int, color: Color, s := 1.0, al
 
 func _draw_popup(p: Dictionary) -> void:
 	var t: float = p["age"] / POPUP_TIME
-	var at: Vector2 = p["pos"] + Vector2(0, -14.0 * Juice.ease_out(t))
+	var at := Vector2(p["pos"].x, _popup_y(p))
 	var text: String = p["text"]
 	var bad := text in ["BUILD FAILED", "POP!", "THAT WAS A FEATURE"]
 	var color := Style.DANGER if bad else (Style.GOOD if text.begins_with("+") else Style.WHITE)
