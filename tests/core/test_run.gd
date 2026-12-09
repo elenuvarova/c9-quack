@@ -181,6 +181,44 @@ func test_notification_bumps_the_duck_and_drops_the_charge() -> void:
 	assert_float(r.duck_pos.x).is_greater(free_at.x)
 
 
+func test_a_button_held_through_a_bump_charges_again_when_the_bump_ends() -> void:
+	var r := _run()
+	r.step(DT, Vector2.ZERO, true)
+	_add(r, DrifterState.Kind.NOTIFICATION, r.duck_pos + Vector2(8, 0))
+	r.step(DT, Vector2.ZERO, true)
+	assert_bool(r.charge.is_charging()).is_false()
+	_wait(r, 0.3, Vector2.ZERO, true)
+	assert_bool(r.charge.is_charging()).is_false()
+	_wait(r, 0.3, Vector2.ZERO, true)
+	assert_bool(r.charge.is_charging()).is_true()
+	# Starts from nothing: the charge the bump knocked out is gone.
+	assert_float(r.charge.fill()).is_less(0.2)
+
+
+func test_a_press_during_a_bump_is_kept_until_the_bump_ends() -> void:
+	var r := _run()
+	_add(r, DrifterState.Kind.NOTIFICATION, r.duck_pos + Vector2(8, 0))
+	r.step(DT, Vector2.ZERO, false)
+	assert_float(r.bump_left).is_greater(0.0)
+	_wait(r, 0.1)
+	_wait(r, 0.2, Vector2.ZERO, true)
+	assert_bool(r.charge.is_charging()).is_false()
+	_wait(r, 0.3, Vector2.ZERO, true)
+	assert_bool(r.charge.is_charging()).is_true()
+
+
+func test_a_press_let_go_during_the_bump_is_forgotten() -> void:
+	var r := _run()
+	var quacks := []
+	r.quacked.connect(func(_p: Vector2, _r: float, _n: int) -> void: quacks.append(true))
+	_add(r, DrifterState.Kind.NOTIFICATION, r.duck_pos + Vector2(8, 0))
+	r.step(DT, Vector2.ZERO, false)
+	_wait(r, 0.1, Vector2.ZERO, true)
+	_wait(r, 0.6)
+	assert_bool(r.charge.is_charging()).is_false()
+	assert_int(quacks.size()).is_equal(0)
+
+
 func test_full_build_levels_up_and_grows_the_duck() -> void:
 	var r := _run()
 	var levels := []

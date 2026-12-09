@@ -24,6 +24,8 @@ var _current_input := {"move": Vector2.ZERO, "quack": false}
 var _sound: Sound
 var _last_name := ""
 var _quack_blocked := false
+## Whether the quack button is physically down this frame.
+var _button_down := false
 var _lives_lost: Array[StringName] = []
 var booth: BoothConfig
 ## The leaderboard window on a second monitor (or the board inline on attract).
@@ -182,6 +184,7 @@ func _process(delta: float) -> void:
 	var was_screen := flow.screen
 	flow.tick(delta, input)
 	var down := bool(input.get("quack", false))
+	_button_down = down
 	if was_screen != flow.screen and flow.screen == BoothFlow.Screen.PLAY:
 		_hold.reset(down)
 		if down:
@@ -330,6 +333,9 @@ func _show_screen(next: BoothFlow.Screen) -> void:
 			_sound.play(&"confirm")
 			_replace_arena(true)
 			arena.run.life_lost.connect(func(cause: StringName) -> void: _lives_lost.append(cause))
+			# A squeak or a lost life ends the charge; a latched toggle-hold must let go
+			# too, or the player's next tap would only unlatch it.
+			arena.run.charge_lost.connect(func() -> void: _hold.reset(_button_down))
 		BoothFlow.Screen.RESULT:
 			_clear_arena()
 			var logbook := ResultLogbook.new()

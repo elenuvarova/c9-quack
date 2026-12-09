@@ -248,6 +248,27 @@ func test_toggle_hold_turns_two_taps_into_a_hold_during_play() -> void:
 	assert_bool(m.call("_read_arena_input")["quack"]).is_false()
 
 
+func _play_frames(m: Main, seconds: float) -> void:
+	for i in int(round(seconds / DT)):
+		m._process(DT)
+		m.arena._physics_process(DT)
+
+
+func test_toggle_hold_needs_one_tap_to_charge_again_after_a_squeak() -> void:
+	var m := _main()
+	m.booth.toggle_hold = true
+	m.call("_apply_booth")
+	_tap(m) # starts play
+	_tap(m) # latch: charging
+	_play_frames(m, 0.1)
+	assert_bool(m.arena.run.charge.is_charging()).is_true()
+	_play_frames(m, 1.7) # held past full: the quack fizzles into a squeak
+	assert_bool(m.arena.run.charge.is_charging()).is_false()
+	_tap(m)
+	_play_frames(m, 0.1)
+	assert_bool(m.arena.run.charge.is_charging()).is_true()
+
+
 func test_closing_the_operator_menu_with_the_button_does_not_start_a_run() -> void:
 	var m := _main()
 	m.open_operator_menu()

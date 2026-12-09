@@ -10,6 +10,9 @@ signal feature_eaten(drifter: DrifterState)
 signal combo(count: int)
 signal level_up(level: int)
 signal bounced
+## The charge ended without the button being let go: it fizzled into a squeak
+## or the duck lost a life. Toggle-hold mode lets go of its latch on this.
+signal charge_lost
 signal life_lost(cause: StringName)
 signal finished(score: int, cause: StringName)
 
@@ -35,6 +38,10 @@ var bump_left := 0.0
 
 var _bump_vel := Vector2.ZERO
 var _was_held := false
+## A press that came while a notification was pushing the duck (or was held
+## when the push knocked the charge out). It starts charging once the push
+## ends, if the button is still down, so the press is never silently lost.
+var _press_pending := false
 var _idle := 0.0
 var _spawner: DriftSpawner
 ## Bugs knocked by one quack: {"bugs": Array[DrifterState], "eaten": int}.
@@ -90,14 +97,20 @@ func _track_idle(dt: float, move: Vector2, quack_held: bool) -> void:
 
 func _handle_quack(dt: float, held: bool) -> void:
 	var radius := 0.0
-	if held and not _was_held and bump_left <= 0.0:
-		charge.press()
+	if not held:
+		_press_pending = false
+	elif not _was_held:
+		_press_pending = true
+	if held and _press_pending and bump_left <= 0.0 and not charge.is_charging():
+		if charge.press():
+			_press_pending = false
 	elif not held and _was_held:
 		radius = charge.release()
 	_was_held = held
 	var squeak := charge.tick(dt)
 	if squeak > 0.0:
 		radius = squeak
+		charge_lost.emit()
 	if radius > 0.0:
 		_quack(radius)
 
@@ -192,6 +205,8 @@ func _bump_from(d: DrifterState) -> void:
 		away = Vector2.LEFT
 	_bump_vel = away.normalized() * tuning.bump_speed
 	bump_left = tuning.bump_time
+	if charge.is_charging():
+		_press_pending = true
 	charge.cancel()
 	bounced.emit()
 
@@ -205,7 +220,9 @@ func _lose_life(cause: StringName) -> void:
 	duck_pos = tuning.field.get_center()
 	grace_left = tuning.respawn_grace
 	bump_left = 0.0
+	_press_pending = false
 	charge.cancel()
+	charge_lost.emit()
 
 
 func _count_for_combo(d: DrifterState) -> void:
