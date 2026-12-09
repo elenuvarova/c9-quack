@@ -6,7 +6,6 @@ Sprites: a concept is drawn in Higgsfield, converted to pixel art and animated i
 
 | File | Source | Licence |
 |---|---|---|
-| `assets/sprites/sketch/duck.png` (pending) | PixelLab sketch requested by Elena; not generated in this session | Temporary sketch only, not final art; remove before submission |
 | `assets/sprites/duck-idle.png` | Higgsfield concept (job 91d39a0d) → PixelLab `image_to_pixelart` 64×64 (job 5de01e60); background cut out, 1 px light rim added by script | Generated for this project on Elena's paid plans. Higgsfield ToU §4.4 and PixelLab ToS: outputs may be used commercially, not to train AI models. Approved by Elena as final art on 8 Dec 2026 |
 | `assets/sprites/duck-walk.png` | `duck-idle` animated in PixelLab `animate_image_pixminimax`, 8 frames (job 2dc6d7c2); rim added | Same as above |
 | `assets/sprites/duck-quack.png` | `duck-idle` animated in PixelLab `animate_image`, 8 frames (job 182e9c6b); rim added | Same as above |

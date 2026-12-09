@@ -1,6 +1,6 @@
 # Handoff: 8 Dec 2026, from Claude (Air in Rider) to Junie
 
-Branch `proto/greybox` started with 13 commits at the original handoff. No work has been merged into `main` or pushed. The bug-look work had **86/86 green**; after the duck sketch slot, **88/88**; after T8, the full `tools/test.sh` suite gives **99/99 green**.
+Branch `proto/greybox` started with 13 commits at the original handoff. Nothing is merged into `main`; the branch is pushed to GitHub (9 Dec). The bug-look work had **86/86 green**; after the duck sketch slot, **88/88**; after T8, the full `tools/test.sh` suite gives **99/99 green**.
 
 The approved plan is `docs/plan.md` (Elena approved it on 8 Dec). The game rules are `docs/design.md`. Your working rules are `.junie/guidelines.md`.
 
@@ -30,7 +30,7 @@ The approved plan is `docs/plan.md` (Elena approved it on 8 Dec). The game rules
 | T3 | Drifters and spawner: seeded, edge arrivals, four bug looks from a separate RNG, beetle-only opening, cast unlocks by level, cursor edge warning | `scripts/core/drifter_state.gd`, `drift_spawner.gd`, `data/tuning.tres` |
 | T4 | `Run`: the whole game with no nodes | `scripts/core/run.gd` |
 | T5 | Grey-box arena with a programmer duck in glasses and a hoodie; optional sketch loader with shape fallback; HUD with a 09:00→18:00 workday clock; controls registered from code | `scripts/game/arena.gd`, `scripts/game/palette.gd`, `scripts/ui/hud.gd`, `scripts/app/controls.gd` |
-| T6 | Loop title → play → score → again; per-run CSV log; `quack_eats` playtest switch; `--demo` autopilot (now holds a live pilot reference) | `scripts/app/main.gd`, `scripts/app/session_log.gd`, `scripts/app/demo_pilot.gd` |
+| T6 | Loop title → play → score → again; per-run CSV log; `quack_eats` playtest switch; `--demo` autopilot (now holds a live pilot reference) | `scripts/app/main.gd`, `scripts/app/session_log.gd` (the pilot was later replaced by `scripts/core/duck_bot.gd`) |
 | T7 prep | Web and macOS exports built; playtest sheet and CSV summary utility ready | `build/web/index.html`, `build/macos/Quack.zip`, `docs/playtest.md`, `tools/sessions_report.gd` |
 | T8 | Persistent local leaderboard: sorted, cleaned to three letters, capped at 100; corrupt data gives an empty table; atomic temp-file replacement | `scripts/core/score_table.gd`, `scripts/app/scores.gd`, `user://scores.json` |
 
@@ -39,11 +39,11 @@ The approved plan is `docs/plan.md` (Elena approved it on 8 Dec). The game rules
 1. **Visual check (done for the bug-look task).** The `--demo` pilot's lifetime bug is fixed and covered by `test_demo_pilot_starts_and_plays`. Elena rejected the round duck and asked for something other than only beetles. The duck remains the temporary side-view bath duck in glasses and a purple hoodie; bugs now appear as beetle, red squiggle, `NULL`, and semicolon. A sampled `Got a min?` label was clipped at the field edge; its box is now clamped inside the field and has an edge test. The level-1 duck (r 7) still looks small next to large bugs; leave that balance question for the playtest. See `docs/img/bug-looks-2026-12-08.png` and `docs/img/notification-bounds-2026-12-08.png` (4× demo frames).
 2. **Run T7's playtest.** The web and macOS exports are built, `docs/playtest.md` is ready, and `tools/sessions_report.gd` prints the median duration and causes of lost lives from `user://sessions.csv`. Elena still needs to play five runs, then test with one or two people who do not usually play games. On macOS the log is `~/Library/Application Support/Godot/app_userdata/Quack/sessions.csv`; the report covers every row, so isolate the five session rows if older data is present.
 3. **Playtest remains planned for 13 Dec, but it is no longer a gate for Stage 2.** Elena asked on 8 Dec to proceed with all T8–T13 now. Done since: T8, T9, T12, T13 (fast soak); see below. The playtest sheet is still useful; feedback may mean revisiting screens or tuning.
-4. Palette and sketch choice are still open. Elena said none of the three palettes appeals yet; she wants a programmer duck in glasses and a hoodie. No palette or sketch was selected, and `sheet-ducks.png` did not open on her side. `scripts/game/palette.gd` still uses blue editor as a placeholder only.
+4. *(Settled 8 Dec: PixelLab pixel art approved as final, dark editor look.)* Palette and sketch choice were open. Elena said none of the three palettes appeals yet; she wants a programmer duck in glasses and a hoodie. No palette or sketch was selected, and `sheet-ducks.png` did not open on her side. `scripts/game/palette.gd` still uses blue editor as a placeholder only.
 
 ## Stage 2 (in progress since 8 Dec), in order
 
-- **Step 2, duck sketch slot (8 Dec):** `Arena` loads `assets/sprites/sketch/duck.png` once if it exists, mirrors it to face movement, scales it with duck radius and quack charge, and keeps the existing shape drawing as fallback. Tests cover a missing image and the expected sizes. PixelLab was unavailable to Junie, so the PNG and contact sheet do not exist yet; see `docs/img/probe-2/README.md` for the prompt and the two ways to get the files. Remove any temporary sketch before submission.
+- **Step 2, duck sketch slot (8 Dec; removed 9 Dec once the PixelLab sprites were in):** `Arena` loaded `assets/sprites/sketch/duck.png` once if it exists, mirrors it to face movement, scales it with duck radius and quack charge, and keeps the existing shape drawing as fallback. Tests cover a missing image and the expected sizes. PixelLab was unavailable to Junie, so the PNG and contact sheet do not exist yet; see `docs/img/probe-2/README.md` for the prompt and the two ways to get the files. Remove any temporary sketch before submission.
 - **T8 complete (8 Dec):** `ScoreTable` owns sorting, qualification, local-day filtering and JSON data; `Scores` reads and writes `user://scores.json` through `.tmp` plus rename. They are ordinary objects, not autoloads. Disk failures leave the in-memory table usable. Tests cover earlier-first ties, A–Z names, malformed JSON, 100-entry cap, date filtering, qualifying scores, timezone offsets, reload and temp-file cleanup.
 - **T9 Full screens.**
   - Flow: ATTRACT → PLAY → RESULT (logbook page with the eaten bugs taped in) → NAME (only if top 10; three letters, picked with the arrows) → BOARD → ATTRACT.
@@ -61,6 +61,20 @@ The approved plan is `docs/plan.md` (Elena approved it on 8 Dec). The game rules
 - **Web loading screen and touch pad (9 Dec).** `web/shell.src.html` is the web build's HTML shell (inlined into `web/shell.html` by `tools/make_web_shell.py`, run by `tools/export.sh web`): the duck walks the real download progress and its quack opens the game. On touch devices the page adds a stick and a QUACK button that send arrow and Space key events to the canvas; the game itself has no touch code. `?sim` on the URL fakes the loading for design checks and video, `?pad` forces the touch pad on a desktop. Not yet seen on a real phone.
 - **Exported macOS build checked (8 Dec, 22:40).** Launched `Quack.app` with `-- --board-window` on the laptop alone: the game window went full screen (1512×949 pt below the notch strip, as macOS places full-screen apps on notched MacBooks) and the board opened as a 320×212 pt window titled "Quack leaderboard". Not checked: pixels (the terminal may not capture windows) and keyboard focus (an app launched from a background shell does not come to the front on recent macOS). A quiet two-hour soak for frame times is scheduled for 9 Dec 02:00; its output goes to `soak_night_2026-12-09.txt` next to `soak_hours.log` in the user data folder.
 - **T14 Web address, done (9 Dec).** Elena said yes. The game is live at https://quack.ontwrpn.com (noindex, no password). Built files live in the private repo `elenuvarova/quack-web` (nginx:1.28-alpine, gzip_static: the engine is about 10 MB over the wire). Publish a new build with `tools/publish_web.sh` (needs `quack-web` checked out next to this repo, a clean tree here, and `gh`); it exports, commits `build: c9-quack <rev>`, pushes, checks that the webhook queued a deploy, and waits until the live `index.pck` matches. Coolify app `quack-web` uuid `yed2j5o4glyaumlngrkfsfj0`, GitHub hook `722531500`, deploy key read-only.
+
+## Fix pass, 9 Dec (Claude in Air)
+
+An audit of the branch found these, each fixed with a test first (206 tests green):
+
+- **Score table, two days in a row.** The 100-entry cap trimmed the lowest score of all days while name entry checked only today's top ten, so on day two a new name could vanish on save. Earlier days are now dropped first (`ScoreTable._drop_index`), and `submit` returns the place on today's board, which also fixes the board highlighting the wrong row.
+- **Operator menu.** Closing it with the quack button started a run or skipped a screen; the press is now swallowed (`BoothFlow.swallow_press`). On the web, Display and Fullscreen are hidden (`OperatorMenu.hidden`).
+- **Board window.** "PRESS TO PLAY" now blinks (the window redraws on the blink) and the window redraws after "Reset scores".
+- **Music** restarts its loop if playback ever reaches the end of the file; the `--demo` bot keeps time on 120 Hz screens; `--screens-preview` no longer processes `Main` with no flow.
+- **Web shell.** The touch pad keeps listening until it shows (a touch during loading used up the one-shot listener); held keys are released on `visibilitychange` and `pagehide`; the loader's resize handler goes away with the loader.
+- **Publishing.** `tools/make_web_shell.py --check` runs before the clean-tree check in `publish_web.sh`, so a stale `web/shell.html` stops the publish instead of dirtying the tree mid-way.
+- **Dead code** used only by tests was removed (`Arena._load_duck_texture`, `_duck_sketch_size`, `Juice.walk_scale`, `Juice.charge_scale`).
+
+**The night soak (9 Dec, 02:00) did not finish:** `soak_hours.log` stops after run 1 at 02:02 and `soak_night_2026-12-09.txt` is empty, most likely because the Mac slept. The quiet two-hour rerun for frame times is still owed; run it with `caffeinate -i tools/soak.sh --hours 2`. A fast soak of 200 runs after the fixes: `RESULT clean`, nodes 19, orphans 0.
 
 ## Decisions taken without Elena (check these)
 

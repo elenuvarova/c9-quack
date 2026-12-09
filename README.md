@@ -1,14 +1,14 @@
 # Quack
 
-A rubber duck that finally fixes the bugs itself. Walk around the code, quack to knock the moths down, eat them, keep the build green.
+A rubber duck that finally fixes the bugs itself. Walk around the code, quack to knock the bugs down, eat them, keep the build green.
 
 A booth mini-game for the Cloud9 × JetBrains "Sky's The Limit" hackathon (Category 3: event mini-game). Full design: [docs/design.md](docs/design.md). Where the work stands: [docs/handoff.md](docs/handoff.md).
 
-**Status:** grey-box prototype (shapes, no art yet), playable from title to score.
+**Status:** playable from title to leaderboard, with pixel art, sound and music. Play it in a browser: https://quack.ontwrpn.com
 
 ## Controls
 
-Arrow keys to move. One button to quack: hold it for a bigger quack.
+Arrow keys (or WASD, or a gamepad) to move. One button to quack (Space, Enter or Z): hold it for a bigger quack. On a phone, a stick and a QUACK button appear on screen.
 
 ## Stack
 
