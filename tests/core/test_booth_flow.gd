@@ -70,6 +70,7 @@ func test_name_confirmation_emits_and_moves_to_board() -> void:
 	flow.tick(6.1, _flow_input())
 	var confirmed := []
 	flow.name_confirmed.connect(func(name: String, score: int) -> void: confirmed.append([name, score]))
+	flow.tick(0.6, _flow_input()) # a new screen takes the button once it has rested
 	for i in 3: # the button walks the three letters, then saves
 		flow.tick(DT, _flow_input())
 		flow.tick(DT, _flow_input(true))
@@ -192,3 +193,91 @@ func test_result_takes_the_button_only_after_its_lock() -> void:
 	assert_bool(flow.result_takes_press()).is_false()
 	flow.tick(1.05, _flow_input())
 	assert_bool(flow.result_takes_press()).is_true()
+
+
+## Mashes the button for `seconds`: a press every 0.2 s, held 0.1 s.
+func _mash(flow: BoothFlow, seconds: float) -> void:
+	var t := 0.0
+	while t < seconds - 0.001:
+		flow.tick(0.1, _flow_input(true))
+		flow.tick(0.1, _flow_input())
+		t += 0.2
+
+
+func _to_result(flow: BoothFlow, score := 50) -> void:
+	_start(flow)
+	flow.run_finished(score, &"no_lives", 100)
+
+
+func test_mashing_does_not_skip_the_result_before_its_time() -> void:
+	var flow := _flow()
+	_to_result(flow)
+	_mash(flow, 5.8)
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.RESULT)
+	assert_bool(flow.result_takes_press()).is_false()
+
+
+func test_mashing_does_not_walk_the_name_letters() -> void:
+	var flow := _flow()
+	_to_result(flow)
+	flow.tick(6.1, _flow_input(true))
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.NAME)
+	_mash(flow, 4.0)
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.NAME)
+	assert_int(flow.picker.slot).is_equal(0)
+
+
+func test_mashing_presses_do_not_restart_the_name_countdown() -> void:
+	var flow := _flow()
+	_to_result(flow)
+	flow.tick(6.1, _flow_input())
+	_mash(flow, 4.0)
+	assert_int(flow.name_seconds_left()).is_equal(11)
+
+
+func test_mashing_does_not_leave_the_board_or_start_a_run() -> void:
+	var flow := _flow()
+	_to_result(flow, 0)
+	flow.tick(6.1, _flow_input(true))
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.BOARD)
+	_mash(flow, 5.8)
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.BOARD)
+	_mash(flow, 0.4) # board times out to attract
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.ATTRACT)
+	_mash(flow, 3.0)
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.ATTRACT)
+
+
+func test_a_rested_button_works_on_every_screen() -> void:
+	var flow := _flow()
+	_to_result(flow)
+	_mash(flow, 2.0)
+	flow.tick(0.6, _flow_input())
+	assert_bool(flow.result_takes_press()).is_true()
+	flow.tick(DT, _flow_input(true))
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.NAME)
+	flow.tick(0.6, _flow_input())
+	flow.tick(DT, _flow_input(true))
+	assert_int(flow.picker.slot).is_equal(1)
+	flow.tick(DT, _flow_input())
+	flow.tick(DT, _flow_input(true))
+	flow.tick(DT, _flow_input())
+	flow.tick(DT, _flow_input(true))
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.BOARD)
+	flow.tick(0.6, _flow_input())
+	flow.tick(DT, _flow_input(true))
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.ATTRACT)
+	flow.tick(0.6, _flow_input())
+	flow.tick(DT, _flow_input(true))
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.PLAY)
+
+
+func test_a_held_button_is_not_rest() -> void:
+	var flow := _flow()
+	_to_result(flow)
+	flow.tick(DT, _flow_input(true))
+	flow.tick(2.0, _flow_input(true))
+	assert_bool(flow.result_takes_press()).is_false()
+	flow.tick(DT, _flow_input())
+	flow.tick(DT, _flow_input(true))
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.RESULT)

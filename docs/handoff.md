@@ -104,7 +104,7 @@ All of these sit in `Tuning` and are for the playtest to settle.
 - Drifters do not grow along with the duck (ConSumo's do). The playtest may ask for this.
 - Bugs replaced moths on screen and in `docs/design.md`; the separate behavior-preserving code rename now uses `Kind.BUG` and `bug_*` identifiers. The four joke looks are visual only.
 - Hoodie colour is a purple of my choosing (`Palette.HOODIE`); dark grey made the duck look like a penguin.
-- A button held at launch, or through game over, is ignored until it is released. The score screen ignores the button for 1 s.
+- A button held at launch, or through game over, is ignored until it is released. The score screen ignores the button for 1 s. Since 9 Dec every booth screen after the first also waits until the button has been let go for 0.5 s on it (`Tuning.press_rest`), so a player still mashing from the run cannot skip result, name and board into a new run; the screens still move on by their timers.
 - Input actions are registered in code (`Controls.ensure()`), not in the `project.godot` input map.
 - The HUD clock runs 09:00 → 18:00 over the run cap (90 s by default since 9 Dec, was 150 s). The plan didn't ask for it; it makes the cap readable.
 - `macOS` export needed `import_etc2_astc=true`, which Godot requires for universal builds.

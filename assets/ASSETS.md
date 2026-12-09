@@ -11,7 +11,7 @@ Sprites: a concept is drawn in Higgsfield, converted to pixel art and animated i
 | `assets/sprites/duck-quack.png` | `duck-idle` animated in PixelLab `animate_image`, 8 frames (job 182e9c6b); rim added | Same as above |
 | `assets/sprites/beetle-{s,m,l}.png`, `squiggle-{s,m,l}.png`, `semicolon-{s,m,l}.png` | Higgsfield concepts (jobs c23a8784, 907d80d2, 0c141610) → PixelLab `image_to_pixelart` at three sizes; m and l animated with `animate_image_pixminimax`, 4 frames (jobs 1837c422, 206160ab, 2fd25ac3, f861cef9, 01579a55, d28c97c0); background cut out, rim added | Same as above |
 | `assets/sprites/cursor.png` | Higgsfield concept (job b03eaa84) → PixelLab `image_to_pixelart` 40×40 (job fa492778), animated 4 frames (job b3168022); rim added | Same as above |
-| `assets/sprites/life.png` | Higgsfield duck concept → PixelLab `image_to_pixelart` 20×20 (job ba2fa7a7); rim added | Same as above |
+| `assets/sprites/life.png` | Higgsfield duck concept → PixelLab `image_to_pixelart` 20×20 (job ba2fa7a7); rim added; hoodie recoloured to the duck's purple (`#762e7f`) on 9 Dec 2026 so it reads at a distance | Same as above |
 | `assets/fonts/monogram.ttf` | datagoblin, https://datagoblin.itch.io/monogram (v1.1.0, downloaded from the author's page 8 Dec 2026) | CC0 1.0 (public domain), as stated on the author's page |
 | `assets/fonts/PressStart2P-Regular.ttf` | CodeMan38, Press Start 2P (file from google/fonts `ofl/pressstart2p`) | SIL OFL 1.1, Reserved Font Name "Press Start 2P"; licence in `assets/fonts/PressStart2P-OFL.txt` |
 | `assets/sprites/duck-eat.png`, `duck-hurt.png` | `duck-idle` animated in PixelLab `animate_image`, 8 frames each (jobs 3cecb352, 9b53657a); rim added | Same as above |

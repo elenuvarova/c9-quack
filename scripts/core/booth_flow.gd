@@ -27,6 +27,10 @@ var _table: ScoreTable
 var _today_start := 0
 var _idle_time := 0.0
 var _was_pressed := true
+## Seconds the button has been let go on this screen, and whether the screen
+## takes it yet (press_rest, plus result_lock on the result).
+var _rest := 0.0
+var _armed := true
 
 
 func _init(tuning: Tuning, table: ScoreTable) -> void:
@@ -42,26 +46,32 @@ func tick(dt: float, input: Dictionary) -> void:
 	var pressed := bool(input.get("quack", false))
 	var just_pressed := pressed and not _was_pressed
 	_was_pressed = pressed
+	if pressed:
+		if not _armed:
+			_rest = 0.0
+	else:
+		_rest += delta
+		if not _armed and _rest + _EPS >= _tuning.press_rest:
+			_armed = screen != Screen.RESULT or screen_time + _EPS >= _tuning.result_lock
+	var press := just_pressed and _armed
 	match screen:
 		Screen.ATTRACT:
-			if just_pressed:
+			if press:
 				_show(Screen.PLAY)
 		Screen.RESULT:
-			if screen_time + _EPS >= _tuning.result_time:
-				_finish_result()
-			elif just_pressed and screen_time + _EPS >= _tuning.result_lock:
+			if screen_time + _EPS >= _tuning.result_time or press:
 				_finish_result()
 		Screen.NAME:
-			if move.length_squared() > 0.0 or just_pressed:
+			if move.length_squared() > 0.0 or press:
 				_idle_time = 0.0
 			else:
 				_idle_time += delta
-			if picker.tick(delta, move, just_pressed):
+			if picker.tick(delta, move, press):
 				_finish_name()
 			elif _idle_time + _EPS >= _tuning.screen_idle_limit:
 				_finish_name()
 		Screen.BOARD:
-			if just_pressed or screen_time + _EPS >= _tuning.board_time:
+			if press or screen_time + _EPS >= _tuning.board_time:
 				to_attract()
 
 
@@ -87,10 +97,11 @@ func attract_board_visible(today_start := 0) -> bool:
 	return screen == Screen.ATTRACT and attract_phase(today_start) == AttractPhase.BOARD
 
 
-## True once the result screen takes the button (it ignores it for result_lock
-## seconds, so a press meant for the game does not skip the score).
+## True once the result screen takes the button: result_lock seconds have
+## passed and the button has rested (press_rest), so a press meant for the game
+## does not skip the score.
 func result_takes_press() -> bool:
-	return screen == Screen.RESULT and screen_time + _EPS >= _tuning.result_lock
+	return screen == Screen.RESULT and _armed
 
 
 ## Whole seconds before a quiet name screen saves the letters shown; 0 elsewhere.
@@ -142,6 +153,8 @@ func _show(next: Screen) -> void:
 	screen = next
 	screen_time = 0.0
 	_idle_time = 0.0
+	_rest = 0.0
+	_armed = false
 	if next == Screen.NAME:
 		picker = NamePicker.new()
 	screen_changed.emit(screen)

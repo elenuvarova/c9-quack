@@ -110,6 +110,10 @@ extends Resource
 @export var result_time: float = 6.0
 ## The result logbook cannot be skipped during this first second.
 @export var result_lock: float = 1.0
+## A new booth screen takes the button only once it has been let go this long
+## on that screen, so a player still mashing from the run cannot skip the
+## result, the name and the board straight into a new run.
+@export var press_rest: float = 0.5
 ## Maximum time the leaderboard is shown.
 @export var board_time: float = 6.0
 ## Attract: seconds of the title over the bot's run.

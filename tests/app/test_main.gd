@@ -174,6 +174,7 @@ func test_full_booth_cycle_saves_name_and_returns_to_attract() -> void:
 	assert_int(flow.screen).is_equal(BoothFlow.Screen.RESULT)
 	flow.tick(6.1, {"move": Vector2.ZERO, "quack": false})
 	assert_int(flow.screen).is_equal(BoothFlow.Screen.NAME)
+	flow.tick(0.6, {"move": Vector2.ZERO, "quack": false}) # the button rests first
 	for i in 3: # the button walks the three letters, then saves
 		flow.tick(DT, {"move": Vector2.ZERO, "quack": false})
 		flow.tick(DT, {"move": Vector2.ZERO, "quack": true})
@@ -233,6 +234,7 @@ func test_returning_to_attract_replaces_the_old_run() -> void:
 	flow.tick(6.1, {"move": Vector2.ZERO, "quack": false})
 	flow.tick(6.1, {"move": Vector2.ZERO, "quack": false})
 	await get_tree().process_frame
+	flow.tick(0.6, {"move": Vector2.ZERO, "quack": false}) # the button rests first
 	_tap(m)
 	assert_int(flow.screen).is_equal(BoothFlow.Screen.PLAY)
 	assert_object(m.arena.run).is_not_same(first)
