@@ -266,6 +266,66 @@ kbd.btn { color: var(--ink); background: var(--quack); border-color: #c97f00; bo
 #boot.touch .touch-note { display: block; position: absolute; bottom: calc(var(--s) * 12px); left: 0; right: 0; text-align: center; color: var(--muted); font-size: calc(var(--s) * 12px); padding: 0 calc(var(--s) * 12px); }
 #boot.touch .log { display: none; }
 
+/* ---------- touch pad (phones and tablets) ----------
+   The game only knows keys, so the pad sends the same key events a keyboard would. */
+#pad { position: fixed; inset: 0; z-index: 5; display: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+#pad.on { display: block; }
+#pad .zone { position: absolute; top: 0; bottom: 0; }
+#pad .zone.walk { left: 0; width: 55%; }
+#pad .zone.act { right: 0; width: 45%; }
+.stick {
+	--r: 56px;
+	position: absolute; width: calc(var(--r) * 2); height: calc(var(--r) * 2);
+	margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1);
+	border-radius: 50%;
+	border: 2px solid rgba(232, 236, 248, .22);
+	background: radial-gradient(circle, rgba(22, 24, 31, .25), rgba(22, 24, 31, .55));
+	box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), inset 0 0 24px rgba(0, 0, 0, .35);
+	opacity: .55; transition: opacity .2s, transform .2s cubic-bezier(.2, .9, .2, 1);
+	pointer-events: none;
+}
+.stick.live { opacity: 1; transform: scale(1.04); }
+.stick i { /* direction ticks */
+	position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px;
+	background: rgba(232, 236, 248, .25);
+	clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.stick i:nth-of-type(1) { transform: translateY(calc(var(--r) * -.72)); }
+.stick i:nth-of-type(2) { transform: rotate(90deg) translateY(calc(var(--r) * -.72)); }
+.stick i:nth-of-type(3) { transform: rotate(180deg) translateY(calc(var(--r) * -.72)); }
+.stick i:nth-of-type(4) { transform: rotate(270deg) translateY(calc(var(--r) * -.72)); }
+.knob {
+	position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px;
+	border-radius: 50%;
+	background: radial-gradient(circle at 35% 30%, #ffffff 0, #e8ecf8 28%, #9aa2bd 100%);
+	box-shadow: 0 4px 0 #141622, 0 6px 14px rgba(0, 0, 0, .45);
+}
+.qbtn {
+	position: absolute; width: 104px; height: 104px; margin: -52px 0 0 -52px;
+	border-radius: 50%;
+	background: radial-gradient(circle at 38% 30%, #ffe27a 0, #ffb21e 48%, #e08a00 100%);
+	box-shadow: 0 6px 0 #a35f00, 0 10px 22px rgba(0, 0, 0, .5), inset 0 2px 0 rgba(255, 255, 255, .45);
+	display: flex; align-items: center; justify-content: center;
+	font-family: "Press Start", monospace; font-size: 11px; color: #141622; letter-spacing: 0;
+	opacity: .78;
+	transition: transform .08s, box-shadow .08s, opacity .15s;
+	pointer-events: none;
+}
+.qbtn::after { /* charge ring while held, like the quack wave in the game */
+	content: ""; position: absolute; inset: -10px; border-radius: 50%;
+	border: 3px solid rgba(255, 178, 30, .85);
+	transform: scale(.85); opacity: 0;
+}
+.qbtn.down { opacity: 1; transform: translateY(5px) scale(.96); box-shadow: 0 1px 0 #a35f00, 0 4px 10px rgba(0, 0, 0, .5), inset 0 2px 0 rgba(255, 255, 255, .3); }
+.qbtn.down::after { animation: charge 1s cubic-bezier(.3, .7, .3, 1) forwards; }
+@keyframes charge { from { transform: scale(.85); opacity: .2; } to { transform: scale(1.35); opacity: 1; } }
+.pad-hint {
+	position: absolute; left: 0; right: 0; top: max(12px, env(safe-area-inset-top));
+	text-align: center; font-family: monogram, monospace; font-size: 24px; color: rgba(232, 236, 248, .6);
+	pointer-events: none; transition: opacity .6s;
+}
+@media (orientation: landscape) { .pad-hint.portrait-only { display: none; } }
+
 /* Effects above the mask, so they stay visible while the game opens. */
 #fx { position: fixed; inset: 0; z-index: 11; pointer-events: none; }
 .ring {
@@ -337,10 +397,17 @@ $GODOT_HEAD_INCLUDE
 		<span class="caps"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></span><span>walk</span>
 		<span class="caps"><kbd class="btn">space</kbd></span><span>hold, let go: quack</span>
 	</div>
-	<div class="touch-note">Quack is played with a keyboard or a gamepad. It is best on a computer.</div>
+	<div class="touch-note">On a phone: left thumb walks, right thumb quacks. Turn it sideways for a bigger duck.</div>
 	<div class="grain" aria-hidden="true"></div>
 </div>
 <div id="fx" aria-hidden="true"></div>
+<div id="pad" aria-hidden="true">
+	<div class="zone walk" id="pad-walk"></div>
+	<div class="zone act" id="pad-act"></div>
+	<div class="stick" id="stick"><i></i><i></i><i></i><i></i><div class="knob" id="knob"></div></div>
+	<div class="qbtn" id="qbtn">QUACK</div>
+	<div class="pad-hint portrait-only" id="pad-hint">turn your phone sideways for a bigger duck</div>
+</div>
 
 <script src="$GODOT_URL"></script>
 <script>
@@ -638,6 +705,7 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	function done() {
 		st.gone = true;
 		boot.remove();
+		if (wantsPad) showPad();
 		setTimeout(() => fx.remove(), 1400);
 		canvas.focus();
 	}
@@ -651,6 +719,90 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		addLog("✗ " + msg, "bad");
 		addLog("› try Chrome, Edge, Firefox or Safari on a computer");
 	}
+
+	// ---------- touch pad ----------
+	// Sends the same key events a keyboard would, so the game needs no touch code.
+	const pad = $("pad"), stick = $("stick"), knob = $("knob"), qbtn = $("qbtn"), padHint = $("pad-hint");
+	const KEYS = { left: ["ArrowLeft", 37], right: ["ArrowRight", 39], up: ["ArrowUp", 38], down: ["ArrowDown", 40], quack: ["Space", 32] };
+	const held = new Set();
+	function key(name, down) {
+		if (down === held.has(name)) return;
+		if (down) held.add(name); else held.delete(name);
+		const [code, keyCode] = KEYS[name];
+		const init = { code, key: code === "Space" ? " " : code, keyCode, which: keyCode, bubbles: true, cancelable: true };
+		canvas.dispatchEvent(new KeyboardEvent(down ? "keydown" : "keyup", init));
+	}
+	function placePad() {
+		const w = innerWidth, h = innerHeight, r = Math.round(Math.min(72, Math.max(48, Math.min(w, h) * 0.15)));
+		stick.style.setProperty("--r", r + "px");
+		const gap = Math.max(24, r * 0.5);
+		home.x = gap + r; home.y = h - gap - r - 8;
+		qbtn.style.left = w - gap - 52 + "px"; qbtn.style.top = h - gap - 52 - 8 + "px";
+		if (!stickTouch) { stick.style.left = home.x + "px"; stick.style.top = home.y + "px"; }
+	}
+	const home = { x: 0, y: 0 };
+	let stickTouch = null, origin = { x: 0, y: 0 }, quackTouch = null;
+	function steer(x, y) {
+		const r = parseFloat(stick.style.getPropertyValue("--r")) || 56;
+		let dx = x - origin.x, dy = y - origin.y;
+		const d = Math.hypot(dx, dy);
+		if (d > r) { dx = (dx / d) * r; dy = (dy / d) * r; }
+		knob.style.transform = "translate(" + dx + "px," + dy + "px)";
+		const nx = dx / r, ny = dy / r, dead = 0.32;
+		key("left", nx < -dead); key("right", nx > dead);
+		key("up", ny < -dead); key("down", ny > dead);
+	}
+	function releaseStick() {
+		stickTouch = null;
+		stick.classList.remove("live");
+		knob.style.transform = "";
+		stick.style.left = home.x + "px"; stick.style.top = home.y + "px";
+		key("left", false); key("right", false); key("up", false); key("down", false);
+	}
+	function onStart(e) {
+		e.preventDefault();
+		for (const t of e.changedTouches) {
+			const walk = t.clientX < innerWidth * 0.55;
+			if (walk && stickTouch === null) {
+				stickTouch = t.identifier;
+				origin = { x: t.clientX, y: t.clientY };
+				stick.style.left = origin.x + "px"; stick.style.top = origin.y + "px";
+				stick.classList.add("live");
+				steer(t.clientX, t.clientY);
+			} else if (!walk && quackTouch === null) {
+				quackTouch = t.identifier;
+				qbtn.classList.add("down");
+				key("quack", true);
+			}
+		}
+		padHint.style.opacity = "0";
+	}
+	function onMove(e) {
+		e.preventDefault();
+		for (const t of e.changedTouches) if (t.identifier === stickTouch) steer(t.clientX, t.clientY);
+	}
+	function onEnd(e) {
+		e.preventDefault();
+		for (const t of e.changedTouches) {
+			if (t.identifier === stickTouch) releaseStick();
+			if (t.identifier === quackTouch) { quackTouch = null; qbtn.classList.remove("down"); key("quack", false); }
+		}
+	}
+	pad.addEventListener("touchstart", onStart, { passive: false });
+	pad.addEventListener("touchmove", onMove, { passive: false });
+	pad.addEventListener("touchend", onEnd, { passive: false });
+	pad.addEventListener("touchcancel", onEnd, { passive: false });
+	function showPad() {
+		if (pad.classList.contains("on")) return;
+		pad.classList.add("on");
+		placePad();
+	}
+	// Phones and tablets get the pad as soon as the game shows; any touch on a laptop with a touch screen shows it too.
+	const wantsPad = boot.classList.contains("touch") || params.has("pad");
+	addEventListener("touchstart", () => { if (st.gone) showPad(); }, { passive: true, once: true });
+	addEventListener("resize", () => { if (pad.classList.contains("on")) placePad(); });
+	// A hidden page must not keep a key held down.
+	addEventListener("blur", () => { for (const n of [...held]) key(n, false); if (stickTouch !== null) releaseStick(); });
 
 	layout();
 	addEventListener("resize", layout);
