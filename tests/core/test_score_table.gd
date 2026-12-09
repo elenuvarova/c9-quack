@@ -74,3 +74,23 @@ func test_any_since_says_whether_a_day_has_scores_without_copying() -> void:
 	assert_bool(table.any_since(0)).is_true()
 	assert_bool(table.any_since(100)).is_true()
 	assert_bool(table.any_since(101)).is_false()
+
+
+func test_a_full_table_drops_earlier_days_before_today() -> void:
+	var table := ScoreTable.new()
+	for i in ScoreTable.MAX_ENTRIES:
+		table.submit("OLD", 500 + i, i)
+	var place := table.submit("NEW", 1, 1000, 1000)
+	assert_int(place).is_equal(1)
+	assert_array(table.top(10, 1000).map(func(row: Dictionary) -> String: return row["name"])).is_equal(["NEW"])
+	assert_int(table.top(ScoreTable.MAX_ENTRIES + 1).size()).is_equal(ScoreTable.MAX_ENTRIES)
+	# The all-time best survives.
+	assert_int(table.top(1)[0]["score"]).is_equal(500 + ScoreTable.MAX_ENTRIES - 1)
+
+
+func test_place_counts_only_scores_since_the_given_time() -> void:
+	var table := ScoreTable.new()
+	table.submit("OLD", 900, 10)
+	table.submit("ONE", 50, 1000, 1000)
+	assert_int(table.submit("TWO", 40, 1001, 1000)).is_equal(2)
+	assert_int(table.submit("TOP", 60, 1002, 1000)).is_equal(1)

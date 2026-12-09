@@ -8,9 +8,21 @@ const SECONDS_PER_DAY := 24 * 60 * 60
 var _entries: Array[Dictionary] = []
 
 
-func submit(raw_name: String, score: int, unix_time: int) -> int:
+## Adds a score and returns its place among the scores set at or after
+## `since_unix` (today's board), or 0 if it did not make the table. When the
+## table is full, scores from before `since_unix` go first, so a busy booth
+## never loses today's names to yesterday's.
+func submit(raw_name: String, score: int, unix_time: int, since_unix := 0) -> int:
 	var entry := {"name": clean_name(raw_name), "score": score, "time": unix_time}
-	return _insert_entry(entry)
+	_insert_entry(entry, since_unix)
+	var place := 0
+	for existing in _entries:
+		if int(existing["time"]) < since_unix:
+			continue
+		place += 1
+		if is_same(existing, entry):
+			return place
+	return 0
 
 
 func top(n: int, since_unix: int = 0) -> Array[Dictionary]:
@@ -97,7 +109,7 @@ static func day_start(unix_time: int, bias_minutes: int) -> int:
 	return local_midnight - bias_seconds
 
 
-func _insert_entry(entry: Dictionary) -> int:
+func _insert_entry(entry: Dictionary, keep_since := 0) -> void:
 	var index := _entries.size()
 	for i in _entries.size():
 		var existing: Dictionary = _entries[i]
@@ -107,9 +119,17 @@ func _insert_entry(entry: Dictionary) -> int:
 			index = i
 			break
 	_entries.insert(index, entry)
-	if _entries.size() > MAX_ENTRIES:
-		_entries.resize(MAX_ENTRIES)
-	return index + 1 if index < MAX_ENTRIES else 0
+	while _entries.size() > MAX_ENTRIES:
+		_entries.remove_at(_drop_index(keep_since))
+
+
+## The lowest score from before `keep_since`, else the lowest score. Never the
+## all-time best (index 0).
+func _drop_index(keep_since: int) -> int:
+	for i in range(_entries.size() - 1, 0, -1):
+		if int(_entries[i]["time"]) < keep_since:
+			return i
+	return _entries.size() - 1
 
 
 static func _is_number(value: Variant) -> bool:

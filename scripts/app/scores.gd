@@ -25,7 +25,7 @@ func load_table() -> void:
 
 
 func submit(name: String, score: int) -> int:
-	var place := table.submit(name, score, int(Time.get_unix_time_from_system()))
+	var place := table.submit(name, score, int(Time.get_unix_time_from_system()), today_start())
 	_save()
 	changed.emit()
 	return place
