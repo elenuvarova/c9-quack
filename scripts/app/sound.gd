@@ -20,6 +20,7 @@ var _players: Array[AudioStreamPlayer] = []
 var _next := 0
 var _streams := {}
 var _music: AudioStreamPlayer
+var _want_music := false
 ## Names actually played, newest last; tests read it.
 var played: Array[StringName] = []
 ## Set from the operator menu; music() stays silent while it is off.
@@ -38,6 +39,11 @@ func _ready() -> void:
 		_players.append(p)
 	_music = AudioStreamPlayer.new()
 	_music.volume_db = MUSIC_DB
+	# The file does not loop by itself: if a hitch lets it run past the loop
+	# end (a frame longer than the tail), pick the loop up again.
+	_music.finished.connect(func() -> void:
+		if _want_music and music_enabled:
+			_music.play(LOOP_START))
 	add_child(_music)
 
 
@@ -60,6 +66,7 @@ func play(sfx: StringName, pitch := 1.0, volume_db := 0.0) -> void:
 func music(on: bool) -> void:
 	if _music == null:
 		return
+	_want_music = on
 	if not on or not music_enabled:
 		_music.stop()
 		return

@@ -43,6 +43,10 @@ var _misses := 0
 var _last_count := -1
 ## A new target seen once; the board moves when the next check agrees.
 var _pending_target := -1
+## Whether the blinking prompt was showing at the last redraw.
+var _prompt_on := true
+## Redraws asked of the window board; tests read it.
+var redraws := 0
 
 
 static func board_mode(screen_count: int, is_web: bool) -> BoardMode:
@@ -62,11 +66,21 @@ func _process(delta: float) -> void:
 	if _board == null:
 		return
 	var today := scores.today_start() if scores != null else 0
-	if _board.live_score != live_score or _board.last_rank != last_rank or _board.today_start != today:
+	# The window only redraws on change, so the prompt's blink counts as one.
+	var prompt_on := ScreenKit.prompt_visible()
+	if _board.live_score != live_score or _board.last_rank != last_rank or _board.today_start != today or prompt_on != _prompt_on:
 		_board.live_score = live_score
 		_board.last_rank = last_rank
 		_board.today_start = today
+		_prompt_on = prompt_on
+		redraw()
+
+
+## Draws the window board again, e.g. after the scores were reset.
+func redraw() -> void:
+	if _board != null:
 		_board.queue_redraw()
+		redraws += 1
 
 
 func board_view() -> Leaderboard:

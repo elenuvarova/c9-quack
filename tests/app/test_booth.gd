@@ -148,3 +148,19 @@ func test_first_check_waits_for_the_game_window_to_settle() -> void:
 	assert_object(b.window).is_null()
 	b._process(1.1)
 	assert_bool(is_instance_valid(b.window)).is_true()
+
+
+func test_window_board_redraws_when_the_prompt_blinks() -> void:
+	_screens = 2
+	var b := _booth()
+	b.refresh()
+	b.set("_prompt_on", not ScreenKit.prompt_visible())
+	var before := b.redraws
+	b._process(0.016)
+	assert_int(b.redraws).is_greater(before)
+
+
+func test_prompt_blinks_slower_than_three_times_a_second() -> void:
+	assert_bool(ScreenKit.prompt_visible(0.0)).is_true()
+	assert_bool(ScreenKit.prompt_visible(0.9)).is_false()
+	assert_bool(ScreenKit.prompt_visible(1.2)).is_true()

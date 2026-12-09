@@ -84,6 +84,12 @@ func run_finished(score: int, cause: StringName, today_start: int) -> void:
 		_show(Screen.RESULT)
 
 
+## Treat the button as held until it is let go, so a press used up elsewhere
+## (closing the operator menu) does not also start a run or skip a screen.
+func swallow_press() -> void:
+	_was_pressed = true
+
+
 func to_attract() -> void:
 	_show(Screen.ATTRACT)
 

@@ -62,9 +62,14 @@ static func button_icon(ci: CanvasItem, centre: Vector2, r := 3.0) -> void:
 	ci.draw_circle(centre - Vector2(r, r) * 0.3, r * 0.35, Color(1, 1, 1, 0.5))
 
 
+## True while a blinking prompt is lit: 0.85 s on, 0.35 s off.
+static func prompt_visible(at := now()) -> bool:
+	return fmod(at, 1.2) <= 0.85
+
+
 ## "PRESS (o) TO START", centred, blinking slower than 3 times a second.
 static func prompt(ci: CanvasItem, before: String, after: String, y: float, blink := true) -> void:
-	if blink and fmod(now(), 1.2) > 0.85:
+	if blink and not prompt_visible():
 		return
 	var font := Style.DISPLAY
 	var size := 8

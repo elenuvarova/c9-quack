@@ -13,8 +13,12 @@ func _draw() -> void:
 	if menu == null:
 		return
 	var rows := menu.rows()
-	for i in rows.size():
-		var y := 52.0 + i * 12.0
+	var items := menu.shown()
+	# Fewer rows (the web hides two) sit lower, still centred in the panel.
+	var top := 52.0 + (OperatorMenu.Item.size() - items.size()) * 6.0
+	for row in items.size():
+		var i: int = items[row]
+		var y := top + row * 12.0
 		var active := i == menu.selected
 		if active:
 			draw_rect(Rect2(box.position.x + 4, y - 8.5, box.size.x - 8, 11), Color(Style.QUACK, 0.16))

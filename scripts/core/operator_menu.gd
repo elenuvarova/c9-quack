@@ -10,6 +10,9 @@ var screen_count := 1
 var selected: Item = Item.VOLUME
 ## The reset item needs a second press; the first one only arms it.
 var reset_armed := false
+## Items left out of the menu: in a browser the window is the page's, so
+## Display and Fullscreen would do nothing.
+var hidden: Array[Item] = []
 var _previous_move := Vector2.ZERO
 var _was_pressed := false
 
@@ -27,6 +30,8 @@ func tick(move: Vector2, pressed: bool) -> StringName:
 	_was_pressed = pressed
 	if step.y != 0:
 		selected = wrapi(selected + step.y, 0, Item.size()) as Item
+		while selected in hidden:
+			selected = wrapi(selected + step.y, 0, Item.size()) as Item
 		reset_armed = false
 	if step.x != 0 and _change(step.x):
 		return &"changed"
@@ -80,7 +85,16 @@ func _activate() -> StringName:
 	return &""
 
 
-## Label and value for each row, in order.
+## The items on screen, in order.
+func shown() -> Array[Item]:
+	var items: Array[Item] = []
+	for item in Item.size():
+		if not item in hidden:
+			items.append(item as Item)
+	return items
+
+
+## Label and value for each row, in order, indexed by Item.
 func rows() -> Array:
 	var c := config
 	return [

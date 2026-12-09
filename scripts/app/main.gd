@@ -33,6 +33,8 @@ var _menu: OperatorMenu
 var _menu_view: OperatorMenuView
 var _esc_held := 0.0
 var _esc_was_down := false
+## This frame's delta, so the --demo bot keeps time on 120 Hz screens too.
+var _frame_dt := 1.0 / 60.0
 
 @onready var _arena_slot: Node2D = $ArenaSlot
 @onready var _view_slot: Node2D = $ViewSlot
@@ -42,6 +44,7 @@ func _ready() -> void:
 	if "--screens-preview" in OS.get_cmdline_user_args():
 		# Developer preview of the booth screens; see scripts/dev/screens_preview.gd.
 		get_tree().change_scene_to_file.call_deferred("res://scenes/dev/screens_preview.tscn")
+		set_process(false)
 		return
 	Controls.ensure()
 	# Main keeps running while the game is paused for the operator menu.
@@ -79,10 +82,11 @@ func use_duck_bot() -> void:
 	_player_bot = DuckBot.new()
 	input_source = func() -> Dictionary:
 		var run := arena.run if is_instance_valid(arena) and flow.screen == BoothFlow.Screen.PLAY else null
-		return _player_bot.decide(run)
+		return _player_bot.decide(run, _frame_dt)
 
 
 func _process(delta: float) -> void:
+	_frame_dt = delta
 	var input: Dictionary = input_source.call()
 	if _operator_tick(delta, input):
 		return
@@ -147,6 +151,8 @@ func _operator_tick(delta: float, input: Dictionary) -> bool:
 func open_operator_menu() -> void:
 	var screens := 1 if OS.has_feature("web") else DisplayServer.get_screen_count()
 	_menu = OperatorMenu.new(booth, screens)
+	if OS.has_feature("web"):
+		_menu.hidden = [OperatorMenu.Item.SCREEN, OperatorMenu.Item.FULLSCREEN]
 	_menu_view = OperatorMenuView.new()
 	_menu_view.menu = _menu
 	_menu_view.z_index = 20
@@ -162,6 +168,9 @@ func close_operator_menu() -> void:
 	_menu = null
 	_menu_view = null
 	get_tree().paused = false
+	# The press that closed the menu must not reach the game as well.
+	flow.swallow_press()
+	_quack_blocked = true
 
 
 func is_operator_menu_open() -> bool:
@@ -300,3 +309,4 @@ func _on_name_confirmed(name: String, score: int) -> void:
 func _on_scores_changed() -> void:
 	if is_instance_valid(_view):
 		_view.queue_redraw()
+	board.redraw()

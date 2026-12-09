@@ -66,3 +66,16 @@ func test_fullscreen_item_toggles_and_shows_its_state() -> void:
 	m.tick(Vector2.ZERO, false)
 	assert_str(String(m.tick(Vector2.ZERO, true))).is_equal("changed")
 	assert_bool(m.config.fullscreen).is_true()
+
+
+func test_hidden_items_are_skipped_and_not_shown() -> void:
+	var m := _menu()
+	m.hidden = [OperatorMenu.Item.SCREEN, OperatorMenu.Item.FULLSCREEN]
+	m.selected = OperatorMenu.Item.RUN_CAP
+	m.tick(Vector2.DOWN, false)
+	assert_int(m.selected).is_equal(OperatorMenu.Item.RESET)
+	m.tick(Vector2.ZERO, false)
+	m.tick(Vector2.UP, false)
+	assert_int(m.selected).is_equal(OperatorMenu.Item.RUN_CAP)
+	assert_int(m.shown().size()).is_equal(OperatorMenu.Item.size() - 2)
+	assert_bool(OperatorMenu.Item.FULLSCREEN in m.shown()).is_false()

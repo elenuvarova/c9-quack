@@ -246,3 +246,28 @@ func test_toggle_hold_turns_two_taps_into_a_hold_during_play() -> void:
 	assert_bool(m.call("_read_arena_input")["quack"]).is_true()
 	_tap(m)
 	assert_bool(m.call("_read_arena_input")["quack"]).is_false()
+
+
+func test_closing_the_operator_menu_with_the_button_does_not_start_a_run() -> void:
+	var m := _main()
+	m.open_operator_menu()
+	var menu: OperatorMenu = m.get("_menu")
+	menu.selected = OperatorMenu.Item.CLOSE
+	_quack = true
+	m._process(DT)
+	assert_bool(m.is_operator_menu_open()).is_false()
+	m._process(DT)
+	assert_int(_flow(m).screen).is_equal(BoothFlow.Screen.ATTRACT)
+	_quack = false
+	m._process(DT)
+	_tap(m)
+	assert_int(_flow(m).screen).is_equal(BoothFlow.Screen.PLAY)
+
+
+func test_resetting_scores_redraws_the_board_window_too() -> void:
+	var m := _main()
+	var before := m.board.redraws
+	m.board.set("_board", auto_free(Leaderboard.new()))
+	m.scores.reset()
+	assert_int(m.board.redraws).is_greater(before)
+	m.board.set("_board", null)
