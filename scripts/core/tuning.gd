@@ -93,8 +93,8 @@ extends Resource
 @export var food_hit_scale: float = 1.2
 ## Bugs from one quack, all eaten before any wakes, that make a combo.
 @export var combo_min: int = 3
-## Hard cap on a run, seconds ("18:00, workday over").
-@export var run_time_cap: float = 150.0
+## Hard cap on a run, seconds ("18:00, workday over"). The booth menu overrides it.
+@export var run_time_cap: float = 90.0
 ## Seconds without any input that end a run (the player walked away).
 @export var idle_limit: float = 20.0
 ## Drifters this far outside the field are removed.

@@ -15,7 +15,9 @@ var shake := true
 ## Toggle mode: press once to start charging, press again to quack, for
 ## players who cannot hold a button.
 var toggle_hold := false
-var run_cap := 150.0
+## 1:30 by default: short enough for a booth queue, long enough to meet every
+## hazard (the fourth level, with all of them, comes at about 50 s).
+var run_cap := 90.0
 ## Which monitor the game window uses (desktop only).
 var screen := 0
 ## Full screen in exported desktop builds, so the booth shows no window frame.
@@ -61,7 +63,7 @@ static func load_from(path := PATH) -> BoothConfig:
 	c.shake = _flag(f.get_value("booth", "shake", c.shake), c.shake)
 	c.toggle_hold = _flag(f.get_value("booth", "toggle_hold", c.toggle_hold), c.toggle_hold)
 	var cap := _num(f.get_value("booth", "run_cap", c.run_cap), c.run_cap)
-	c.run_cap = cap if RUN_CAPS.has(cap) else 150.0
+	c.run_cap = cap if RUN_CAPS.has(cap) else 90.0
 	c.screen = maxi(int(_num(f.get_value("booth", "screen", c.screen), c.screen)), 0)
 	c.fullscreen = _flag(f.get_value("booth", "fullscreen", c.fullscreen), c.fullscreen)
 	return c

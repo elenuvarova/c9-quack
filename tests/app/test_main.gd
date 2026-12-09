@@ -247,8 +247,8 @@ func test_operator_menu_pauses_the_game_and_saves_changes() -> void:
 	menu.selected = OperatorMenu.Item.RUN_CAP
 	m.input_source = func() -> Dictionary: return {"move": Vector2.LEFT, "quack": false}
 	m._process(DT)
-	assert_float(m.tuning.run_time_cap).is_equal(120.0)
-	assert_float(BoothConfig.load_from(BOOTH_PATH).run_cap).is_equal(120.0)
+	assert_float(m.tuning.run_time_cap).is_equal(60.0)
+	assert_float(BoothConfig.load_from(BOOTH_PATH).run_cap).is_equal(60.0)
 	m.close_operator_menu()
 	assert_bool(get_tree().paused).is_false()
 

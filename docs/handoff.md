@@ -102,7 +102,7 @@ All of these sit in `Tuning` and are for the playtest to settle.
 - Hoodie colour is a purple of my choosing (`Palette.HOODIE`); dark grey made the duck look like a penguin.
 - A button held at launch, or through game over, is ignored until it is released. The score screen ignores the button for 1 s.
 - Input actions are registered in code (`Controls.ensure()`), not in the `project.godot` input map.
-- The HUD clock runs 09:00 → 18:00 over the 150 s cap. The plan didn't ask for it; it makes the cap readable.
+- The HUD clock runs 09:00 → 18:00 over the run cap (90 s by default since 9 Dec, was 150 s). The plan didn't ask for it; it makes the cap readable.
 - `macOS` export needed `import_etc2_astc=true`, which Godot requires for universal builds.
 
 ## Honest gaps

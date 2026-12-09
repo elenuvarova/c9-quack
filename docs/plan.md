@@ -54,7 +54,7 @@ That is the risk: a big quack knocks down both moths and butterflies. The butter
 | 4 | + notification | 50 / 25 / 15 / 10 |
 | 5+ | the same, 6 % faster per level | 40 / 30 / 18 / 12 |
 
-**Lives and run length.** Three lives. After a loss the duck appears in the centre and is invulnerable for 1.5 s. Difficulty is tuned so that an ordinary run lasts 60–90 s. Hard cap 2:30: "18:00, the working day is over", and the game shows the result. This departs from ConSumo; the booth rule requires it.
+**Lives and run length.** Three lives. After a loss the duck appears in the centre and is invulnerable for 1.5 s. Difficulty is tuned so that an ordinary run lasts 60–90 s. Run cap 1:30 by default, 2:30 at most (operator menu): "18:00, the working day is over", and the game shows the result. This departs from ConSumo, which has no timer; the booth needs short runs.
 
 **Fairness** (from research-7): the cursor is marked at the screen edge 0.6 s before it appears. The hit area of hazards is 80 % of the sprite, the food area 120 %. Every sound is mirrored by a picture. No more than three flashes per second.
 

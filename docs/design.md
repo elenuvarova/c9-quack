@@ -54,7 +54,7 @@ Level goal: 12 points, +4 per level. Four duck sizes (radius 7.5, 11, 14.5, 18 p
 
 ## Lives and run length
 
-Three lives. After a loss the duck reappears in the centre and is safe for 1.5 s. Difficulty is tuned so a typical run lasts 60–90 s. Hard cap 2:30: "18:00, workday over", the run ends and is scored. 20 s without any input also ends the run (the player walked away).
+Three lives. After a loss the duck reappears in the centre and is safe for 1.5 s. Difficulty is tuned so a typical run lasts 60–90 s. Run cap 1:30 by default (the operator menu offers 1:00–2:30): "18:00, workday over", the run ends and is scored. A good player meets every hazard before it: level 4 comes at about 50 s. 20 s without any input also ends the run (the player walked away).
 
 ## Fairness
 

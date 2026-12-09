@@ -11,7 +11,7 @@ func after_test() -> void:
 
 func test_defaults_suit_a_booth() -> void:
 	var c := BoothConfig.new()
-	assert_float(c.run_cap).is_equal(150.0)
+	assert_float(c.run_cap).is_equal(90.0)
 	assert_bool(c.toggle_hold).is_false()
 	assert_bool(c.shake).is_true()
 	assert_bool(c.fullscreen).is_true()
@@ -29,7 +29,8 @@ func test_volume_steps_stay_between_zero_and_one() -> void:
 
 func test_run_cap_steps_through_the_allowed_lengths() -> void:
 	var c := BoothConfig.new()
-	c.step_run_cap(1)
+	for i in 3:
+		c.step_run_cap(1)
 	assert_float(c.run_cap).is_equal(150.0)
 	for i in 5:
 		c.step_run_cap(-1)
@@ -68,7 +69,7 @@ func test_file_round_trips() -> void:
 
 
 func test_missing_or_broken_file_gives_defaults() -> void:
-	assert_float(BoothConfig.load_from("user://no_such_booth.cfg").run_cap).is_equal(150.0)
+	assert_float(BoothConfig.load_from("user://no_such_booth.cfg").run_cap).is_equal(90.0)
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	f.store_string("this is not [a config")
 	f.close()
@@ -85,7 +86,7 @@ func test_bad_values_are_pulled_back_into_range() -> void:
 	f.save(PATH)
 	var c := BoothConfig.load_from(PATH)
 	assert_float(c.volume).is_equal(1.0)
-	assert_float(c.run_cap).is_equal(150.0)
+	assert_float(c.run_cap).is_equal(90.0)
 	assert_bool(c.music).is_true()
 	assert_int(c.screen).is_equal(0)
 	assert_bool(c.fullscreen).is_true()
