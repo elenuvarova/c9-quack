@@ -107,7 +107,9 @@ extends Resource
 @export var result_lock: float = 1.0
 ## Maximum time the leaderboard is shown.
 @export var board_time: float = 6.0
-## How often the attract screen offers its inline leaderboard.
-@export var attract_board_every: float = 12.0
-## How long the inline leaderboard stays visible on attract.
+## Attract: seconds of the title over the bot's run.
+@export var attract_title_time: float = 7.0
+## Attract: seconds of the bot's run on its own, so passers-by see a charged quack.
+@export var attract_demo_time: float = 8.0
+## Attract: seconds of the inline leaderboard (skipped when there is none to show).
 @export var attract_board_time: float = 5.0

@@ -111,6 +111,13 @@ func test_attract_view_gets_the_scores_for_its_inline_board() -> void:
 	assert_object(view.get("scores")).is_same(m.scores)
 
 
+func test_attract_demo_is_played_by_the_hero_bot_and_shown_to_the_view() -> void:
+	var m := _main()
+	assert_bool(m.get("_attract_bot") is HeroBot).is_true()
+	var view := m.get("_view") as Attract
+	assert_object(view.run_source.call()).is_same(m.arena.run)
+
+
 func test_dev_runs_keep_the_board_inline_and_feed_it_the_live_score() -> void:
 	var m := _main()
 	assert_bool(m.board.window_allowed).is_false()

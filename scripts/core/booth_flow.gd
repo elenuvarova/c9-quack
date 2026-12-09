@@ -3,6 +3,9 @@ extends RefCounted
 ## Screen order and timing, kept independent from the scene tree.
 
 enum Screen { ATTRACT, PLAY, RESULT, NAME, BOARD }
+## What the attract screen shows: the title over the bot's run, the bot's run
+## on its own (so a queue sees a real quack), or the leaderboard.
+enum AttractPhase { TITLE, DEMO, BOARD }
 
 signal screen_changed(screen: Screen)
 signal name_confirmed(name: String, score: int)
@@ -62,15 +65,26 @@ func tick(dt: float, input: Dictionary) -> void:
 				to_attract()
 
 
-## True while the attract screen should show the leaderboard instead of the
-## title: the last attract_board_time seconds of every attract_board_every.
-## A board with nothing today is never shown (scores.json keeps earlier
-## days); the title says more to a queue.
+## Attract cycles title (attract_title_time), demo (attract_demo_time), then
+## the leaderboard (attract_board_time). A board with nothing today is never
+## shown (scores.json keeps earlier days), nor one that has its own window:
+## then the cycle is title and demo only.
+func attract_phase(today_start := 0) -> AttractPhase:
+	var title := _tuning.attract_title_time
+	var demo := _tuning.attract_demo_time
+	var with_board := inline_board and _table.any_since(today_start)
+	var cycle := title + demo + (_tuning.attract_board_time if with_board else 0.0)
+	var t := fmod(screen_time + _EPS, maxf(cycle, _EPS))
+	if t < title:
+		return AttractPhase.TITLE
+	if t < title + demo:
+		return AttractPhase.DEMO
+	return AttractPhase.BOARD
+
+
+## True while the attract screen shows the leaderboard instead of the title.
 func attract_board_visible(today_start := 0) -> bool:
-	if screen != Screen.ATTRACT or not inline_board or not _table.any_since(today_start):
-		return false
-	var every := maxf(_tuning.attract_board_every, _EPS)
-	return fmod(screen_time, every) + _EPS >= every - _tuning.attract_board_time
+	return screen == Screen.ATTRACT and attract_phase(today_start) == AttractPhase.BOARD
 
 
 func run_finished(score: int, cause: StringName, today_start: int) -> void:

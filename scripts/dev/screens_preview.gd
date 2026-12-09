@@ -27,14 +27,14 @@ func _ready() -> void:
 			_start_arena()
 			return Attract.new(),
 		func() -> Node2D:
-			# Attract in its leaderboard slot: 8 s into the 12 s cycle.
+			# Attract in its leaderboard slot: 16 s into the 20 s cycle.
 			_start_arena()
 			var scores := Scores.new()
 			scores.table = table
 			var v := Attract.new()
 			v.scores = scores
 			v.flow = BoothFlow.new(Tuning.new(), table)
-			v.flow.screen_time = 8.0
+			v.flow.screen_time = 16.0
 			return v,
 		func() -> Node2D:
 			var v := ResultLogbook.new()

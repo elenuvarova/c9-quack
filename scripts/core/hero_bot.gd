@@ -1,6 +1,6 @@
 class_name HeroBot
 extends DuckBot
-## A showier player for video takes. DuckBot only taps, so its footage never
+## A showier player for the attract demo and video takes. DuckBot only taps, so its footage never
 ## shows a charged quack; HeroBot stands still and charges when several bugs
 ## are on their way, and lets go when the wave would catch the most of them.
 ## It plays the same rules through the same Run, so its takes are real runs.

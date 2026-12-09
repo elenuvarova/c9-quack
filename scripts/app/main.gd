@@ -12,8 +12,9 @@ const OPERATOR_HOLD := 2.0
 var input_source: Callable = Controls.read
 ## Plays the player's part in --demo and the soak test.
 var _player_bot: DuckBot
-## Plays the run behind the attract screen.
-var _attract_bot := DuckBot.new()
+## Plays the run behind the attract screen; HeroBot charges big quacks, so the
+## demo shows the game's main move, not just taps.
+var _attract_bot: DuckBot = HeroBot.new()
 
 var scores: Scores
 var flow: BoothFlow
@@ -326,6 +327,7 @@ func _show_screen(next: BoothFlow.Screen) -> void:
 			var attract := Attract.new()
 			attract.flow = flow
 			attract.scores = scores
+			attract.run_source = func() -> Run: return arena.run if is_instance_valid(arena) else null
 			_set_view(attract)
 		BoothFlow.Screen.PLAY:
 			_last_run = null

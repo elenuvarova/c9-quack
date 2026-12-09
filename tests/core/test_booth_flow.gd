@@ -109,26 +109,40 @@ func _attract_at(flow: BoothFlow, seconds: float) -> bool:
 	return flow.attract_board_visible()
 
 
-func test_attract_shows_the_board_for_the_last_five_of_every_twelve_seconds() -> void:
+func _phase_at(flow: BoothFlow, seconds: float) -> BoothFlow.AttractPhase:
+	flow.screen_time = 0.0
+	flow.tick(seconds, _flow_input())
+	return flow.attract_phase()
+
+
+func test_attract_cycles_title_seven_demo_eight_board_five() -> void:
 	var flow := _flow_with_score()
-	assert_bool(_attract_at(flow, 0.0)).is_false()
-	assert_bool(_attract_at(flow, 6.9)).is_false()
-	assert_bool(_attract_at(flow, 7.1)).is_true()
-	assert_bool(_attract_at(flow, 11.9)).is_true()
-	assert_bool(_attract_at(flow, 12.1)).is_false()
-	assert_bool(_attract_at(flow, 19.1)).is_true()
+	assert_int(_phase_at(flow, 0.0)).is_equal(BoothFlow.AttractPhase.TITLE)
+	assert_int(_phase_at(flow, 6.9)).is_equal(BoothFlow.AttractPhase.TITLE)
+	assert_int(_phase_at(flow, 7.1)).is_equal(BoothFlow.AttractPhase.DEMO)
+	assert_int(_phase_at(flow, 14.9)).is_equal(BoothFlow.AttractPhase.DEMO)
+	assert_int(_phase_at(flow, 15.1)).is_equal(BoothFlow.AttractPhase.BOARD)
+	assert_int(_phase_at(flow, 19.9)).is_equal(BoothFlow.AttractPhase.BOARD)
+	assert_int(_phase_at(flow, 20.1)).is_equal(BoothFlow.AttractPhase.TITLE)
+	assert_int(_phase_at(flow, 27.1)).is_equal(BoothFlow.AttractPhase.DEMO)
+	assert_bool(_attract_at(flow, 15.1)).is_true()
+	assert_bool(_attract_at(flow, 7.1)).is_false()
 
 
 func test_attract_never_shows_an_empty_board() -> void:
 	var flow := _flow()
-	assert_bool(_attract_at(flow, 7.1)).is_false()
-	assert_bool(_attract_at(flow, 19.1)).is_false()
+	assert_bool(_attract_at(flow, 15.1)).is_false()
+	# Without a board the cycle is title and demo only.
+	assert_int(_phase_at(flow, 7.1)).is_equal(BoothFlow.AttractPhase.DEMO)
+	assert_int(_phase_at(flow, 15.1)).is_equal(BoothFlow.AttractPhase.TITLE)
+	assert_int(_phase_at(flow, 22.1)).is_equal(BoothFlow.AttractPhase.DEMO)
 
 
 func test_attract_board_is_off_when_the_board_has_its_own_window() -> void:
 	var flow := _flow_with_score()
 	flow.inline_board = false
-	assert_bool(_attract_at(flow, 7.1)).is_false()
+	assert_bool(_attract_at(flow, 15.1)).is_false()
+	assert_int(_phase_at(flow, 15.1)).is_equal(BoothFlow.AttractPhase.TITLE)
 
 
 func test_attract_board_is_only_for_attract() -> void:
@@ -141,7 +155,7 @@ func test_attract_board_is_only_for_attract() -> void:
 
 func test_button_starts_play_while_the_attract_board_is_showing() -> void:
 	var flow := _flow_with_score()
-	flow.tick(8.0, _flow_input())
+	flow.tick(16.0, _flow_input())
 	assert_bool(flow.attract_board_visible()).is_true()
 	flow.tick(DT, _flow_input(true))
 	assert_int(flow.screen).is_equal(BoothFlow.Screen.PLAY)
@@ -150,6 +164,6 @@ func test_button_starts_play_while_the_attract_board_is_showing() -> void:
 func test_attract_board_waits_for_todays_first_score() -> void:
 	# scores.json keeps yesterday's rows; a new booth day must not show an empty board.
 	var flow := _flow_with_score() # one row at unix time 100
-	flow.tick(8.0, _flow_input())
+	flow.tick(16.0, _flow_input())
 	assert_bool(flow.attract_board_visible(1000)).is_false()
 	assert_bool(flow.attract_board_visible(50)).is_true()
