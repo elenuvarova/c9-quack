@@ -1,8 +1,8 @@
 class_name DuckBot
 extends RefCounted
 ## A calm player for the attract screen, demo recordings and the soak test.
-## It walks towards bugs, quacks only when one flies close, walks over
-## knocked bugs to eat them and steps away from cursors and features.
+## It walks into bugs to eat them, quacks now and then when one flies close
+## (a knocked bug stays put), and steps away from cursors and features.
 ## Without a run (menus) it taps the button about once a second.
 
 ## Quack when an airborne bug is this close (px), a little inside a tap.
@@ -59,7 +59,7 @@ func _move(run: Run) -> Vector2:
 	return move.normalized() if move.length() > 0.05 else Vector2.ZERO
 
 
-## Knocked bugs first (they are food now), else the nearest flying bug.
+## The nearest bug, knocked ones counted as half as far (they stay put).
 func _target(run: Run) -> DrifterState:
 	var best: DrifterState = null
 	var best_score := INF
@@ -78,7 +78,7 @@ func _is_hazard(d: DrifterState) -> bool:
 		DrifterState.Kind.CURSOR:
 			return d.warn_left <= 0.0
 		DrifterState.Kind.FEATURE:
-			return d.is_knocked_down()
+			return true
 		DrifterState.Kind.NOTIFICATION:
 			return true
 	return false

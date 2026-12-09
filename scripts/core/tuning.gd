@@ -85,7 +85,7 @@ extends Resource
 @export var bump_speed: float = 120.0
 
 @export_group("Rules")
-## Seconds a knocked-down bug or feature lies on its back.
+## Seconds a knocked-down bug lies on its back.
 @export var stun_time: float = 2.5
 ## Hitbox of hazards as a share of their radius (forgiving).
 @export var hazard_hit_scale: float = 0.8
@@ -99,9 +99,6 @@ extends Resource
 @export var idle_limit: float = 20.0
 ## Drifters this far outside the field are removed.
 @export var despawn_margin: float = 24.0
-## Playtest switch: the quack eats everything in its wave at once (bugs and
-## features), instead of knocking things down to be walked over.
-@export var quack_eats: bool = false
 
 @export_group("Booth")
 ## Seconds before a quiet name-entry screen accepts the letters currently shown.

@@ -27,7 +27,7 @@ var stun_left := 0.0
 var warn_left := 0.0
 
 
-## Bugs and features fly until a quack knocks them down. Cursors and
+## Bugs and features fly; a quack knocks bugs down for a while. Cursors and
 ## notifications are on the ground all the time.
 func is_airborne() -> bool:
 	return (kind == Kind.BUG or kind == Kind.FEATURE) and stun_left <= 0.0

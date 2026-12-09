@@ -1,6 +1,6 @@
 # Quack: game design
 
-A rubber duck walks around a code editor eating bugs. Quack to knock them down, waddle over to eat them, keep the build green. One screen, arrows plus one button, about a minute and a half per run.
+A rubber duck walks around a code editor eating bugs. Walk into a bug to eat it, dodge the rest, keep the build green; quack to stop a swarm for a combo. One screen, arrows plus one button, about a minute and a half per run.
 
 The duck is a deadpan programmer: glasses and a hoodie, seen from the side like a bath duck, facing where it walks. Bugs have four looks: beetle, red squiggle, `NULL`, and a missing semicolon. Their look does not change size, speed, or points. The first bug and every bug in the first 8 seconds are beetles; later looks use the weights in `data/tuning.tres` (55 / 15 / 15 / 15). The current drawn shapes are a temporary grey box, not final art; Elena will draw the final sprites after choosing the art direction.
 
@@ -12,15 +12,15 @@ The structure comes from **ConSumo**, an arcade cabinet inside Rockstar's *Bully
 
 We borrow only that structure. No sumo, no food, no names, art or sounds from Bully.
 
-What Quack adds: the quack button (knock things down before you can eat them) and a hard cap on run length, because the booth rules ask for sessions under three minutes.
+Eating works as in ConSumo: by touch. What Quack adds: the quack button (an optional combo move, see below) and a hard cap on run length, because the booth rules ask for sessions under three minutes.
 
 ## Cast
 
 | ConSumo | Quack | Rule |
 |---|---|---|
 | Sumo wrestler | **Rubber duck** | Walks in 8 directions over the code. Cannot leave the screen |
-| Fresh food | **Bugs**, three sizes | Flies over the code. Cannot be eaten while flying; look does not affect the rules |
-| Rotten food | **Butterfly ("it's not a bug, it's a feature")** | Also flies. Harmless unless knocked down and stepped on |
+| Fresh food | **Bugs**, three sizes | Flies over the code. Eaten on touch; look does not affect the rules |
+| Rotten food | **Butterfly ("it's not a bug, it's a feature")** | Also flies. Touching one costs 3 build points; on an empty bar, a life ("BUILD FAILED") |
 | Puffer fish | **Mouse cursor** | Crawls across the code. Sharp: the duck pops and loses a life |
 | Other wrestlers | **"Got a minute?" notification** | Bumps the duck away for half a second and cancels a charging quack; a button held or pressed during the push starts a fresh charge when it ends |
 | Weight gauge | **Build bar** | Full: "BUILD PASSED", the duck gets bigger, the bar starts over |
@@ -28,15 +28,13 @@ What Quack adds: the quack button (knock things down before you can eat them) an
 
 ## The quack
 
-Bugs fly; the duck walks on the ground. A quack knocks everything airborne inside the wave down onto the code. A knocked bug of any look lies on its back kicking its six legs for 2.5 s, then flies off again at its old speed. The duck walks over and eats it.
+Until 9 Dec bugs could only be eaten after a quack knocked them down. A tester said the button press per bug was tiring, and ConSumo has no button at all, so since 9 Dec the duck eats by touch and the quack is optional. It knocks the bugs inside the wave down onto the code: a knocked bug lies on its back kicking its six legs for 2.5 s, then flies off again at its old speed. The quack does nothing to features, cursors or notifications, so it never makes a run last longer.
 
 - Tap: wave radius 22 px.
 - Hold up to 1 s: radius grows to 64 px.
 - While charging, the duck puffs up and stands still.
 - Hold 0.6 s past full: a sad squeak, radius 22 px.
 - 0.25 s cooldown between quacks.
-
-The risk: a big quack knocks down butterflies too. They lie among the bugs, and stepping on one costs 3 build points. On an empty build bar it costs a life ("BUILD FAILED").
 
 **Combo:** knock 3 or more bugs with one quack and eat all of them before they wake: bonus equal to their number, "TRIPLE FIX".
 

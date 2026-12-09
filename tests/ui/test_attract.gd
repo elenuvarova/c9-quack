@@ -1,12 +1,12 @@
 extends GdUnitTestSuite
 ## The attract demo explains what the bot is doing, so a passer-by learns the
-## quack from watching: hold, let go, walk over the bugs.
+## quack from watching: hold, let go, grab the frozen bugs.
 
 
 func test_demo_caption_follows_the_quack() -> void:
 	assert_str(Attract.demo_caption(true, INF)).contains("hold")
 	assert_str(Attract.demo_caption(false, 0.2)).contains("let go")
-	assert_str(Attract.demo_caption(false, 1.5)).contains("walk over")
+	assert_str(Attract.demo_caption(false, 1.5)).contains("COMBO")
 	assert_str(Attract.demo_caption(false, 5.0)).contains("arrows")
 
 
@@ -24,7 +24,7 @@ func test_demo_caption_times_the_quack_by_the_run_clock() -> void:
 	for i in 120:
 		r.step(1.0 / 60.0, Vector2.ZERO, false)
 	a.track(r)
-	assert_str(a.caption()).contains("walk over")
+	assert_str(a.caption()).contains("COMBO")
 	a.free()
 
 

@@ -71,12 +71,33 @@ func test_duck_stands_still_while_charging() -> void:
 	assert_vector(r.duck_pos).is_equal(start)
 
 
-func test_flying_bug_over_the_duck_is_not_eaten() -> void:
+## ConSumo rule: food is eaten by touch, flying or not.
+func test_walking_into_a_flying_bug_eats_it() -> void:
 	var r := _run()
-	_add(r, DrifterState.Kind.BUG, r.duck_pos)
-	_wait(r, 0.2)
-	assert_int(r.drifters.size()).is_equal(1)
-	assert_int(r.score).is_equal(0)
+	var bug := _add(r, DrifterState.Kind.BUG, r.duck_pos + Vector2(30, 0))
+	bug.value = 2
+	_wait(r, 0.4, Vector2.RIGHT)
+	assert_int(r.score).is_equal(2)
+	assert_bool(r.drifters.has(bug)).is_false()
+
+
+func test_a_flying_feature_touching_the_duck_drains_the_build() -> void:
+	var r := _run()
+	r.gauge.add(5)
+	_add(r, DrifterState.Kind.FEATURE, r.duck_pos)
+	r.step(DT, Vector2.ZERO, false)
+	assert_int(r.gauge.points).is_equal(2)
+	assert_int(r.lives).is_equal(3)
+
+
+func test_the_quack_leaves_hazards_alone() -> void:
+	var r := _run()
+	var feature := _add(r, DrifterState.Kind.FEATURE, r.duck_pos + Vector2(20, 0), Vector2(10, 0))
+	var cursor := _add(r, DrifterState.Kind.CURSOR, r.duck_pos + Vector2(-20, 0), Vector2(-10, 0))
+	_quack(r)
+	assert_bool(feature.is_knocked_down()).is_false()
+	assert_vector(feature.vel).is_equal(Vector2(10, 0))
+	assert_vector(cursor.vel).is_equal(Vector2(-10, 0))
 
 
 func test_quack_knocks_a_bug_down_and_it_flies_on_later() -> void:
@@ -101,13 +122,13 @@ func test_quack_misses_what_is_outside_the_wave() -> void:
 
 func test_quack_signal_reports_what_it_knocked() -> void:
 	var r := _run()
-	_add(r, DrifterState.Kind.BUG, r.duck_pos + Vector2(10, 0))
-	_add(r, DrifterState.Kind.FEATURE, r.duck_pos + Vector2(-10, 0))
+	_add(r, DrifterState.Kind.BUG, r.duck_pos + Vector2(18, 0))
+	_add(r, DrifterState.Kind.FEATURE, r.duck_pos + Vector2(-20, 0))
 	var seen := []
 	r.quacked.connect(func(pos: Vector2, radius: float, knocked: int) -> void: seen.append([radius, knocked]))
 	_quack(r)
 	assert_float(seen[0][0]).is_greater_equal(22.0)
-	assert_int(seen[0][1]).is_equal(2)
+	assert_int(seen[0][1]).is_equal(1) # the bug; the feature flies on
 
 
 func test_walking_onto_a_knocked_bug_eats_it() -> void:
@@ -124,8 +145,8 @@ func test_walking_onto_a_knocked_bug_eats_it() -> void:
 func test_stepping_on_a_feature_drains_the_build() -> void:
 	var r := _run()
 	r.gauge.add(5)
-	_add(r, DrifterState.Kind.FEATURE, r.duck_pos)
-	_quack(r)
+	_add(r, DrifterState.Kind.FEATURE, r.duck_pos + Vector2(30, 0))
+	_wait(r, 0.4, Vector2.RIGHT)
 	assert_int(r.gauge.points).is_equal(2)
 	assert_int(r.lives).is_equal(3)
 
@@ -135,7 +156,7 @@ func test_feature_on_an_empty_build_costs_a_life() -> void:
 	var causes := []
 	r.life_lost.connect(func(cause: StringName) -> void: causes.append(cause))
 	_add(r, DrifterState.Kind.FEATURE, r.duck_pos)
-	_quack(r)
+	r.step(DT, Vector2.ZERO, false)
 	assert_int(r.lives).is_equal(2)
 	assert_array(causes).is_equal([&"build_failed"])
 
@@ -231,13 +252,20 @@ func test_full_build_levels_up_and_grows_the_duck() -> void:
 	assert_float(r.duck_radius()).is_greater(small)
 
 
+## Bugs just inside the wave but out of the duck's reach, so the quack, not
+## a touch, gets them first.
+func _knock_group(r: Run, count: int) -> void:
+	for i in count:
+		_add(r, DrifterState.Kind.BUG, r.duck_pos + Vector2(18, i * 2 - 2))
+	_quack(r)
+
+
 func test_three_bugs_from_one_quack_make_a_combo() -> void:
 	var r := _run()
 	var combos := []
 	r.combo.connect(func(n: int) -> void: combos.append(n))
-	for i in 3:
-		_add(r, DrifterState.Kind.BUG, r.duck_pos)
-	_quack(r)
+	_knock_group(r, 3)
+	_wait(r, 0.4, Vector2.RIGHT)
 	assert_array(combos).is_equal([3])
 	assert_int(r.score).is_equal(6)
 
@@ -246,9 +274,8 @@ func test_two_bugs_are_not_a_combo() -> void:
 	var r := _run()
 	var combos := []
 	r.combo.connect(func(n: int) -> void: combos.append(n))
-	for i in 2:
-		_add(r, DrifterState.Kind.BUG, r.duck_pos)
-	_quack(r)
+	_knock_group(r, 2)
+	_wait(r, 0.4, Vector2.RIGHT)
 	assert_array(combos).is_empty()
 	assert_int(r.score).is_equal(2)
 
@@ -257,13 +284,15 @@ func test_combo_breaks_if_one_bug_wakes_first() -> void:
 	var r := _run()
 	var combos := []
 	r.combo.connect(func(n: int) -> void: combos.append(n))
-	_add(r, DrifterState.Kind.BUG, r.duck_pos)
-	var below := _add(r, DrifterState.Kind.BUG, r.duck_pos + Vector2(0, 15))
-	var above := _add(r, DrifterState.Kind.BUG, r.duck_pos + Vector2(0, -15))
+	var first := _add(r, DrifterState.Kind.BUG, r.duck_pos + Vector2(18, 0))
+	var below := _add(r, DrifterState.Kind.BUG, r.duck_pos + Vector2(0, 20))
+	var above := _add(r, DrifterState.Kind.BUG, r.duck_pos + Vector2(0, -20))
 	_quack(r)
-	_wait(r, 2.6) # the two out of reach wake up; only the first got eaten
-	below.knock_down(5.0)
-	above.knock_down(5.0)
+	_wait(r, 0.4, Vector2.RIGHT) # eats the first
+	assert_bool(r.drifters.has(first)).is_false()
+	_wait(r, 2.4) # the other two wake up before the duck gets to them
+	assert_bool(below.is_airborne() and above.is_airborne()).is_true()
+	_wait(r, 0.4, Vector2.LEFT)
 	_wait(r, 0.6, Vector2.UP)
 	_wait(r, 1.0, Vector2.DOWN)
 	assert_bool(r.drifters.has(below) or r.drifters.has(above)).is_false()
@@ -323,29 +352,6 @@ func test_spawning_brings_drifters_in() -> void:
 	var r := Run.new(Tuning.new(), 5)
 	_wait(r, 3.0, Vector2.RIGHT)
 	assert_int(r.drifters.size()).is_greater(0)
-
-
-func test_quack_eats_switch_eats_bugs_in_the_wave_at_once() -> void:
-	var t := Tuning.new()
-	t.quack_eats = true
-	var r := Run.new(t, 1)
-	r.spawning = false
-	var bug := _add(r, DrifterState.Kind.BUG, r.duck_pos + Vector2(18, 0))
-	bug.value = 2
-	_quack(r)
-	assert_int(r.score).is_equal(2)
-	assert_bool(r.drifters.has(bug)).is_false()
-
-
-func test_quack_eats_switch_also_swallows_features() -> void:
-	var t := Tuning.new()
-	t.quack_eats = true
-	var r := Run.new(t, 1)
-	r.spawning = false
-	r.gauge.add(5)
-	_add(r, DrifterState.Kind.FEATURE, r.duck_pos + Vector2(18, 0))
-	_quack(r)
-	assert_int(r.gauge.points).is_equal(2)
 
 
 func test_run_records_eaten_bug_looks_and_sizes_in_order() -> void:

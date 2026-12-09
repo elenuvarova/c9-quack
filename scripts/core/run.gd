@@ -126,21 +126,13 @@ func _handle_quack(dt: float, held: bool) -> void:
 func _quack(radius: float) -> void:
 	var knocked := 0
 	var bugs: Array[DrifterState] = []
-	for d in drifters.duplicate():
-		if d.is_airborne() and duck_pos.distance_to(d.pos) <= radius + d.radius:
-			if tuning.quack_eats:
-				knocked += 1
-				if d.kind == DrifterState.Kind.BUG:
-					_eat_bug(d)
-				else:
-					_eat_feature(d)
-				if is_over:
-					break
-				continue
+	# Only bugs fall: they lie still and three eaten together make a combo.
+	# Hazards ignore the quack, so it never makes a run last longer.
+	for d in drifters:
+		if d.kind == DrifterState.Kind.BUG and d.is_airborne() and duck_pos.distance_to(d.pos) <= radius + d.radius:
 			d.knock_down(tuning.stun_time)
 			knocked += 1
-			if d.kind == DrifterState.Kind.BUG:
-				bugs.append(d)
+			bugs.append(d)
 	if bugs.size() >= tuning.combo_min:
 		_groups.append({"bugs": bugs, "eaten": 0})
 	quacked.emit(duck_pos, radius, knocked)
@@ -179,10 +171,10 @@ func _collide() -> void:
 			return
 		match d.kind:
 			DrifterState.Kind.BUG:
-				if d.is_knocked_down() and _touches(d, tuning.food_hit_scale):
+				if _touches(d, tuning.food_hit_scale):
 					_eat_bug(d)
 			DrifterState.Kind.FEATURE:
-				if d.is_knocked_down() and grace_left <= 0.0 and _hurts(d):
+				if grace_left <= 0.0 and _hurts(d):
 					_eat_feature(d)
 			DrifterState.Kind.CURSOR:
 				if d.warn_left <= 0.0 and grace_left <= 0.0 and _hurts(d):

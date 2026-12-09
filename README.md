@@ -1,6 +1,6 @@
 # Quack
 
-A rubber duck that finally fixes the bugs itself. Walk around the code, quack to knock the bugs down, eat them, keep the build green.
+A rubber duck that finally fixes the bugs itself. Walk into the bugs to eat them, dodge features and cursors, quack a swarm for a combo, keep the build green.
 
 A booth mini-game for the Cloud9 × JetBrains "Sky's The Limit" hackathon (Category 3: event mini-game). Full design: [docs/design.md](docs/design.md). Where the work stands: [docs/handoff.md](docs/handoff.md).
 
