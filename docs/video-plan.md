@@ -48,6 +48,10 @@ The ten takes of cut v0 (`~/Movies/Quack video/footage/`):
 | 09-workday | 267 | 8880 | 720 | 18:00, workday over, the build log |
 | 10-late | 15 | 6000 | 1200 | the level-6 duck, a notification bump |
 
+**Cut v0.1 (9 Dec, morning):** the BUILD FAILED cut of the rush now comes from 05-rush-b at 9.78 s (in 07-buildfail a level-up, a feature and a lost life land on one frame, so BUILD PASSED, BUILD FAILED and THAT WAS A FEATURE overlapped); the finale uses 02-basics at 3.35 s and 08-nolives at 0.40 s instead; the caption over the leaderboard is gone (it covered "all-time best"); "how it was made" has no empty beats (sprites and terminal lines come in sooner); counters read 57 commits, 218 tests, 3847 lines in `scripts/`; loudness is −14 LUFS (two-pass loudnorm). File: `renders/quack-v0.1.mp4`.
+
+**Voice:** recommended for the final cut, not v0. The cut works silently, but a short dry voice-over helps most in "how it was made", which judges score twice (Presentation, and Technological Implementation for the JetBrains tools). Record the script below in January on the final cut; render both versions and pick by ear.
+
 **Still to do for the final cut (8–11 Jan):** reshoot the takes on the final build; replace the Junie and Air stand-ins with real screen recordings (Junie solving a task in Rider; Claude in Air sending a sprite from PixelLab into the project); film the real booth with two monitors and a player's hands; optional voice-over (script below); burn the captions into the YouTube upload as they are.
 
 ## Voice-over script (optional, about 2 minutes)
