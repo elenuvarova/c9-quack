@@ -11,6 +11,56 @@ Up to 3 minutes. Judges may score from the video alone, without running the game
 
 **Leave out:** long settings tours, scrolling through all the code, talk about credits. Judges care what the tools did for the game, not how they are set up.
 
+## Cut v0 (9 Dec 2026)
+
+A first full cut, 2:29, built in After Effects through Atom. Project and footage live outside the repo in `~/Movies/Quack video/` (`quack-video.aep`; build scripts in `Atom/`; renders in `renders/`). It works with the sound off: every instruction is a `// comment` typed on screen, and nothing depends on a voice.
+
+| Time | Part | On screen |
+|---|---|---|
+| 0:00–0:03 | Cold open | A real run, the camera close on the duck; it charges and quacks four bugs down; the frame freezes and the music starts on that hit |
+| 0:03–0:10 | Title | QUACK drops in letter by letter on the beat; the duck lands on the title and quacks; "fix the build before 18:00" types on |
+| 0:10–0:30 | How to play | walk, quack, eat, the BUILD bar, BUILD PASSED and the duck growing, more bugs each level, TRIPLE FIX |
+| 0:30–0:49 | The rush | One cut per bar: features, cursors, BUILD FAILED, "got a min?", the level-6 duck, the last life |
+| 0:49–1:11 | The booth | 18:00 workday over, the build log, signing the commit, today's board, the second monitor |
+| 1:11–2:05 | How it was made | Rider on `Run.step()`, run from the IDE, Junie's nine commits as its real `git log`, the PixelLab cast, tests and the soak, counters |
+| 2:05–2:15 | Finale | Best moments, two beats each, then a zoom out to the whole field |
+| 2:15–2:29 | End card | QUACK, quack.ontwrpn.com, the tools, "18:00. WORKDAY OVER" |
+
+**Style rules:** everything lives inside the code editor (the game's colours, Press Start 2P and monogram); one transition, the quack iris; cuts on the music's beat (141.5 BPM, beat 0.424 s); game pixels stay square (footage at exactly 200 % on the 4K master, nearest-neighbour); only real footage and real numbers from the repo; no logos.
+
+**Game footage is filmed from real seeded runs, so it can be reshot on the final build with one command each:**
+
+1. `godot --headless --path . -s res://tools/find_takes.gd -- 300` plays 300 seeds with `HeroBot` (it charges big quacks; `DuckBot` only taps) through the real `Arena` and prints every combo, level-up, feature, pop and big quack with its frame.
+2. `tools/record_take.sh <seed> <first frame> <frames> <dir>` plays that run, fast-forwards silently to the first frame, and saves lossless 1920×1080 PNGs at 60 fps with the window minimised, plus `take.wav` (the logged sound effects, mixed by `tools/mix_take_sound.py`) and `duck.csv` (the duck's position each frame, which drives the video's camera).
+
+The ten takes of cut v0 (`~/Movies/Quack video/footage/`):
+
+| Take | Seed | First frame | Frames | Moments |
+|---|---|---|---|---|
+| 01-open | 55 | 150 | 480 | big quack knocks 4 at 3.28 s, 4x FIX |
+| 02-basics | 97 | 0 | 900 | first big quack, TRIPLE FIX, BUILD PASSED at 12.0 s |
+| 03-levelup | 63 | 840 | 720 | level-ups 2 and 3, three combos |
+| 04-rush-a | 139 | 2600 | 660 | combos, two features |
+| 05-rush-b | 136 | 480 | 660 | combos, a feature, BUILD FAILED |
+| 06-pop | 7 | 5520 | 360 | a cursor pops the duck |
+| 07-buildfail | 13 | 4560 | 360 | a 5-bug quack, BUILD FAILED, a pop |
+| 08-nolives | 130 | 2960 | 900 | the last two lives, NO LIVES LEFT |
+| 09-workday | 267 | 8880 | 720 | 18:00, workday over, the build log |
+| 10-late | 15 | 6000 | 1200 | the level-6 duck, a notification bump |
+
+**Still to do for the final cut (8–11 Jan):** reshoot the takes on the final build; replace the Junie and Air stand-ins with real screen recordings (Junie solving a task in Rider; Claude in Air sending a sprite from PixelLab into the project); film the real booth with two monitors and a player's hands; optional voice-over (script below); burn the captions into the YouTube upload as they are.
+
+## Voice-over script (optional, about 2 minutes)
+
+Written for the v0 cut; each line fits its part. Read it calmly, a little dry; the jokes are in the picture.
+
+- **0:03–0:10 (title):** "This is Quack: a rubber duck that finally fixes the bugs itself."
+- **0:10–0:30 (how to play):** "Arrows to walk. Hold the button, let go, and the quack knocks the bugs down. Walk over them to eat. Every bug fills the build bar, and when it's full, the build passes and the duck grows."
+- **0:30–0:49 (the rush):** "Then it gets busy. Don't eat the features. Mouse cursors pop ducks. And 'got a minute?' always comes at the worst time."
+- **0:49–1:11 (the booth):** "It's made for an event booth. One button, two and a half minutes, then your bugs are taped into the build log and you sign the commit. A second screen shows today's leaderboard, so the queue plays along. No Wi-Fi needed."
+- **1:11–2:05 (how it was made):** "I built it in JetBrains Rider with Godot. The whole game is one class, so it's tested without a screen. Junie took whole tasks from my plan: the leaderboard, the playtest report. Claude, inside JetBrains Air, drew and animated the cast in PixelLab, and I picked every one. Two hundred tests and a thousand-run soak keep the booth alive all day."
+- **2:05–2:29 (end):** "Quack. Play it now at quack dot ontwrpn dot com."
+
 ## Record as you go
 
 Capture 10–30 s screen clips whenever something interesting happens, so the "how it was made" part is assembled from real moments, not staged afterwards. Keep them in one folder outside the repo and list them below.
