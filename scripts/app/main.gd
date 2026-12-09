@@ -345,6 +345,7 @@ func _show_screen(next: BoothFlow.Screen) -> void:
 				logbook.eaten = _last_run.eaten.duplicate(true)
 			logbook.score = flow.last_score
 			logbook.cause = flow.last_cause
+			logbook.flow = flow
 			_set_view(logbook)
 		BoothFlow.Screen.NAME:
 			_clear_arena()

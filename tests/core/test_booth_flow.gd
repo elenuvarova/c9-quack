@@ -70,8 +70,9 @@ func test_name_confirmation_emits_and_moves_to_board() -> void:
 	flow.tick(6.1, _flow_input())
 	var confirmed := []
 	flow.name_confirmed.connect(func(name: String, score: int) -> void: confirmed.append([name, score]))
-	flow.tick(DT, _flow_input())
-	flow.tick(DT, _flow_input(true))
+	for i in 3: # the button walks the three letters, then saves
+		flow.tick(DT, _flow_input())
+		flow.tick(DT, _flow_input(true))
 	assert_int(flow.screen).is_equal(BoothFlow.Screen.BOARD)
 	assert_array(confirmed).is_equal([["AAA", 50]])
 
@@ -182,3 +183,12 @@ func test_attract_board_waits_for_todays_first_score() -> void:
 	flow.tick(16.0, _flow_input())
 	assert_bool(flow.attract_board_visible(1000)).is_false()
 	assert_bool(flow.attract_board_visible(50)).is_true()
+
+
+func test_result_takes_the_button_only_after_its_lock() -> void:
+	var flow := _flow()
+	_start(flow)
+	flow.run_finished(50, &"no_lives", 100)
+	assert_bool(flow.result_takes_press()).is_false()
+	flow.tick(1.05, _flow_input())
+	assert_bool(flow.result_takes_press()).is_true()

@@ -87,6 +87,12 @@ func attract_board_visible(today_start := 0) -> bool:
 	return screen == Screen.ATTRACT and attract_phase(today_start) == AttractPhase.BOARD
 
 
+## True once the result screen takes the button (it ignores it for result_lock
+## seconds, so a press meant for the game does not skip the score).
+func result_takes_press() -> bool:
+	return screen == Screen.RESULT and screen_time + _EPS >= _tuning.result_lock
+
+
 ## Whole seconds before a quiet name screen saves the letters shown; 0 elsewhere.
 func name_seconds_left() -> int:
 	if screen != Screen.NAME:

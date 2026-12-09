@@ -152,3 +152,13 @@ func test_a_quack_that_knocks_bugs_shakes() -> void:
 		arena._physics_process(DT)
 		moved = moved or arena.position != Vector2.ZERO
 	assert_bool(moved).is_true()
+
+
+func test_score_words_clear_the_duck_at_every_size() -> void:
+	var r := Run.new(Tuning.new(), 1)
+	r.duck_pos = Vector2(160, 100)
+	var small := Arena.above_duck(r, 2.0)
+	r.duck_size = 3
+	var big := Arena.above_duck(r, 2.0)
+	assert_float(small.y).is_less(r.duck_pos.y - 12.0)
+	assert_float(big.y).is_less(small.y)

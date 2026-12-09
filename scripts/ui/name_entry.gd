@@ -1,6 +1,6 @@
 class_name NameEntry
 extends Node2D
-## Three letters for the leaderboard, picked with the arrows, saved with the button.
+## Three letters for the leaderboard: arrows pick, the button moves on and saves on the third.
 
 var picker: NamePicker
 ## For the countdown to the automatic save.
@@ -28,11 +28,12 @@ func _draw() -> void:
 			if active:
 				_arrow(Vector2(cell.get_center().x, cell.position.y - 4), -1.0)
 				_arrow(Vector2(cell.get_center().x, cell.end.y + 4), 1.0)
-	ScreenKit.text(self, "up/down letter   left/right slot", Vector2(0, 118), 16, Style.MUTED, ScreenKit.W)
+	ScreenKit.text(self, "up/down: letter", Vector2(0, 118), 16, Style.MUTED, ScreenKit.W)
 	var left := flow.name_seconds_left() if flow != null else 0
 	if left > 0 and left <= COUNTDOWN_FROM:
 		ScreenKit.text(self, "auto-save in %d" % left, Vector2(0, 130), 16, Style.QUACK, ScreenKit.W)
-	ScreenKit.prompt(self, "PRESS", "TO SAVE", 142)
+	var last := picker == null or picker.last_slot()
+	ScreenKit.prompt(self, "PRESS", "TO SAVE" if last else "NEXT LETTER", 142, last)
 
 
 func _arrow(tip: Vector2, down: float) -> void:

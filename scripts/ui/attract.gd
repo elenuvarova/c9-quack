@@ -55,6 +55,18 @@ func track(run: Run) -> void:
 		strip_on_top = false
 
 
+## Duck sprite width on the title, in units (66 texels at half a unit each).
+const TITLE_DUCK_W := 33.0
+const TITLE_GAP := 7.0
+
+
+## Where the title pair goes: x of the duck's centre and x where the word starts,
+## so duck + gap + word sit centred on the screen.
+static func title_layout(word_width: float) -> Vector2:
+	var left := roundf((ScreenKit.W - (TITLE_DUCK_W + TITLE_GAP + word_width)) * 0.5)
+	return Vector2(left + TITLE_DUCK_W * 0.5, left + TITLE_DUCK_W + TITLE_GAP)
+
+
 func caption() -> String:
 	return demo_caption(_charging, _since_release)
 
@@ -65,6 +77,8 @@ func _draw() -> void:
 	var phase := flow.attract_phase(today) if flow != null and scores != null else BoothFlow.AttractPhase.TITLE
 	match phase:
 		BoothFlow.AttractPhase.BOARD:
+			# The board panel reaches into the HUD strip; hide the strip so it does not peek out half-covered.
+			draw_rect(Hud.STRIP.grow_side(SIDE_BOTTOM, 1.0), Style.BG)
 			Leaderboard.paint(self, scores.table, today, 0, Leaderboard.Footer.PROMPT, -1, 0.55)
 		BoothFlow.AttractPhase.DEMO:
 			_draw_demo()
@@ -86,20 +100,23 @@ func _draw_title() -> void:
 	ScreenKit.backdrop(self, 0.55)
 	var box := Rect2(40, 16, 240, 150)
 	ScreenKit.panel(self, box, "quack.gd")
-	# Title with the duck beside it.
-	ScreenKit.sprite(self, &"duck_walk", Vector2(98, 46), 1.0, -1, 12.0)
-	draw_string_outline(Style.DISPLAY, Vector2(122, 54), "QUACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 3, Style.INK)
-	draw_string(Style.DISPLAY, Vector2(122, 54), "QUACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Style.DUCK)
+	# Title with the duck beside it, the pair centred on the screen.
+	var title_at := title_layout(Style.DISPLAY.get_string_size("QUACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
+	ScreenKit.sprite(self, &"duck_walk", Vector2(title_at.x, 46), 1.0, -1, 12.0)
+	draw_string_outline(Style.DISPLAY, Vector2(title_at.y, 54), "QUACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 3, Style.INK)
+	draw_string(Style.DISPLAY, Vector2(title_at.y, 54), "QUACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Style.DUCK)
 	ScreenKit.text(self, "fix the build before 18:00", Vector2(0, 74), 16, Style.TEXT, ScreenKit.W)
 	# What to eat, what to avoid.
 	ScreenKit.text(self, "eat", Vector2(52, 92), 16, Style.GOOD, 108)
 	for i in 4:
 		ScreenKit.sprite(self, [&"beetle_m", &"squiggle_m", &"semicolon_m", &"null_m"][i], Vector2(70 + i * 24, 107))
 	ScreenKit.text(self, "avoid", Vector2(170, 92), 16, Style.DANGER, 96)
-	ScreenKit.sprite(self, &"feature", Vector2(184, 107), 1.0, -1, 14.0)
-	ScreenKit.sprite(self, &"cursor", Vector2(206, 107))
-	ScreenKit.sprite(self, &"bubble", Vector2(240, 107), 0.5, 0)
+	ScreenKit.sprite(self, &"feature", Vector2(180, 107), 1.0, -1, 14.0)
+	ScreenKit.sprite(self, &"cursor", Vector2(201, 107))
+	# The notification as it appears in the game: full size, with its words.
+	ScreenKit.sprite(self, &"bubble", Vector2(242, 108), 1.0, 0)
+	ScreenKit.text(self, "Got a min?", Style.snap(Vector2(223, 107), ScreenKit.screen_scale(self)), 8, Style.INK)
 	# Controls, then the prompt.
-	ScreenKit.text(self, "arrows: walk", Vector2(0, 128), 16, Style.MUTED, ScreenKit.W)
+	ScreenKit.text(self, "arrows: walk", Vector2(0, 126), 16, Style.MUTED, ScreenKit.W)
 	ScreenKit.text(self, "hold the button, let go: quack", Vector2(0, 139), 16, Style.MUTED, ScreenKit.W)
 	ScreenKit.prompt(self, "PRESS", "TO START", 157)

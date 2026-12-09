@@ -76,6 +76,10 @@ An audit of the branch found these, each fixed with a test first (206 tests gree
 
 **The night soak (9 Dec, 02:00) is not quiet after all.** It was still running at 02:30 (`soak_hours.log` had reached run 10); an earlier reading of the log taken at run 1 was wrong. During it the agent ran tests, exports and video takes on the same Mac, so its long-frame counts are spoiled again (1504 long frames by run 10). Objects and memory stay valid. The quiet two-hour rerun for frame times is still owed; run it with `caffeinate -i tools/soak.sh --hours 2` on a night with nothing else running. A fast soak of 200 runs after the fixes: `RESULT clean`, nodes 19, orphans 0 (again after the attract demo, 9 Dec morning: objects 1746, 34.2 MB).
 
+## QA and polish pass, 9 Dec (afternoon)
+
+Full pass over function, 13 screen sizes, composition and ease of use; 228 tests, 1000-run soak clean. The web shell now sizes the canvas itself (no engine-black bars), the pad uses side margins on wide phones, name entry is arcade style (button = next letter, saves on the third), and several screens were re-composed. Details, screenshots and open questions: `docs/qa-2026-12-09.md`.
+
 ## UX decisions, 9 Dec (Elena delegated: "think what is best")
 
 - **Quiet name screen:** still saves the letters shown after 15 s (the run was real; the next player would press and save them anyway), now with "auto-save in N" for the last 5 s.

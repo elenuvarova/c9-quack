@@ -44,3 +44,12 @@ func test_demo_strip_moves_out_of_the_ducks_way() -> void:
 	a.track(r)
 	assert_bool(a.strip_on_top).is_false()
 	a.free()
+
+
+func test_title_duck_and_word_are_centred_together() -> void:
+	var word := 80.0
+	var at := Attract.title_layout(word)
+	var left := at.x - Attract.TITLE_DUCK_W * 0.5
+	var right := at.y + word
+	assert_float((left + right) * 0.5).is_equal_approx(ScreenKit.W * 0.5, 1.0)
+	assert_float(at.y - (at.x + Attract.TITLE_DUCK_W * 0.5)).is_equal(Attract.TITLE_GAP)

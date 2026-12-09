@@ -71,7 +71,7 @@ func start(tuning: Tuning, seed_value: int) -> void:
 	run = Run.new(tuning, seed_value)
 	run.quacked.connect(_on_quacked)
 	run.bug_eaten.connect(func(d: DrifterState) -> void:
-		_popup(d.pos, "+%d" % d.value)
+		_popup(Vector2(d.pos.x, above_duck(run, 2.0).y), "+%d" % d.value)
 		_eat_pose_left = EAT_POSE_TIME
 		_eat_streak = _eat_streak + 1 if _eat_streak_left > 0.0 else 0
 		_eat_streak_left = 1.0
@@ -80,13 +80,13 @@ func start(tuning: Tuning, seed_value: int) -> void:
 		_popup(d.pos, "THAT WAS A FEATURE")
 		_eat_pose_left = EAT_POSE_TIME
 		_sfx(&"feature"))
-	run.combo.connect(func(n: int) -> void: _popup(run.duck_pos + Vector2(0, -24), "TRIPLE FIX" if n == 3 else "%dx FIX" % n))
+	run.combo.connect(func(n: int) -> void: _popup(above_duck(run, 12.0), "TRIPLE FIX" if n == 3 else "%dx FIX" % n))
 	run.level_up.connect(func(_l: int) -> void: _sfx(&"build_passed"))
 	run.bounced.connect(func() -> void: _sfx(&"notification"))
 	run.finished.connect(func(_s: int, cause: StringName) -> void:
 		if cause == &"workday_over":
 			_sfx(&"workday_over"))
-	run.level_up.connect(func(_l: int) -> void: _popup(run.duck_pos + Vector2(0, -32), "BUILD PASSED"))
+	run.level_up.connect(func(_l: int) -> void: _popup(above_duck(run, 22.0), "BUILD PASSED"))
 	run.life_lost.connect(_on_life_lost)
 	run.finished.connect(func(score: int, cause: StringName) -> void: run_finished.emit(score, cause))
 	_rings.clear()
@@ -200,6 +200,12 @@ func _on_life_lost(cause: StringName) -> void:
 	_sfx(&"build_failed" if cause == &"build_failed" else &"hurt")
 	_hurt_pose_left = HURT_POSE_TIME
 	_popup(run.duck_pos + Vector2(0, -24), "BUILD FAILED" if cause == &"build_failed" else "POP!")
+
+
+## A point `gap` units above the top of the duck's sprite, whatever its size,
+## so score words float over its head instead of across its body.
+static func above_duck(r: Run, gap: float) -> Vector2:
+	return r.duck_pos + Vector2(0, -r.duck_radius() * 1.8 - gap)
 
 
 func _popup(pos: Vector2, text: String) -> void:

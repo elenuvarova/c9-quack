@@ -6,6 +6,8 @@ extends Node2D
 var eaten: Array[Dictionary] = []
 var score := 0
 var cause := &""
+## Shows the prompt only once the button counts; null shows it at once.
+var flow: BoothFlow
 
 const COLUMNS := 10
 const ROWS := 3
@@ -25,7 +27,8 @@ func _draw() -> void:
 		ScreenKit.text(self, "nothing made it into the log", Vector2(0, 100), 16, Style.MUTED, ScreenKit.W)
 	if eaten.size() > count:
 		ScreenKit.text(self, "+%d more" % (eaten.size() - count), Vector2(0, 144), 16, Style.MUTED, ScreenKit.W)
-	ScreenKit.prompt(self, "PRESS", "OR WAIT", 160)
+	if flow == null or flow.result_takes_press():
+		ScreenKit.prompt(self, "PRESS", "TO CONTINUE", 160)
 
 
 ## A bug sticker with a strip of tape across its top, slightly askew per slot.

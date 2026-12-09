@@ -174,8 +174,9 @@ func test_full_booth_cycle_saves_name_and_returns_to_attract() -> void:
 	assert_int(flow.screen).is_equal(BoothFlow.Screen.RESULT)
 	flow.tick(6.1, {"move": Vector2.ZERO, "quack": false})
 	assert_int(flow.screen).is_equal(BoothFlow.Screen.NAME)
-	flow.tick(DT, {"move": Vector2.ZERO, "quack": false})
-	flow.tick(DT, {"move": Vector2.ZERO, "quack": true})
+	for i in 3: # the button walks the three letters, then saves
+		flow.tick(DT, {"move": Vector2.ZERO, "quack": false})
+		flow.tick(DT, {"move": Vector2.ZERO, "quack": true})
 	assert_int(flow.screen).is_equal(BoothFlow.Screen.BOARD)
 	assert_bool(FileAccess.file_exists(SCORES_PATH)).is_true()
 	flow.tick(6.1, {"move": Vector2.ZERO, "quack": false})

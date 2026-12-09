@@ -4,6 +4,16 @@ extends Node2D
 ## its own screen after a run, inside the attract screen, and in the window on
 ## a second monitor; `paint` holds the drawing so all three look the same.
 
+## X positions of the dots between a name and its score, every 4 units.
+static func leader_dots(from: float, to: float) -> Array[float]:
+	var out: Array[float] = []
+	var x := from
+	while x <= to - 1.0:
+		out.append(x)
+		x += 4.0
+	return out
+
+
 ## What goes under the table: nothing, the start prompt (attract), or the
 ## score of the run in progress (second-monitor window).
 enum Footer { NONE, PROMPT, LIVE }
@@ -31,7 +41,7 @@ static func paint(ci: CanvasItem, table: ScoreTable, today_start: int, last_rank
 	if rows.is_empty():
 		ScreenKit.text(ci, "no scores yet. be the first", Vector2(0, 80), 16, Style.MUTED, ScreenKit.W)
 	for i in rows.size():
-		var y := 47.0 + i * 10.0
+		var y := 46.0 + i * 10.0
 		var row: Dictionary = rows[i]
 		var mine := i + 1 == last_rank
 		if mine:
@@ -39,12 +49,17 @@ static func paint(ci: CanvasItem, table: ScoreTable, today_start: int, last_rank
 			ci.draw_rect(Rect2(box.position.x + 4, y - 7.5, 1.5, 9.5), Style.GOOD)
 		ScreenKit.text(ci, "#%d" % (i + 1), Vector2(64, y), 16, Style.GOOD if mine else Style.MUTED)
 		ScreenKit.text(ci, String(row["name"]), Vector2(96, y), 16, Style.TEXT)
-		ci.draw_string(Style.BODY, Vector2(150, y), str(row["score"]), HORIZONTAL_ALIGNMENT_RIGHT, 106, 16, Style.DUCK)
+		var score := str(row["score"])
+		ci.draw_string(Style.BODY, Vector2(150, y), score, HORIZONTAL_ALIGNMENT_RIGHT, 106, 16, Style.DUCK)
+		# Dot leaders carry the eye from the name across to its score.
+		var dots_to := 256.0 - Style.BODY.get_string_size(score, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x - 5.0
+		for x in leader_dots(122.0, dots_to):
+			ci.draw_rect(Rect2(x, y - 2.0, 1.0, 1.0), Color(Style.LINE_NO, 0.9 if mine else 0.7))
 	# With a footer the all-time line moves up to make room for it.
 	var best_y := 165.0 if footer == Footer.NONE else 153.0
 	var best := table.top(1)
 	if not best.is_empty():
-		ci.draw_line(Vector2(56, best_y - 13), Vector2(264, best_y - 13), Style.BAR_EDGE, 1.0)
+		ci.draw_line(Vector2(56, best_y - 11), Vector2(264, best_y - 11), Style.BAR_EDGE, 1.0)
 		ScreenKit.text(ci, "all-time best: %s  %d" % [best[0]["name"], best[0]["score"]], Vector2(0, best_y), 16, Style.MUTED, ScreenKit.W)
 	match footer_kind(footer, live_score):
 		&"prompt":

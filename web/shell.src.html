@@ -33,7 +33,9 @@
 }
 
 html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); overflow: hidden; touch-action: none; }
-#canvas { display: block; margin: 0; border: 0; }
+/* The shell sizes the canvas to a whole-number multiple of the game's 320×180, centred, so the
+   margins around the field are the editor's colour instead of the engine's black bars. */
+#canvas { display: block; margin: 0; border: 0; position: fixed; left: 0; top: 0; }
 #canvas:focus { outline: none; }
 
 /* ---------- loading layer ---------- */
@@ -301,7 +303,8 @@ kbd.btn { color: var(--ink); background: var(--quack); border-color: #c97f00; bo
 	box-shadow: 0 4px 0 #141622, 0 6px 14px rgba(0, 0, 0, .45);
 }
 .qbtn {
-	position: absolute; width: 104px; height: 104px; margin: -52px 0 0 -52px;
+	--q: 104px;
+	position: absolute; width: var(--q); height: var(--q); margin: calc(var(--q) / -2) 0 0 calc(var(--q) / -2);
 	border-radius: 50%;
 	background: radial-gradient(circle at 38% 30%, #ffe27a 0, #ffb21e 48%, #e08a00 100%);
 	box-shadow: 0 6px 0 #a35f00, 0 10px 22px rgba(0, 0, 0, .5), inset 0 2px 0 rgba(255, 255, 255, .45);
@@ -720,6 +723,27 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		addLog("› try Chrome, Edge, Firefox or Safari on a computer");
 	}
 
+	// ---------- the game's canvas ----------
+	// Godot draws in device pixels and scales the 320×180 field by a whole number; the canvas is
+	// sized to exactly that, centred, so nothing around the field is engine black.
+	function fieldRect() {
+		const dpr = window.devicePixelRatio || 1;
+		const k = Math.max(1, Math.floor(Math.min(innerWidth * dpr / 320, innerHeight * dpr / 180)));
+		const fw = 320 * k / dpr, fh = 180 * k / dpr;
+		return { k: k, w: fw, h: fh, x: Math.round((innerWidth - fw) / 2), y: Math.round((innerHeight - fh) / 2) };
+	}
+	function fitCanvas() {
+		const f = fieldRect();
+		if (canvas.width !== 320 * f.k) canvas.width = 320 * f.k;
+		if (canvas.height !== 180 * f.k) canvas.height = 180 * f.k;
+		canvas.style.width = f.w + "px"; canvas.style.height = f.h + "px";
+		canvas.style.left = f.x + "px"; canvas.style.top = f.y + "px";
+	}
+	fitCanvas();
+	addEventListener("resize", fitCanvas);
+	// The game hears keys through the canvas; a click in the margin around it must not take them away.
+	addEventListener("pointerdown", (e) => { if (e.target !== canvas && st.gone) setTimeout(() => canvas.focus(), 0); });
+
 	// ---------- touch pad ----------
 	// Sends the same key events a keyboard would, so the game needs no touch code.
 	const pad = $("pad"), stick = $("stick"), knob = $("knob"), qbtn = $("qbtn"), padHint = $("pad-hint");
@@ -735,17 +759,22 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	function placePad() {
 		const w = innerWidth, h = innerHeight;
 		let r = Math.round(Math.min(72, Math.max(48, Math.min(w, h) * 0.15)));
-		// The game scales by whole numbers, so a tablet or a phone held upright has an empty band
-		// under the field. If the pad fits there, it goes there instead of over the field's corners.
-		const scale = Math.max(1, Math.floor(Math.min(w / 320, h / 180)));
-		const band = (h - 180 * scale) / 2;
+		let q = 104;
+		// The game scales by whole numbers, so there is often an empty band around the field:
+		// under it on a tablet or a phone held upright, beside it on a wide phone. If the pad
+		// fits in a band, it goes there instead of over the field's corners.
+		const field = fieldRect();
+		const band = (h - field.h) / 2, side = (w - field.w) / 2;
 		const inBand = band >= 112;
+		const inSide = !inBand && side >= 88;
 		if (inBand) r = Math.min(r, Math.floor((band - 16) / 2));
+		if (inSide) { r = Math.max(40, Math.min(r, Math.floor(side / 2) - 4)); q = Math.min(q, Math.floor(side) - 10); }
 		stick.style.setProperty("--r", r + "px");
+		qbtn.style.setProperty("--q", q + "px");
 		const gap = Math.max(24, r * 0.5);
-		const cy = inBand ? h - band / 2 : h - gap - r - 8;
-		home.x = gap + r; home.y = cy;
-		qbtn.style.left = w - gap - 52 + "px"; qbtn.style.top = cy + "px";
+		const cy = inBand ? h - band / 2 : h - Math.max(gap, h * 0.1) - r;
+		home.x = inSide ? side / 2 : gap + r; home.y = cy;
+		qbtn.style.left = (inSide ? w - side / 2 : w - gap - q / 2) + "px"; qbtn.style.top = cy + "px";
 		if (!stickTouch) { stick.style.left = home.x + "px"; stick.style.top = home.y + "px"; }
 	}
 	const home = { x: 0, y: 0 };
