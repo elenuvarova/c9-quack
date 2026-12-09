@@ -22,7 +22,7 @@ What Quack adds: the quack button (knock things down before you can eat them) an
 | Fresh food | **Bugs**, three sizes | Flies over the code. Cannot be eaten while flying; look does not affect the rules |
 | Rotten food | **Butterfly ("it's not a bug, it's a feature")** | Also flies. Harmless unless knocked down and stepped on |
 | Puffer fish | **Mouse cursor** | Crawls across the code. Sharp: the duck pops and loses a life |
-| Other wrestlers | **"Got a minute?" notification** | Bumps the duck away for half a second and cancels a charging quack |
+| Other wrestlers | **"Got a minute?" notification** | Bumps the duck away for half a second and cancels a charging quack; a button held or pressed during the push starts a fresh charge when it ends |
 | Weight gauge | **Build bar** | Full: "BUILD PASSED", the duck gets bigger, the bar starts over |
 | Pounds | **Bugs fixed** | Small bug 1, medium 2, large 4 |
 
@@ -77,7 +77,7 @@ Three lives. After a loss the duck reappears in the centre and is safe for 1.5 s
 
 HUD strip 12 px at the top, like ConSumo: lives left, build bar centre, score right. Play field 320×168.
 
-Flow: attract (a bot plays) → play → logbook page with the eaten bugs taped in (a nod to the first "bug" of 1947, which was a moth; our own words and drawing) → rank → three-letter name with arrows (only if top 10) → top 10 → attract. The whole tail fits in 20 s and the button skips it. 15 s without input on any screen returns to attract.
+Flow: attract (7 s title over a bot's run, 8 s of the bot charging big quacks on its own with a caption of what it does, 5 s of today's leaderboard) → play → logbook page with the eaten bugs taped in (a nod to the first "bug" of 1947, which was a moth; our own words and drawing) → rank → three-letter name with arrows (only if top 10) → top 10 → attract. The whole tail fits in 20 s and the button skips it. 15 s without input on any screen returns to attract; on the name screen that saves the letters shown, with "auto-save in N" for the last 5 s.
 
 ## Humour
 

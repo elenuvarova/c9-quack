@@ -8,9 +8,11 @@ One page for whoever runs the booth.
 2. Players press the big button (Space, Enter, Z, or gamepad A/B) to start. Arrows or the stick walk; hold the button and let go to quack.
 3. A run lasts up to 2:30. After it: the result log, three letters for the top ten, today's leaderboard, then back to attract. Nothing needs resetting between players.
 
-If nobody touches the game for 20 seconds, the run ends and the booth returns to attract by itself.
+If nobody touches the game for 20 seconds, the run ends and the booth returns to attract by itself. On the name screen, 15 quiet seconds save the letters shown (a countdown shows for the last 5).
 
-**Second monitor.** Connect one and the leaderboard opens on it full screen by itself: today's top ten, the all-time best and the score of the run in progress. It sits on the monitor after the game's (Display in the operator menu picks the game's). Unplug it and the board moves back into the attract screen, every 12 seconds; plug it back in and the window returns within a second. With one monitor that is the only place it shows.
+The attract screen repeats: the title for 7 seconds, a bot playing for 8 (it charges big quacks, with a caption of what it is doing), and today's leaderboard for 5 (only with one monitor and once someone has scored today).
+
+**Second monitor.** Connect one and the leaderboard opens on it full screen by itself: today's top ten, the all-time best and the score of the run in progress. It sits on the monitor after the game's (Display in the operator menu picks the game's). Unplug it and the board moves back into the attract cycle; plug it back in and the window returns within a second. With one monitor that is the only place it shows.
 
 ## Operator menu
 

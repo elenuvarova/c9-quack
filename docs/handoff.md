@@ -74,7 +74,15 @@ An audit of the branch found these, each fixed with a test first (206 tests gree
 - **Publishing.** `tools/make_web_shell.py --check` runs before the clean-tree check in `publish_web.sh`, so a stale `web/shell.html` stops the publish instead of dirtying the tree mid-way.
 - **Dead code** used only by tests was removed (`Arena._load_duck_texture`, `_duck_sketch_size`, `Juice.walk_scale`, `Juice.charge_scale`).
 
-**The night soak (9 Dec, 02:00) is not quiet after all.** It was still running at 02:30 (`soak_hours.log` had reached run 10); an earlier reading of the log taken at run 1 was wrong. During it the agent ran tests, exports and video takes on the same Mac, so its long-frame counts are spoiled again (1504 long frames by run 10). Objects and memory stay valid. The quiet two-hour rerun for frame times is still owed; run it with `caffeinate -i tools/soak.sh --hours 2` on a night with nothing else running. A fast soak of 200 runs after the fixes: `RESULT clean`, nodes 19, orphans 0.
+**The night soak (9 Dec, 02:00) is not quiet after all.** It was still running at 02:30 (`soak_hours.log` had reached run 10); an earlier reading of the log taken at run 1 was wrong. During it the agent ran tests, exports and video takes on the same Mac, so its long-frame counts are spoiled again (1504 long frames by run 10). Objects and memory stay valid. The quiet two-hour rerun for frame times is still owed; run it with `caffeinate -i tools/soak.sh --hours 2` on a night with nothing else running. A fast soak of 200 runs after the fixes: `RESULT clean`, nodes 19, orphans 0 (again after the attract demo, 9 Dec morning: objects 1746, 34.2 MB).
+
+## UX decisions, 9 Dec (Elena delegated: "think what is best")
+
+- **Quiet name screen:** still saves the letters shown after 15 s (the run was real; the next player would press and save them anyway), now with "auto-save in N" for the last 5 s.
+- **Phone held upright:** keeps the "turn your phone sideways" hint, no blocking screen; many phones lock rotation, and the portrait game is small but playable with the pad under the field.
+- **Attract demo:** attract cycles title 7 s → `HeroBot` playing uncovered 8 s with a caption (hold / let go / walk over them) and PRESS TO PLAY → today's board 5 s (`BoothFlow.attract_phase`, `Tuning.attract_title_time`, `attract_demo_time`). `HeroBot` moved to `scripts/core/`. The `--demo` player and the soak stay on `DuckBot`, so soak numbers stay comparable. Needs a human look: is the demo too busy?
+- **Notification push:** a press during the push, or a charge it knocked out while the button stays down, now starts a fresh charge when the push ends. Toggle-hold lets go of its latch after a squeak or a lost life (`Run.charge_lost`). The ten video seeds replay with identical events.
+- **Junie** could not take the countdown task: the account's token balance is spent. Top it up before the January recordings.
 
 ## Decisions taken without Elena (check these)
 
