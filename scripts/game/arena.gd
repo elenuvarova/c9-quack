@@ -11,8 +11,6 @@ const RING_TIME := 0.25
 const POPUP_TIME := 0.9
 ## Airborne things float this many px above their shadow.
 const FLY_HEIGHT := 5.0
-const DUCK_SPRITE_RADIUS_SCALE := 3.6
-## Bug and cursor stickers are this many radii across.
 ## Walk animation speed (frames per second).
 const WALK_FPS := 12.0
 ## Symbols that fly out of a quack.
@@ -110,17 +108,6 @@ func start(tuning: Tuning, seed_value: int) -> void:
 
 func ring_count() -> int:
 	return _rings.size()
-
-
-func _load_duck_texture(path: String) -> Texture2D:
-	if not ResourceLoader.exists(path):
-		return null
-	return load(path) as Texture2D
-
-
-func _duck_sketch_size(radius: float, charge_fill: float) -> Vector2:
-	var side := radius * DUCK_SPRITE_RADIUS_SCALE * (1.0 + 0.3 * clampf(charge_fill, 0.0, 1.0))
-	return Vector2.ONE * side
 
 
 func _physics_process(delta: float) -> void:

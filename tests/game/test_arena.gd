@@ -43,14 +43,6 @@ func test_quack_ring_appears_and_fades() -> void:
 	assert_int(arena.ring_count()).is_equal(0)
 
 
-func test_missing_duck_sketch_uses_the_shape_fallback() -> void:
-	var arena := _arena()
-	assert_bool(arena.has_method("_load_duck_texture")).is_true()
-	if not arena.has_method("_load_duck_texture"):
-		return
-	assert_bool(arena.call("_load_duck_texture", "res://assets/sprites/sketch/missing.png") == null).is_true()
-
-
 func test_missing_sprites_are_skipped_so_shapes_are_drawn() -> void:
 	var sprites := Style.load_sprites({&"ghost": "res://assets/sprites/missing.png", &"duck_idle": Style.SPRITES[&"duck_idle"]})
 	assert_bool(sprites.has(&"ghost")).is_false()
@@ -94,17 +86,6 @@ func test_hud_stays_still_while_the_field_shakes() -> void:
 	arena._physics_process(DT)
 	var hud: Node2D = arena.get_node("Hud")
 	assert_vector(arena.position + hud.position).is_equal(Vector2.ZERO)
-
-
-func test_duck_sketch_size_tracks_collision_radius_and_charge() -> void:
-	var arena := _arena()
-	assert_bool(arena.has_method("_duck_sketch_size")).is_true()
-	if not arena.has_method("_duck_sketch_size"):
-		return
-	var idle: Vector2 = arena.call("_duck_sketch_size", 7.0, 0.0)
-	var charging: Vector2 = arena.call("_duck_sketch_size", 7.0, 1.0)
-	assert_vector(idle).is_equal_approx(Vector2(25.2, 25.2), Vector2(0.001, 0.001))
-	assert_vector(charging).is_equal_approx(Vector2(32.76, 32.76), Vector2(0.001, 0.001))
 
 
 func test_notification_box_stays_inside_the_play_field() -> void:

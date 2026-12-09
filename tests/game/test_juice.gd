@@ -19,24 +19,8 @@ func test_trauma_decays_to_zero_and_stops() -> void:
 	assert_float(Juice.decay(0.1, 1.0)).is_equal(0.0)
 
 
-func test_standing_still_has_no_squash() -> void:
-	assert_vector(Juice.walk_scale(false, 1.23)).is_equal(Vector2.ONE)
-
-
-func test_walking_squash_keeps_area_close() -> void:
-	for i in 50:
-		var s := Juice.walk_scale(true, i * 0.05)
-		assert_float(s.x * s.y).is_between(0.99, 1.0)
-
-
 func test_pop_starts_at_zero_overshoots_and_settles() -> void:
 	assert_float(Juice.pop(0.0)).is_equal_approx(0.0, 0.0001)
 	assert_float(Juice.pop(0.5)).is_greater(1.0)
 	assert_float(Juice.pop(1.0)).is_equal(1.0)
 	assert_float(Juice.pop(2.0)).is_equal(1.0)
-
-
-func test_charge_squash_is_wider_and_lower() -> void:
-	var s := Juice.charge_scale(1.0)
-	assert_float(s.x).is_greater(1.0)
-	assert_float(s.y).is_less(1.0)

@@ -1,6 +1,6 @@
 class_name Juice
 extends Object
-## Pure motion helpers for game feel: screen shake, squash and stretch, pops.
+## Pure motion helpers for game feel: screen shake, pops and easing.
 ## No nodes, so they are easy to test.
 
 ## Screen shake offset for a trauma level 0..1 at time t. Trauma is squared so
@@ -14,20 +14,6 @@ static func shake(trauma: float, t: float, max_offset := 3.0) -> Vector2:
 ## Trauma after `dt` seconds of decay.
 static func decay(trauma: float, dt: float, per_second := 3.0) -> float:
 	return maxf(0.0, trauma - per_second * dt)
-
-
-## Walk bob: a gentle squash and stretch while moving. Area stays roughly equal.
-static func walk_scale(moving: bool, t: float, amount := 0.07) -> Vector2:
-	if not moving:
-		return Vector2.ONE
-	var s := sin(t * 18.0) * amount
-	return Vector2(1.0 - s, 1.0 + s)
-
-
-## Charge squash: the duck crouches as the quack charges, wider and lower.
-static func charge_scale(fill: float) -> Vector2:
-	var f := clampf(fill, 0.0, 1.0)
-	return Vector2(1.0 + 0.12 * f, 1.0 - 0.12 * f)
 
 
 ## Pop-in scale for text and stickers: overshoots, then settles at 1.
