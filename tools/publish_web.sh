@@ -32,6 +32,8 @@ if ! git -C "$SITE" rev-parse --abbrev-ref '@{u}' >/dev/null 2>&1; then
 	echo "Site repo's main has no upstream; run: git -C \"$SITE\" push -u origin main" >&2
 	exit 1
 fi
+# export.sh regenerates web/shell.html; a stale committed copy would dirty the tree mid-publish.
+python3 "$GAME/tools/make_web_shell.py" --check || exit 1
 # Untracked files count too: an un-added script would be exported but missing from the named commit.
 if [ -n "$(git -C "$GAME" status --porcelain)" ]; then
 	echo "Uncommitted or untracked files in the game repo: commit first, so the build matches a commit" >&2

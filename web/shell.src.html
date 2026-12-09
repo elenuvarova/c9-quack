@@ -799,13 +799,19 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	}
 	// Phones and tablets get the pad as soon as the game shows; any touch on a laptop with a touch screen shows it too.
 	const wantsPad = boot.classList.contains("touch") || params.has("pad");
-	addEventListener("touchstart", () => { if (st.gone) showPad(); }, { passive: true, once: true });
+	// Keep listening until the pad is up: a touch during loading must not use the listener up.
+	const onTouch = () => { if (!st.gone) return; showPad(); removeEventListener("touchstart", onTouch); };
+	addEventListener("touchstart", onTouch, { passive: true });
 	addEventListener("resize", () => { if (pad.classList.contains("on")) placePad(); });
 	// A hidden page must not keep a key held down.
-	addEventListener("blur", () => { for (const n of [...held]) key(n, false); if (stickTouch !== null) releaseStick(); });
+	const releaseAll = () => { for (const n of [...held]) key(n, false); if (stickTouch !== null) releaseStick(); };
+	addEventListener("blur", releaseAll);
+	addEventListener("pagehide", releaseAll);
+	document.addEventListener("visibilitychange", () => { if (document.hidden) releaseAll(); });
 
 	layout();
-	addEventListener("resize", layout);
+	const onResize = () => { if (st.gone) { removeEventListener("resize", onResize); return; } layout(); };
+	addEventListener("resize", onResize);
 	requestAnimationFrame(frame);
 
 	// ---------- the engine ----------

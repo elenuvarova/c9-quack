@@ -308,7 +308,8 @@ kbd.btn { color: var(--ink); background: var(--quack); border-color: #c97f00; bo
 	box-shadow: 0 6px 0 #a35f00, 0 10px 22px rgba(0, 0, 0, .5), inset 0 2px 0 rgba(255, 255, 255, .45);
 	display: flex; align-items: center; justify-content: center;
 	font-family: "Press Start", monospace; font-size: 11px; color: #141622; letter-spacing: 0;
-	transition: transform .08s, box-shadow .08s;
+	opacity: .78;
+	transition: transform .08s, box-shadow .08s, opacity .15s;
 	pointer-events: none;
 }
 .qbtn::after { /* charge ring while held, like the quack wave in the game */
@@ -316,7 +317,7 @@ kbd.btn { color: var(--ink); background: var(--quack); border-color: #c97f00; bo
 	border: 3px solid rgba(255, 178, 30, .85);
 	transform: scale(.85); opacity: 0;
 }
-.qbtn.down { transform: translateY(5px) scale(.96); box-shadow: 0 1px 0 #a35f00, 0 4px 10px rgba(0, 0, 0, .5), inset 0 2px 0 rgba(255, 255, 255, .3); }
+.qbtn.down { opacity: 1; transform: translateY(5px) scale(.96); box-shadow: 0 1px 0 #a35f00, 0 4px 10px rgba(0, 0, 0, .5), inset 0 2px 0 rgba(255, 255, 255, .3); }
 .qbtn.down::after { animation: charge 1s cubic-bezier(.3, .7, .3, 1) forwards; }
 @keyframes charge { from { transform: scale(.85); opacity: .2; } to { transform: scale(1.35); opacity: 1; } }
 .pad-hint {
@@ -799,13 +800,19 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	}
 	// Phones and tablets get the pad as soon as the game shows; any touch on a laptop with a touch screen shows it too.
 	const wantsPad = boot.classList.contains("touch") || params.has("pad");
-	addEventListener("touchstart", () => { if (st.gone) showPad(); }, { passive: true, once: true });
+	// Keep listening until the pad is up: a touch during loading must not use the listener up.
+	const onTouch = () => { if (!st.gone) return; showPad(); removeEventListener("touchstart", onTouch); };
+	addEventListener("touchstart", onTouch, { passive: true });
 	addEventListener("resize", () => { if (pad.classList.contains("on")) placePad(); });
 	// A hidden page must not keep a key held down.
-	addEventListener("blur", () => { for (const n of [...held]) key(n, false); if (stickTouch !== null) releaseStick(); });
+	const releaseAll = () => { for (const n of [...held]) key(n, false); if (stickTouch !== null) releaseStick(); };
+	addEventListener("blur", releaseAll);
+	addEventListener("pagehide", releaseAll);
+	document.addEventListener("visibilitychange", () => { if (document.hidden) releaseAll(); });
 
 	layout();
-	addEventListener("resize", layout);
+	const onResize = () => { if (st.gone) { removeEventListener("resize", onResize); return; } layout(); };
+	addEventListener("resize", onResize);
 	requestAnimationFrame(frame);
 
 	// ---------- the engine ----------
