@@ -90,6 +90,11 @@ func swallow_press() -> void:
 	_was_pressed = true
 
 
+## Starts a run straight away (video takes; the booth starts runs with the button).
+func start_play() -> void:
+	_show(Screen.PLAY)
+
+
 func to_attract() -> void:
 	_show(Screen.ATTRACT)
 

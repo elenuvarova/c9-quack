@@ -33,6 +33,16 @@ var _menu: OperatorMenu
 var _menu_view: OperatorMenuView
 var _esc_held := 0.0
 var _esc_was_down := false
+## --take=<seed>:<frame>: the seed of the run to play and how many physics
+## frames to play silently before the picture starts (see tools/record_take.sh).
+var take_seed := -1
+var take_skip := 0
+## --grab=<dir>: the game saves every frame it draws as a PNG there, plus
+## sounds.csv, with its window minimised. macOS skips drawing a window that is
+## covered, so Godot's own movie writer only works on top of everything; this
+## draws by hand and needs no visible window.
+var grab_dir := ""
+var _grab_frame := 0
 ## This frame's delta, so the --demo bot keeps time on 120 Hz screens too.
 var _frame_dt := 1.0 / 60.0
 
@@ -47,6 +57,15 @@ func _ready() -> void:
 		set_process(false)
 		return
 	Controls.ensure()
+	_read_take_arg()
+	if take_seed >= 0:
+		# A take must never touch the booth's real scores or run log.
+		# Default settings and an empty table each time, so a take always plays the same.
+		scores_path = "user://take_scores.json"
+		session_log_path = "user://take_sessions.csv"
+		booth_path = "user://take_booth.cfg"
+		for path in [scores_path, booth_path]:
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	# Main keeps running while the game is paused for the operator menu.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_arena_slot.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -75,7 +94,66 @@ func _ready() -> void:
 		and not OS.has_feature("web") and DisplayServer.get_name() != "headless"
 	add_child(board)
 	_apply_booth()
+	if "--no-music" in OS.get_cmdline_user_args():
+		_sound.music_enabled = false
 	_show_screen(flow.screen)
+	if take_seed >= 0:
+		_start_take()
+	if grab_dir != "":
+		_start_grab()
+
+
+func _read_take_arg() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--grab="):
+			grab_dir = arg.trim_prefix("--grab=")
+		if arg.begins_with("--take="):
+			var parts := arg.trim_prefix("--take=").split(":")
+			take_seed = int(parts[0])
+			take_skip = int(parts[1]) if parts.size() > 1 else 0
+
+
+## A video take: HeroBot plays the seeded run right away, fast-forwarded in
+## silence to the first frame worth filming. Same frames as tools/find_takes.gd.
+func _start_take() -> void:
+	flow.start_play()
+	var hero := HeroBot.new()
+	var take_arena := arena
+	take_arena.input_source = func() -> Dictionary: return hero.decide(take_arena.run)
+	take_arena.sound = null
+	for i in take_skip:
+		take_arena._physics_process(1.0 / 60.0)
+	take_arena.sound = _sound
+
+
+func _start_grab() -> void:
+	DirAccess.make_dir_recursive_absolute(grab_dir)
+	_sound.log_events = true
+	_sound.clock = func() -> int: return _grab_frame
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MINIMIZED)
+	get_tree().root.size = Vector2i(1920, 1080)
+
+
+## Draws the frame by hand and saves it; called at the end of each frame.
+func _grab() -> void:
+	RenderingServer.force_draw(false)
+	var image := get_viewport().get_texture().get_image()
+	image.save_png(grab_dir.path_join("f%08d.png" % _grab_frame))
+	_grab_frame += 1
+
+
+func _save_grab_sounds() -> void:
+	var file := FileAccess.open(grab_dir.path_join("sounds.csv"), FileAccess.WRITE)
+	file.store_line("frame,name,pitch,volume_db")
+	for e: Array in _sound.event_log:
+		file.store_line("%d,%s,%.4f,%.2f" % e)
+	file.close()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
+		if grab_dir != "" and _sound != null:
+			_save_grab_sounds()
 
 
 func use_duck_bot() -> void:
@@ -87,6 +165,8 @@ func use_duck_bot() -> void:
 
 func _process(delta: float) -> void:
 	_frame_dt = delta
+	if grab_dir != "":
+		_grab.call_deferred()
 	var input: Dictionary = input_source.call()
 	if _operator_tick(delta, input):
 		return
@@ -276,7 +356,7 @@ func _replace_arena(with_sound := false) -> void:
 	if with_sound:
 		arena.sound = _sound
 	_arena_slot.add_child(arena)
-	arena.start(tuning, randi())
+	arena.start(tuning, take_seed if with_sound and take_seed >= 0 else randi())
 	arena.run_finished.connect(_on_run_finished)
 
 
