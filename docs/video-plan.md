@@ -91,7 +91,21 @@ The takes of cut v0.2 (`~/Movies/Quack video/footage-v2/`, build `cca0376`; boot
 
 **Voice:** recommended for the final cut, not v0. The cut works silently, but a short dry voice-over helps most in "how it was made", which judges score twice (Presentation, and Technological Implementation for the JetBrains tools). Record the script below in January on the final cut; render both versions and pick by ear.
 
-**Still to do for the final cut (8–11 Jan):** reshoot the takes on the final build; replace the Junie and Air stand-ins with real screen recordings (Junie solving a task in Rider; Claude in Air sending a sprite from PixelLab into the project); film the real booth with two monitors and a player's hands; optional voice-over (script below); burn the captions into the YouTube upload as they are.
+**Still to do for the final cut (8–11 Jan; superseded by cut v1.0 below):** reshoot the takes on the final build; replace the Junie and Air stand-ins with real screen recordings (Junie solving a task in Rider; Claude in Air sending a sprite from PixelLab into the project); film the real booth with two monitors and a player's hands; optional voice-over (script below); burn the captions into the YouTube upload as they are.
+
+## Cut v1.0 (12 Dec 2026): the submission cut
+
+File: `renders/quack-v1.0.mp4`, 2:10, 3840×2160, 60 fps, −14 LUFS. Same takes as v0.2 (the game's look did not change after them). v0.2 is kept as `quack-video v0.2.aep` and `Atom/*.v0.2.jsx`. `Atom/run_v1.jsx` rebuilds "how it was made" and the master in an open After Effects and saves; render as before with `aerender`, then two-pass `loudnorm`.
+
+What changed against v0.2, and why:
+
+- **Second screen tells the truth.** The board still came from the screens preview, whose sample "now playing: 14 FIXED" sat beside a game at 101–105. The line is now covered and redrawn with the take's real score (101 to frame 29, 103 to 103, then 105, read off 10-late's HUD).
+- **Receipts for the art.** After the cast, a window of `assets/ASSETS.md` lists eight sprites and the music with their Higgsfield and PixelLab job IDs ("Elena picked every one; every job is on record"). It replaces a planned screen recording of Claude working in Air, which could not be made: Rider ran in another desktop Space, `screencapture -l` cannot grab it there, and a full-screen capture caught other private windows instead (deleted at once).
+- **Counts.** 67 commits in 2 days, 237 tests (after the 12 Dec freeze fix), 3990 lines of GDScript, 37 sounds and sprites; "counted in the repo on 12 Dec".
+- **One caption made honest.** "tested, so the booth survives a whole day" became "1000 booth cycles in a row, nothing leaks": a full day was never measured.
+- **Junie stays as its real `git log`.** Junie has no credits left (Elena, 11 Dec), so no recording of it at work will exist.
+
+Not in this cut: a voice-over (script below; Elena's call) and footage of a real booth (no second monitor yet). The game's freeze fix (`9115627`) does not change any take: every take ran to its end.
 
 ## Voice-over script (optional, about 2 minutes)
 
