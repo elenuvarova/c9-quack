@@ -2,7 +2,7 @@
 
 A rubber duck walks around a code editor eating bugs. Walk into a bug to eat it, dodge the rest, keep the build green; quack to stop a swarm for a combo. One screen, arrows plus one button, about a minute and a half per run.
 
-The duck is a deadpan programmer: glasses and a hoodie, seen from the side like a bath duck, facing where it walks. Bugs have four looks: beetle, red squiggle, `NULL`, and a missing semicolon. Their look does not change size, speed, or points. The first bug and every bug in the first 8 seconds are beetles; later looks use the weights in `data/tuning.tres` (55 / 15 / 15 / 15). The current drawn shapes are a temporary grey box, not final art; Elena will draw the final sprites after choosing the art direction.
+The duck is a deadpan programmer: glasses and a hoodie, seen from the side like a bath duck, facing where it walks. Bugs have four looks: beetle, red squiggle, `NULL`, and a missing semicolon. Their look does not change size, speed, or points. The first bug and every bug in the first 8 seconds are beetles; later looks use the weights in `data/tuning.tres` (55 / 15 / 15 / 15). The sprites are pixel art made in PixelLab from Higgsfield concepts and approved by Elena as final on 8 Dec 2026; every file and its source is in `assets/ASSETS.md`.
 
 All numbers below are starting values. They live in `data/tuning.tres` and change without touching code.
 
