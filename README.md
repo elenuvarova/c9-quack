@@ -65,7 +65,7 @@ Or open the folder in Godot, or in Rider with Godot support.
 tools/test.sh
 ```
 
-Runs every [GdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) suite under `tests/` headless and exits non-zero on failure. Set `GODOT_BIN` if `godot` is not on your `PATH`. On 12 Dec 2026: 236 test cases, 0 failures.
+Runs every [GdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) suite under `tests/` headless and exits non-zero on failure. Set `GODOT_BIN` if `godot` is not on your `PATH`. On 12 Dec 2026: 237 test cases, 0 failures.
 
 ## Soak
 

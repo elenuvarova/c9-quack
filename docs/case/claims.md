@@ -12,7 +12,7 @@ Every fact the ontwrpn.com case says about Quack, with its source. First checked
 | E4 | `AI_SHOWCASE.md`: who did and decided what, one row per task |
 | E5 | `git log --grep=Junie`: 9 commits `Co-authored-by: Junie` on 8 Dec (`069a98c` … `b213afc`) |
 | E6 | `assets/ASSETS.md`: every sprite and sound, its tool and job, Elena's approval of PixelLab sprites as final (8 Dec) |
-| E7 | `tools/test.sh` at `cca0376` and again at `2073116` (12 Dec): 236 test cases, 0 failures |
+| E7 | `tools/test.sh`: 236 test cases at `cca0376` and `2073116`; 237 at `9115627` (12 Dec, the freeze fix), 0 failures |
 | E8 | `tools/soak.sh 1000` on 9 Dec: `RESULT clean after 1000 runs`, orphans 0 |
 | E9 | `docs/qa-2026-12-09.md`: 13 screen sizes, key playthrough, fixes, decisions |
 | E10 | `4702522` Make 1:30 the default run length; `scripts/core/operator_menu.gd`: run length 1:00–2:30 |
@@ -24,7 +24,8 @@ Every fact the ontwrpn.com case says about Quack, with its source. First checked
 | E16 | `docs/playtest.md`: the 13 Dec playtest sheet; no human playtest run yet |
 | E17 | `c9-skys-the-limit/README.md`: Cloud9 × JetBrains "Sky's The Limit" 2026, deadline 12 Jan 2027 20:00 CET; Category 3 (event mini-game) in `c9-busy-cat/README.md` |
 | E18 | `web/shell.src.html`: custom loading screen, touch pad (stick + QUACK) on phones |
-| E19 | `soak_hours_2026-12-10_hung.log` and `soak_hours_sessions_2026-12-10_hung.csv` in the Godot user folder; `docs/handoff.md`, "Submission prep, 12 Dec" |
+| E19 | `soak_hours_2026-12-10_hung.log` and `soak_hours_sessions_2026-12-10_hung.csv` in the Godot user folder; fix `9115627` and its test; `docs/handoff.md`, "Submission prep, 12 Dec" |
+| E21 | `tools/soak.sh 1000` at `9115627` (12 Dec): `RESULT clean after 1000 runs`, nodes 19, orphans 0 |
 | E20 | `assets/ASSETS.md` and `ls assets/sprites/*.png`: 21 sprite sheets, 15 sound effects, 1 music loop; `scripts/`: 3990 lines of GDScript at `2073116` |
 
 ## Claims
@@ -43,14 +44,16 @@ Every fact the ontwrpn.com case says about Quack, with its source. First checked
 | Elena chose pixel art over the sticker look | E4 | decision | ✔ |
 | A tester found pressing the button for every bug tiring; since 9 Dec bugs are eaten on touch and the quack only knocks bugs down for a combo | E11 | change after feedback (one person, in conversation, not a test) | ✔ |
 | A quack that scared hazards away was proposed and rejected by Elena: it would make runs longer | E11 commit text; conversation 9 Dec | decision | ✔ |
-| 236 automated tests, 0 failures | E7 | count | ✔ 12 Dec |
-| 1000 booth runs in a row with no leaked nodes | E8 | count | ✔ |
+| 237 automated tests, 0 failures | E7 | count | ✔ 12 Dec |
+| 1000 booth runs in a row with no leaked nodes | E8, E21 | count | ✔ 12 Dec |
 | Checked at 13 screen sizes in headless Chromium, no console errors | E9 | expert check (agent), not a user test | ✔ |
 | Playable on the web at quack.ontwrpn.com, with a touch stick and button on phones | E14, E18 | shipped fact | ✔ |
 | Second-monitor leaderboard exists but was never seen on a real second monitor | E15 | open issue | ✔ |
 | No human playtest has been run; the first is planned for 13 Dec | E16, E3 | open issue | ✔ |
 | Touch controls were checked only in browser emulation, not on a real phone | E9 | open issue | ✔ |
 | 21 sprites, 16 sounds (15 effects and a music loop), 3990 lines of GDScript | E20 | count | ✔ 12 Dec |
-| The quiet two-hour soak of 10 Dec played 44 runs cleanly (no frame over 33 ms, objects flat), then stopped and never exited; cause unknown | E19 | open issue | ✔ 12 Dec |
+| The soak harness found a freeze (word stacking near the top edge) before any player met it; fixed with a test | E19 | change after evidence | ✔ 12 Dec |
+| A full two-hour soak at normal speed on the fixed build | E19 | open issue | ✔ 12 Dec |
+| The live web build predates the freeze fix | E14, E19 | open issue | ✔ 12 Dec |
 
 Not claimed: any player numbers, fun, or retention; nothing has been measured with players yet. Not claimed either: a clean two-hour soak at normal speed (see E19).

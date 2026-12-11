@@ -51,20 +51,21 @@ The booth brief asked for something a fan can understand in seconds and finish i
 
 Godot 4.7 and GDScript in **JetBrains Rider**, with **JetBrains Air** running Claude as the main agent and **Junie** taking whole tasks from the written plan.
 
-The whole game is one plain class, `Run.step(dt, move, quack_held)`, with no scene nodes. Scenes only draw its state. The same class is driven by the player, by 236 automated tests, by the attract-screen bot and by a soak harness that plays 1000 full booth cycles in a row and checks that nothing leaks.
+The whole game is one plain class, `Run.step(dt, move, quack_held)`, with no scene nodes. Scenes only draw its state. The same class is driven by the player, by 237 automated tests, by the attract-screen bot and by a soak harness that plays 1000 full booth cycles in a row and checks that nothing leaks.
 
 Elena made every product decision: the ConSumo structure, the cast, pixel art over stickers, which sprites were final, the 90-second default. The agents wrote the code, the tests and the tools, and generated the art and sound with PixelLab from Higgsfield concepts. Every asset and its generation job is listed in `assets/ASSETS.md`. The full log of who did and decided what is `AI_SHOWCASE.md`.
 
 ## Challenges we ran into
 
 - **The first rule was tiring.** Originally a bug could only be eaten after a quack knocked it down. A tester said pressing the button for every single bug was exhausting, so on day two bugs became edible on touch, as in ConSumo, and the quack became an optional combo move.
-- **Measuring a leak that was not there.** The first 1000-run soak reported growing object counts. The cause was the measurement: the game kept stepping while the harness waited to sample, and sounds are released a few frames late. We fixed the harness, not the game. A quiet two-hour soak at normal speed later stopped responding after 44 clean runs. We are still tracking that down (see "What's next").
+- **Measuring a leak that was not there.** The first 1000-run soak reported growing object counts. The cause was the measurement: the game kept stepping while the harness waited to sample, and sounds are released a few frames late. We fixed the harness, not the game. Then a quiet two-hour soak stopped responding after 44 clean runs, and this time it was the game: when floating score words stacked near the top edge, a rounding error kept the stacking loop moving a word to the same height forever, and the game froze. We traced it step by step through replayed booth cycles, wrote a test that froze the same way, and fixed it.
 - **Pixel art that stays sharp at any size.** The game is 320×180 units scaled by whole numbers, sprites snap to the screen grid, and the duck grows exactly one screen pixel per sprite pixel per level.
 
 ## Accomplishments that we're proud of
 
 - A complete booth loop from attract screen to leaderboard and back, with no reset needed between players.
-- 236 automated tests, all green; 1000 booth cycles in a row with no leaked nodes.
+- 237 automated tests, all green; 1000 booth cycles in a row with no leaked nodes.
+- A freeze found by the soak harness before any player could hit it at a booth.
 - A second-monitor leaderboard that opens and closes itself when a monitor is plugged in or out.
 - A custom web loading screen: the duck walks the real download progress and quacks the game open.
 
@@ -76,7 +77,7 @@ A good reference game saves weeks. Copying ConSumo's structure meant every rule 
 
 - A playtest with people at a real booth, and balancing from the session logs the game already writes.
 - The second-monitor leaderboard seen on real hardware, and a real phone check of the touch controls.
-- Finding why the two-hour normal-speed soak stopped after 44 runs.
+- A two-hour soak at normal speed on a quiet machine, to confirm the freeze fix over a full booth session.
 ```
 
 ### Open issues the text above must keep honest
@@ -86,7 +87,8 @@ These are true on 12 Dec 2026. Update the "Challenges" and "What's next" paragra
 - No playtest with people at a booth has been run. One tester's remark changed the eating rule; that is feedback, not a test.
 - The second-monitor leaderboard has never been seen on a real second monitor.
 - Touch controls were checked in a browser phone emulator only.
-- The quiet two-hour soak of 10 Dec played 44 runs cleanly (frame average 16.7 ms, max 29.2 ms, no frame over 33 ms, objects flat at 1737), then stopped logging and never exited. See [handoff.md](handoff.md).
+- The quiet two-hour soak of 10 Dec froze after 44 runs. The cause (word stacking near the top edge) was found and fixed on 12 Dec in `9115627`; three replayed cycles that froze now finish and a 1000-run soak is clean. A full two-hour soak on the fixed build is still to confirm it. See [handoff.md](handoff.md).
+- The live web build at quack.ontwrpn.com predates the fix and must be republished (checklist step 5).
 
 ## Built with
 
@@ -176,13 +178,14 @@ Entry for the Cloud9 × JetBrains "Sky's The Limit" hackathon 2026, Category 3: 
 
 Each step is Elena's; none of them has been done.
 
-1. Re-run `tools/test.sh` and `tools/soak.sh 1000`; update the numbers in this file, the README, `AI_SHOWCASE.md` and `case/claims.md` if they changed.
-2. Merge `proto/greybox` into `main`.
-3. Make the GitHub repository public. Check that the About panel shows "MIT license", set the website to https://quack.ontwrpn.com and add topics.
-4. Build with `tools/export.sh`, tag `v1.0`, and attach `build/macos/Quack.zip` and the Windows build to a GitHub Release.
-5. Remove `noindex` from quack.ontwrpn.com (the `X-Robots-Tag` header in the `quack-web` repo) and republish with `tools/publish_web.sh`.
-6. Upload the video to YouTube as Public with the text above.
-7. On Devpost: create the project, choose Category 3 and opt into the Best AI-Powered Workflow Story bonus. Paste each section above, upload the gallery, add the YouTube link, and submit by 11 Jan.
-8. Open every link from a private browser window: the game, the repository, the release, the video, `AI_SHOWCASE.md`.
+1. Republish the web build with the freeze fix: `tools/publish_web.sh` (the live build is `2073116`, before `9115627`).
+2. Re-run `tools/test.sh` and `tools/soak.sh 1000`; update the numbers in this file, the README, `AI_SHOWCASE.md` and `case/claims.md` if they changed.
+3. Merge `proto/greybox` into `main`.
+4. Make the GitHub repository public. Check that the About panel shows "MIT license", set the website to https://quack.ontwrpn.com and add topics.
+5. Build with `tools/export.sh`, tag `v1.0`, and attach `build/macos/Quack.zip` and the Windows build to a GitHub Release.
+6. Remove `noindex` from quack.ontwrpn.com (the `X-Robots-Tag` header in the `quack-web` repo) and republish with `tools/publish_web.sh`.
+7. Upload the video to YouTube as Public with the text above.
+8. On Devpost: create the project, choose Category 3 and opt into the Best AI-Powered Workflow Story bonus. Paste each section above, upload the gallery, add the YouTube link, and submit by 11 Jan.
+9. Open every link from a private browser window: the game, the repository, the release, the video, `AI_SHOWCASE.md`.
 
 **One rule to keep in mind:** Busy Cat and Moo are separate entries by the same author, and the rules ask that each be "substantially different". Moo reuses Quack's booth code (listed in its `docs/ported-from-quack.md`); the games themselves differ. Saying so openly in each entry is safer than leaving judges to find it.
