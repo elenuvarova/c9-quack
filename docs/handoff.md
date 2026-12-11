@@ -118,3 +118,32 @@ All of these sit in `Tuning` and are for the playtest to settle.
 - No final review of the whole branch has been done yet. Do one before merging into `main`.
 - No `.air` folder exists. Air keeps its session files outside the project, so `AI_SHOWCASE.md` is the evidence.
 - The screenshot of Rider and Air for the video failed: the terminal has no screen-recording permission. Elena takes these herself with ⌘⇧4.
+
+## Submission prep, 12 Dec 2026 (Claude in Air)
+
+Elena asked for the video to be brought up to date and every document made ready for Devpost. She publishes herself later: the repository stays private and nothing is merged into `main` yet.
+
+- **Devpost text:** `docs/devpost.md` holds every field of the form, the gallery captions, the YouTube text and the submission-day checklist. Gallery images and a GIF are in `docs/img/devpost/`, made from real frames of the video takes.
+- **README** rewritten for judges; **AI_SHOWCASE.md** opens with a short story for the Best AI-Powered Workflow Story bonus; `docs/design.md` no longer calls the art a grey box.
+- **Video v1.0:** see `docs/video-plan.md`.
+- **Junie has no credits left** (Elena, 11 Dec). No new Junie work or recording is possible; the video keeps its real `git log`.
+- **Tests:** 236 test cases, 0 failures at `2073116`.
+
+### The quiet two-hour soak of 10 Dec did not finish
+
+`night_soak_2026-12-10.sh` started `tools/soak.sh --hours 2` at 04:30:50 on 10 Dec under `caffeinate`. The results:
+
+| Runs | Frame average | Frame max | Frames over 33 ms | Objects | Memory |
+|---|---|---|---|---|---|
+| 1–40 (logged every 5) | 16.7 ms | 29.2 ms | 0 | 1735, then flat at 1737 | 34.2 MB |
+
+`soak_hours_sessions.csv` shows 44 runs ending normally (the last at 05:40:56, every one by `workday_over` at 90 s), and the 44th score was saved at 05:41:00. Run 45 never ended and the log never got its `run=45` line. On 12 Dec the Godot process was still running, 43 hours later, at about 85 % CPU, and so were its `caffeinate` and the waiting script, keeping the Mac awake. The agent stopped them; the buffered output held no `SCRIPT ERROR` or `ERROR` line.
+
+What is known:
+
+- In hours mode `Soak` checks the clock only in `_after_run()`, which runs when the game returns to attract. A cycle that never returns to attract keeps the soak alive forever. That is a harness gap whatever the cause.
+- The stall came after a name was saved: either the board → attract → run 45 path stopped, or run 45 itself stopped advancing. A run that is stepped always ends by 90 s, so the game was either not stepped or stuck inside one frame.
+- No `while` loop in `scripts/` can loop forever by itself: the floating-word stacking loop in `Arena._popup` strictly lowers `y` through a finite set of values; `DriftSpawner.tick` needs an infinite `dt` to spin.
+- A stack sample could not name the function (the Godot binary has no symbols).
+
+The logs are kept as `soak_hours_2026-12-10_hung.log` and `soak_hours_sessions_2026-12-10_hung.csv` in the user data folder. A rerun started on 12 Dec at 00:10 writes to `soak_rerun_2026-12-12.txt`. Next steps: make hours mode check the clock every frame and log every run with the screen it is on, then run it again on a quiet night. Until it passes, no document claims a clean two-hour run.
