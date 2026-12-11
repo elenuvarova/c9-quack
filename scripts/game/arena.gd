@@ -216,7 +216,10 @@ const POPUP_RISE := 14.0
 
 ## Adds a floating word. A word that would land on one still showing goes
 ## above it instead: older words float up more slowly than new ones (the rise
-## eases out), so a gap set now never closes.
+## eases out), so a gap set now never closes. A word only ever moves up, and
+## only counts as moved when it really went higher: `py - POPUP_LINE` can
+## round to a hair below the line, and re-moving to the same height forever
+## froze the game when words stacked near the top edge.
 func _popup(pos: Vector2, text: String) -> void:
 	var w := Style.BODY.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 	var y := pos.y
@@ -226,8 +229,10 @@ func _popup(pos: Vector2, text: String) -> void:
 		for p in _popups:
 			var py: float = _popup_y(p)
 			if absf(p["pos"].x - pos.x) < (w + float(p["w"])) * 0.5 and absf(py - y) < POPUP_LINE:
-				y = py - POPUP_LINE
-				moved = true
+				var above := py - POPUP_LINE
+				if above < y:
+					y = above
+					moved = true
 	_popups.append({"pos": Vector2(pos.x, y), "text": text, "age": 0.0, "w": w})
 
 

@@ -185,6 +185,24 @@ func test_words_popping_together_never_overlap() -> void:
 		arena._physics_process(DT)
 
 
+## Stacking must finish wherever the words are. Near or above the top edge,
+## `py - POPUP_LINE` rounds, so "still within a line" stayed true for a word
+## already moved there and the loop never ended: the game froze (a soak found
+## it). Sweep heights and ages there; each new word must land one line up.
+func test_stacking_a_word_near_the_top_edge_always_finishes() -> void:
+	var arena := _arena()
+	for i in 60:
+		for j in 50:
+			arena._popups.clear()
+			arena._popup(Vector2(100, -20.0 + i * 0.5), "+1")
+			arena._popups[0]["age"] = j * Arena.POPUP_TIME / 50.0
+			var first := arena._popup_y(arena._popups[0])
+			arena._popup(Vector2(100, first), "+2")
+			var boxes := arena.popup_boxes()
+			assert_int(boxes.size()).is_equal(2)
+			assert_float(boxes[0].position.y - boxes[1].position.y).override_failure_message("word at %f" % first).is_equal_approx(Arena.POPUP_LINE, 0.001)
+
+
 ## Bad news floats over the duck's head too, not across its body.
 func test_feature_and_build_failed_words_clear_the_duck() -> void:
 	var arena := _arena()
