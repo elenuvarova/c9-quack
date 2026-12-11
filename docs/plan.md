@@ -189,10 +189,10 @@ Busy Cat and Moo time. In Quack only fixes from feedback on the web link, no mor
 
 ## 12. Stage 5. Submission (8–11 January)
 
-- [ ] **Video 2:30–2:45** with subtitles: 0:00 the funniest moment with no words → the layers of the mechanic and a loss → the real booth, two monitors, the player's hands, Wi-Fi off → Rider (the debugger in the scene, commit history), Godot, Air with Claude on a real task → who it is for and why, 30–40 players an hour from one spot.
-- [ ] **README:** what it is, how to run it, controls, the booth, the JetBrains tools and what each is for, tests and an honest caveat (GDScript tests run from the terminal), licences.
-- [ ] **`AI_SHOWCASE.md`** shaped as a story for the Best AI-Powered Workflow Story bonus.
-- [ ] Devpost text, screenshots, GIF.
+- [x] **Video** *(cut v1.0, 2:10, 12 Dec; no voice and no booth footage: there is no second monitor yet. See `docs/video-plan.md`.)* Originally planned at 2:30–2:45 with subtitles: 0:00 the funniest moment with no words → the layers of the mechanic and a loss → the real booth, two monitors, the player's hands, Wi-Fi off → Rider (the debugger in the scene, commit history), Godot, Air with Claude on a real task → who it is for and why, 30–40 players an hour from one spot.
+- [x] **README** *(rewritten for judges, 12 Dec)*: what it is, how to run it, controls, the booth, the JetBrains tools and what each is for, tests and an honest caveat (GDScript tests run from the terminal), licences.
+- [x] **`AI_SHOWCASE.md`** *(story added on top, 12 Dec)* shaped as a story for the Best AI-Powered Workflow Story bonus.
+- [x] Devpost text, screenshots, GIF *(12 Dec: `docs/devpost.md`, `docs/img/devpost/`)*.
 - [ ] Make the repository public *(after your "yes")*, check LICENSE, `.idea`, `.air`, ASSETS.md; tag `v1.0`, builds in Releases; remove noindex.
 - [ ] **Submit on 11 January.** 12 January until 20:00 CET is only a reserve.
 
