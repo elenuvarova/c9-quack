@@ -1,47 +1,81 @@
 # Quack
 
-A rubber duck that finally fixes the bugs itself. Walk into the bugs to eat them, dodge features and cursors, quack a swarm for a combo, keep the build green.
+A rubber duck that finally fixes the bugs itself.
 
-A booth mini-game for the Cloud9 × JetBrains "Sky's The Limit" hackathon (Category 3: event mini-game). Full design: [docs/design.md](docs/design.md). Where the work stands: [docs/handoff.md](docs/handoff.md).
+**Play it in a browser: https://quack.ontwrpn.com** (keyboard, gamepad, or the on-screen stick on a phone)
 
-**Status:** playable from title to leaderboard, with pixel art, sound and music. Play it in a browser: https://quack.ontwrpn.com
+![Quack: the duck quacks a swarm of bugs onto their backs](docs/img/devpost/quack.gif)
 
-## Controls
+Quack is a one-button arcade game for event booths, made for the Cloud9 × JetBrains "Sky's The Limit" hackathon 2026, Category 3: Event Mini Game. The duck walks around a code editor eating bugs before the build is due at 18:00. A run lasts 90 seconds, the leaderboard works without Wi-Fi, and it can sit on a second monitor so the queue watches along.
 
-Arrow keys (or WASD, or a gamepad) to move. One button to quack (Space, Enter or Z): hold it for a bigger quack. On a phone, a stick and a QUACK button appear on screen.
+## How to play
 
-## Stack
+| | |
+|---|---|
+| **Walk** | Arrow keys, WASD, a gamepad stick, or the on-screen stick on a phone |
+| **Quack** | One button: Space, Enter, Z, gamepad A, or QUACK on a phone. Hold to charge, let go |
 
-- Godot 4.7.2, GDScript, Compatibility renderer (one look for the booth build and the web build)
-- JetBrains Rider with Godot support, JetBrains Air with Claude
-- 320×180 canvas, integer scaling to 1920×1080
-- Tests: [GdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) 6.2.3 (MIT), vendored in `addons/gdUnit4`
+- Walk into **bugs** to fix them. Each fills the BUILD bar; a full bar is BUILD PASSED and the duck grows.
+- **Quack** knocks the bugs in its wave onto their backs. Eat three before they wake: TRIPLE FIX.
+- Avoid **feature butterflies** (they drain the build), **mouse cursors** (they pop the duck) and **"Got a min?"** notifications (they shove it around). Three lives.
+- At **18:00** the workday is over: every bug you ate is taped into the build log, and a top-ten score gets three letters.
 
-## Run
+New hazards arrive one level at a time, so there is no tutorial. Full rules: [docs/design.md](docs/design.md).
 
-Open the folder in Godot 4.7.2, or from a terminal:
+## At the booth
+
+- **Start → play → result → name → leaderboard → attract**, and round again. Nothing needs resetting between players; every run starts from a fresh game object.
+- **Leaderboard without Wi-Fi.** Today's top ten and the all-time best live in a local file written atomically.
+- **Second monitor.** Plug one in and the leaderboard opens on it by itself, with the score of the run in progress. Unplug it and the board moves back into the attract screen.
+- **Attract mode.** Title, a bot playing with a caption of what it is doing, today's board.
+- **Walk-away safe.** Twenty seconds without input ends a run; every screen moves on by itself.
+- **Operator menu.** Hold Esc for 2 s: volume, music, screen shake, run length 1:00–2:30, a press-to-hold mode for players who cannot hold a button, display, score reset.
+
+Setup for whoever runs the booth: [docs/booth-guide.md](docs/booth-guide.md).
+
+## How it was built
+
+Built in **JetBrains Rider** with Godot 4.7 and GDScript, by one person and two AI agents.
+
+| Tool | What it did |
+|---|---|
+| **JetBrains Rider** | The IDE: Godot project, GDScript, running and debugging the game, version control. `.idea` is committed |
+| **JetBrains Air with Claude** | The main builder, inside Rider: the game core test-first, booth screens, second-monitor board, operator menu, soak harness, export and publish scripts, web loading screen. It also made the pixel art and sound in PixelLab, which Elena approved |
+| **Junie** | Took the project over from a written handoff and delivered the offline leaderboard and eight smaller tasks (9 commits co-authored by Junie; its plan is in `.junie/plans/`) |
+
+Elena made the product decisions: the ConSumo structure, the cast, the look, which art was final, the run length. The story of how the agents and she worked together, with every task, what was kept and what was rejected: **[AI_SHOWCASE.md](AI_SHOWCASE.md)**.
+
+**Architecture.** The whole game is one plain class, `Run` in [scripts/core/run.gd](scripts/core/run.gd), stepped by `Run.step(dt, move, quack_held)` with no scene nodes. Scenes only draw its state. The same class is driven by the player, the tests, the attract bot and the soak harness. All balance numbers live in [data/tuning.tres](data/tuning.tres).
+
+**Inspiration.** The structure is borrowed from ConSumo, the arcade cabinet in Rockstar's *Bully* (2006): one screen, food drifting across in straight lines, a gauge that makes you bigger, three lives. Names, art, sound and code are our own.
+
+## Run it locally
+
+Requires Godot 4.7.2.
 
 ```
 godot --path .
 ```
 
-## Test
+Or open the folder in Godot, or in Rider with Godot support.
+
+## Tests
 
 ```
 tools/test.sh
 ```
 
-Runs every suite under `tests/` headless and exits non-zero on failure. Set `GODOT_BIN` if `godot` is not on your `PATH`.
+Runs every [GdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) suite under `tests/` headless and exits non-zero on failure. Set `GODOT_BIN` if `godot` is not on your `PATH`. On 12 Dec 2026: 236 test cases, 0 failures.
 
 ## Soak
 
 ```
-tools/soak.sh            # the bot plays 1000 runs at high speed, headless
-tools/soak.sh 50         # any number of runs
+tools/soak.sh            # the bot plays 1000 full booth cycles at high speed, headless
+tools/soak.sh 50         # any number of cycles
 tools/soak.sh --hours 2  # normal speed, frame times logged
 ```
 
-Samples node and object counts after the first run and every 100 runs, and exits non-zero if the last sample is above the first half's peak (sounds load the first time they play, so early runs climb a little). Log: `soak.log` in the Godot user folder. Plays on its own score and settings files, so the booth's leaderboard is never touched.
+Samples node and object counts after the first cycle and every 100 cycles, and exits non-zero if the last sample is above the first half's peak. Plays on its own score and settings files, so the booth's leaderboard is never touched. Log: `soak.log` in the Godot user folder.
 
 ## Build
 
@@ -50,8 +84,26 @@ tools/export.sh          # web, macOS and Windows into build/
 tools/export.sh web      # one target
 ```
 
-Needs the Godot 4.7.2 export templates.
+Needs the Godot 4.7.2 export templates. `tools/publish_web.sh` publishes the web build.
+
+## Known gaps
+
+- No playtest with people at a real booth yet.
+- The second-monitor leaderboard has not been seen on a real second monitor.
+- Phone controls were checked in a browser emulator, not on a real phone.
+
+## Repository map
+
+| Path | What |
+|---|---|
+| `scripts/core/` | The game without nodes: `Run`, build bar, quack charge, spawner, score table, bots, booth flow |
+| `scripts/game/`, `scripts/ui/` | Drawing: arena, HUD, booth screens, leaderboard |
+| `scripts/app/` | `Main`, scores file, second-monitor window, sound, session log |
+| `tests/` | GdUnit4 suites |
+| `tools/` | Test, soak, export, publish and video-take scripts |
+| `web/` | The web build's loading screen and touch pad |
+| `docs/` | Design, plan, handoff, booth guide, QA report, video plan, [Devpost text](docs/devpost.md) |
 
 ## Licence
 
-Code: MIT, see [LICENSE](LICENSE). Art and audio: see [assets/ASSETS.md](assets/ASSETS.md).
+Code: MIT, see [LICENSE](LICENSE). Art and audio: see [assets/ASSETS.md](assets/ASSETS.md). Fonts: monogram (CC0) and Press Start 2P (SIL OFL 1.1).
