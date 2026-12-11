@@ -1,0 +1,188 @@
+# Devpost submission: Quack
+
+Everything the Devpost form asks for, ready to paste. Hackathon: Cloud9 × JetBrains "Sky's The Limit" 2026, **Category 3: Event Mini Game**. Deadline: 12 Jan 2027, 11:00 PST (20:00 CET). Requirements re-read on 11 Dec 2026 at <https://cloud9.devpost.com/details/submission-specifics> and <https://cloud9.devpost.com/rules>.
+
+Every number below comes from the repository and is listed with its source in [case/claims.md](case/claims.md). Re-check them on the day you submit (see the checklist at the end).
+
+| Devpost asks for | Where it is |
+|---|---|
+| Working project (judge-accessible build) | <https://quack.ontwrpn.com> in any browser; macOS and Windows builds in GitHub Releases |
+| Code repository (public, open-source licence) | <https://github.com/elenuvarova/c9-quack>, MIT, `.idea` and `.junie` committed |
+| Demo video (public, YouTube, under 3 min) | `~/Movies/Quack video/renders/quack-v1.0.mp4`, 2:10; upload text below |
+| Methodology write-up | Section "Methodology" below |
+| Tooling explanation | Section "JetBrains tools" below |
+| Bonus: Best AI-Powered Workflow Story | [AI_SHOWCASE.md](../AI_SHOWCASE.md) (direct link below) |
+| Gallery images | [img/devpost/](img/devpost/): six 1920×1280 PNGs and a GIF |
+
+---
+
+## Project name
+
+Quack
+
+## Tagline (max 200 characters)
+
+> A rubber duck that finally fixes the bugs itself. One button, 90 seconds, a live leaderboard that works without Wi-Fi: an arcade booth game set inside a code editor.
+
+(166 characters.)
+
+## About the project
+
+Paste into the "About the project" field (Markdown).
+
+```markdown
+## Inspiration
+
+Every programmer has explained a bug to a rubber duck. We wondered what would happen if the duck fixed the bugs itself.
+
+The booth brief asked for something a fan can understand in seconds and finish in under three minutes, so we borrowed the structure of a game that already does that: **ConSumo**, the arcade cabinet inside Rockstar's *Bully*. In ConSumo a sumo wrestler eats the food that drifts across one screen, avoids the bad stuff and grows. We kept only that skeleton and moved it into a code editor: the food became bugs, the rotten food became "it's not a bug, it's a feature" butterflies, and the weight gauge became a build bar.
+
+## What it does
+
+- **Walk into bugs to fix them.** Arrow keys (or a stick) walk the duck over the code. Each bug you touch fills the BUILD bar; a full bar means BUILD PASSED and the duck grows a size.
+- **One button: QUACK.** Hold it to charge, let go to knock every bug in the wave onto its back. Eat three knocked bugs before they wake: TRIPLE FIX.
+- **Things to avoid.** Feature butterflies drain the build ("THAT WAS A FEATURE"; on an empty bar, BUILD FAILED). Mouse cursors pop the duck. "Got a min?" notifications shove it around. New hazards arrive one level at a time, so the game teaches itself.
+- **A workday, not an endless run.** The clock in the corner runs from 09:00 to 18:00 over 90 seconds. At 18:00 the run ends and every bug you ate is taped into a build log.
+- **Made for a booth.** Three letters for the top ten ("sign the commit"), today's leaderboard, then back to the attract screen, where a bot demonstrates the game. Nothing needs resetting between players. With a second monitor plugged in, the leaderboard opens on it by itself and shows the score of the run in progress, so the queue watches along. Scores live in a local file, so it all works with Wi-Fi off.
+- **Operator menu.** Hold Esc for two seconds: volume, music, screen shake, run length (1:00–2:30), a press-to-hold mode for players who cannot hold a button, display choice, score reset.
+- **Plays in a browser too.** The web build adds an on-screen stick and QUACK button on phones.
+
+## How we built it
+
+Godot 4.7 and GDScript in **JetBrains Rider**, with **JetBrains Air** running Claude as the main agent and **Junie** taking whole tasks from the written plan.
+
+The whole game is one plain class, `Run.step(dt, move, quack_held)`, with no scene nodes. Scenes only draw its state. The same class is driven by the player, by 236 automated tests, by the attract-screen bot and by a soak harness that plays 1000 full booth cycles in a row and checks that nothing leaks.
+
+Elena made every product decision: the ConSumo structure, the cast, pixel art over stickers, which sprites were final, the 90-second default. The agents wrote the code, the tests and the tools, and generated the art and sound with PixelLab from Higgsfield concepts. Every asset and its generation job is listed in `assets/ASSETS.md`. The full log of who did and decided what is `AI_SHOWCASE.md`.
+
+## Challenges we ran into
+
+- **The first rule was tiring.** Originally a bug could only be eaten after a quack knocked it down. A tester said pressing the button for every single bug was exhausting, so on day two bugs became edible on touch, as in ConSumo, and the quack became an optional combo move.
+- **Measuring a leak that was not there.** The first 1000-run soak reported growing object counts. The cause was the measurement: the game kept stepping while the harness waited to sample, and sounds are released a few frames late. We fixed the harness, not the game. A quiet two-hour soak at normal speed later stopped responding after 44 clean runs. We are still tracking that down (see "What's next").
+- **Pixel art that stays sharp at any size.** The game is 320×180 units scaled by whole numbers, sprites snap to the screen grid, and the duck grows exactly one screen pixel per sprite pixel per level.
+
+## Accomplishments that we're proud of
+
+- A complete booth loop from attract screen to leaderboard and back, with no reset needed between players.
+- 236 automated tests, all green; 1000 booth cycles in a row with no leaked nodes.
+- A second-monitor leaderboard that opens and closes itself when a monitor is plugged in or out.
+- A custom web loading screen: the duck walks the real download progress and quacks the game open.
+
+## What we learned
+
+A good reference game saves weeks. Copying ConSumo's structure meant every rule had already been playtested for twenty years; our job was the jokes and the booth. And with agents writing the code, the scarce resource is decisions, so we kept a written plan and a log of every decision from the first hour.
+
+## What's next
+
+- A playtest with people at a real booth, and balancing from the session logs the game already writes.
+- The second-monitor leaderboard seen on real hardware, and a real phone check of the touch controls.
+- Finding why the two-hour normal-speed soak stopped after 44 runs.
+```
+
+### Open issues the text above must keep honest
+
+These are true on 12 Dec 2026. Update the "Challenges" and "What's next" paragraphs if any is resolved before you submit.
+
+- No playtest with people at a booth has been run. One tester's remark changed the eating rule; that is feedback, not a test.
+- The second-monitor leaderboard has never been seen on a real second monitor.
+- Touch controls were checked in a browser phone emulator only.
+- The quiet two-hour soak of 10 Dec played 44 runs cleanly (frame average 16.7 ms, max 29.2 ms, no frame over 33 ms, objects flat at 1737), then stopped logging and never exited. See [handoff.md](handoff.md).
+
+## Built with
+
+```
+godot, gdscript, jetbrains-rider, jetbrains-air, junie, claude, pixellab, higgsfield, gdunit4, html5, webassembly
+```
+
+## "Try it out" links
+
+- https://quack.ontwrpn.com
+- https://github.com/elenuvarova/c9-quack
+- https://github.com/elenuvarova/c9-quack/releases/tag/v1.0
+
+## Methodology write-up
+
+Devpost asks for "a short explanation of your approach and how your tool solves the category's problem".
+
+```markdown
+The category asks for a booth game that is fast, instantly understood, and survives a day of strangers. We designed backwards from the queue.
+
+**Instantly understood.** We took the structure of a proven arcade game (ConSumo from *Bully*): one screen, things drift across in straight lines, eat the good, avoid the bad, a gauge that makes you bigger. Controls are arrows plus one button. There is no tutorial: the first level contains only bugs, and each new hazard arrives alone on a new level. The attract screen shows a bot playing, with a caption of what it is doing.
+
+**Fast.** A run is a workday from 09:00 to 18:00 in 90 seconds (the operator can choose 1:00 to 2:30). Twenty seconds with no input ends the run. The build log and the leaderboard show for six seconds each, and a quiet name screen saves itself after fifteen, so the next player is never kept waiting.
+
+**Booth-ready.** Every run gets a fresh game object, and a soak harness plays 1000 full booth cycles headless to prove node and object counts stay flat. The leaderboard is a local JSON file written atomically, so it works offline and survives a crash or a pulled plug. A second monitor shows today's top ten and the live score, and the game falls back to showing the board inside attract if the monitor is unplugged. Every booth screen ignores a button still held from the previous player. An operator menu behind a two-second Esc hold covers volume, run length and accessibility.
+
+**Competitive.** Today's top ten, an all-time best, and a live "now playing" score on the second screen turn the queue into an audience.
+```
+
+## JetBrains tools
+
+Devpost asks for "a brief explanation of which JetBrains tools you used and what each one did".
+
+```markdown
+- **JetBrains Rider**: the IDE for the whole project. Godot project and GDScript editing, running and debugging the game from the IDE, version control. The `.idea` folder is committed.
+- **JetBrains Air, with Claude as the agent, inside Rider**: the main builder. From a written, dated plan it wrote the game core test-first, the booth screens, the second-monitor leaderboard, the operator menu, the soak harness, the export and publishing scripts, and the web loading screen. It also generated and animated the pixel-art cast and the sound in PixelLab, which Elena reviewed and approved as final. `AI_SHOWCASE.md` logs every task, what was kept, what was rejected and who decided.
+- **Junie**: took the project over mid-way from a written handoff (`docs/handoff.md`, `.junie/guidelines.md`) and delivered the offline leaderboard and eight smaller tasks: nine commits co-authored by Junie, its plan in `.junie/plans/`.
+```
+
+## Bonus: Best AI-Powered Workflow Story
+
+Link to paste: `https://github.com/elenuvarova/c9-quack/blob/main/AI_SHOWCASE.md`
+
+## Gallery
+
+Upload in this order. All are real frames from seeded runs of the shipped build, 1920×1080 padded to 3:2 with the editor's background colour.
+
+| File | Caption |
+|---|---|
+| `img/devpost/1-build-passed.png` | Walk into bugs to fill the build bar. BUILD PASSED: the duck grows. |
+| `img/devpost/2-big-quack.png` | Hold the button and let go: the quack knocks a swarm onto its back. |
+| `img/devpost/3-that-was-a-feature.png` | Don't eat the features. |
+| `img/devpost/4-level-six.png` | Level 6: cursors, "Got a min?" and a very big duck. |
+| `img/devpost/5-build-log.png` | 18:00. Every bug you fixed, taped into the build log. |
+| `img/devpost/6-todays-board.png` | Today's top ten, stored locally: no Wi-Fi needed. |
+| `img/devpost/quack.gif` | Six seconds of play (640×360). |
+
+## YouTube upload
+
+- **File:** `~/Movies/Quack video/renders/quack-v1.0.mp4` (2:10, 3840×2160, 60 fps, −14 LUFS).
+- **Visibility:** Public. Not "made for kids".
+- **Title:** `Quack: a booth game where a rubber duck fixes the bugs (Cloud9 × JetBrains hackathon)`
+- **Thumbnail:** `img/devpost/1-build-passed.png` cropped to 16:9, or the end card frame.
+- **Description:**
+
+```
+Quack is a one-button arcade game for event booths: a rubber duck walks around a code editor eating bugs before the build is due at 18:00. Runs last 90 seconds, the leaderboard works offline and can sit on a second monitor.
+
+Play it in your browser: https://quack.ontwrpn.com
+Source (MIT): https://github.com/elenuvarova/c9-quack
+How AI and JetBrains tools built it: https://github.com/elenuvarova/c9-quack/blob/main/AI_SHOWCASE.md
+
+Built with Godot 4.7 in JetBrains Rider, with JetBrains Air (Claude) and Junie. Pixel art and sound made in PixelLab.
+Entry for the Cloud9 × JetBrains "Sky's The Limit" hackathon 2026, Category 3: Event Mini Game.
+
+0:00 The quack
+0:09 How to play
+0:31 The rush
+0:45 The booth: build log, leaderboard, second screen
+1:06 How it was made
+1:56 Play it
+```
+
+- **Tags:** `godot, indie game, pixel art, booth game, arcade, jetbrains, rider, junie, ai agents, hackathon`
+
+## Submission-day checklist
+
+Each step is Elena's; none of them has been done.
+
+1. Re-run `tools/test.sh` and `tools/soak.sh 1000`; update the numbers in this file, the README, `AI_SHOWCASE.md` and `case/claims.md` if they changed.
+2. Merge `proto/greybox` into `main`.
+3. Make the GitHub repository public. Check that the About panel shows "MIT license", set the website to https://quack.ontwrpn.com and add topics.
+4. Build with `tools/export.sh`, tag `v1.0`, and attach `build/macos/Quack.zip` and the Windows build to a GitHub Release.
+5. Remove `noindex` from quack.ontwrpn.com (the `X-Robots-Tag` header in the `quack-web` repo) and republish with `tools/publish_web.sh`.
+6. Upload the video to YouTube as Public with the text above.
+7. On Devpost: create the project, choose Category 3 and opt into the Best AI-Powered Workflow Story bonus. Paste each section above, upload the gallery, add the YouTube link, and submit by 11 Jan.
+8. Open every link from a private browser window: the game, the repository, the release, the video, `AI_SHOWCASE.md`.
+
+**One rule to keep in mind:** Busy Cat and Moo are separate entries by the same author, and the rules ask that each be "substantially different". Moo reuses Quack's booth code (listed in its `docs/ported-from-quack.md`); the games themselves differ. Saying so openly in each entry is safer than leaving judges to find it.
