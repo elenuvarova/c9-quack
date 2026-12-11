@@ -129,21 +129,18 @@ Elena asked for the video to be brought up to date and every document made ready
 - **Junie has no credits left** (Elena, 11 Dec). No new Junie work or recording is possible; the video keeps its real `git log`.
 - **Tests:** 236 test cases, 0 failures at `2073116`.
 
-### The quiet two-hour soak of 10 Dec did not finish
+### The quiet two-hour soak of 10 Dec froze: found and fixed
 
-`night_soak_2026-12-10.sh` started `tools/soak.sh --hours 2` at 04:30:50 on 10 Dec under `caffeinate`. The results:
+`night_soak_2026-12-10.sh` started `tools/soak.sh --hours 2` at 04:30:50 on 10 Dec under `caffeinate`. Runs 1–40 were clean (frame average 16.7 ms, max 29.2 ms, no frame over 33 ms, objects flat at 1737, 34.2 MB). `soak_hours_sessions.csv` shows 44 runs ending normally; run 45 never ended. On 12 Dec the Godot process was still running 43 hours later at about 85 % CPU, with its `caffeinate` keeping the Mac awake; the agent stopped them. The logs are kept as `soak_hours_2026-12-10_hung.log` and `soak_hours_sessions_2026-12-10_hung.csv` in the user data folder.
 
-| Runs | Frame average | Frame max | Frames over 33 ms | Objects | Memory |
-|---|---|---|---|---|---|
-| 1–40 (logged every 5) | 16.7 ms | 29.2 ms | 0 | 1735, then flat at 1737 | 34.2 MB |
+**Cause.** `Arena._popup` stacks a new floating word above any it would overlap: `y = py - POPUP_LINE`, repeated while anything still overlaps. For words near or above the top edge (the duck high on the field, the word already risen), `py - POPUP_LINE` rounds so that `absf(py - y)` comes out a hair under 13, the word is "moved" to the same height again, and the loop never ends: the game freezes mid-run. It came in with `cca0376` (9 Dec).
 
-`soak_hours_sessions.csv` shows 44 runs ending normally (the last at 05:40:56, every one by `workday_over` at 90 s), and the 44th score was saved at 05:41:00. Run 45 never ended and the log never got its `run=45` line. On 12 Dec the Godot process was still running, 43 hours later, at about 85 % CPU, and so were its `caffeinate` and the waiting script, keeping the Mac awake. The agent stopped them; the buffered output held no `SCRIPT ERROR` or `ERROR` line.
+**How it was found.** A fast soak froze after 13 runs. A probe replayed booth cycles with a fixed RNG seed and wrote each step's state to disk before the step: three of four seeds froze mid-run, each with a word on screen. Splitting the frozen step showed it hung inside `Run.step` only when the words had aged one more frame, which pointed back at the word handler. A sweep showed 3475 of 100,000 heights between −30 and 43 misfire.
 
-What is known:
+**Fix (`9115627`).** A word only counts as moved when it really goes higher. `test_stacking_a_word_near_the_top_edge_always_finishes` sweeps heights and ages; it froze before the fix and passes after. 237 tests pass; the three frozen seeds now finish 60 cycles each; `tools/soak.sh 1000`: `RESULT clean`, nodes 19, orphans 0.
 
-- In hours mode `Soak` checks the clock only in `_after_run()`, which runs when the game returns to attract. A cycle that never returns to attract keeps the soak alive forever. That is a harness gap whatever the cause.
-- The stall came after a name was saved: either the board → attract → run 45 path stopped, or run 45 itself stopped advancing. A run that is stepped always ends by 90 s, so the game was either not stepped or stuck inside one frame.
-- No `while` loop in `scripts/` can loop forever by itself: the floating-word stacking loop in `Arena._popup` strictly lowers `y` through a finite set of values; `DriftSpawner.tick` needs an infinite `dt` to spin.
-- A stack sample could not name the function (the Godot binary has no symbols).
+**Still to do.**
 
-The logs are kept as `soak_hours_2026-12-10_hung.log` and `soak_hours_sessions_2026-12-10_hung.csv` in the user data folder. A rerun started on 12 Dec at 00:10 writes to `soak_rerun_2026-12-12.txt`. Next steps: make hours mode check the clock every frame and log every run with the screen it is on, then run it again on a quiet night. Until it passes, no document claims a clean two-hour run.
+- A two-hour soak at normal speed on the fixed build (one started on 12 Dec at 00:26 and writes to `soak_hours_2026-12-12_fixed.txt`; this machine was busy rendering video, so its frame times are not quiet).
+- Republish the web build: quack.ontwrpn.com still serves `2073116`, which has the freeze.
+- Harness gap: in hours mode `Soak` checks the clock only when the game returns to attract, so a frozen game keeps the soak alive forever. A frozen frame cannot be caught from inside the same thread; a watchdog in `tools/soak.sh` (kill after hours + 10 min, exit non-zero) would turn a hang into a failure.
