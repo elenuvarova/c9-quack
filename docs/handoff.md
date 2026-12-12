@@ -141,6 +141,6 @@ Elena asked for the video to be brought up to date and every document made ready
 
 **Still to do.**
 
-- A two-hour soak at normal speed on the fixed build (one started on 12 Dec at 00:26 and writes to `soak_hours_2026-12-12_fixed.txt`; this machine was busy rendering video, so its frame times are not quiet).
+- *(Done 12 Dec: the fixed build ran 76 booth cycles over two hours at normal speed (12 Dec, 00:26–02:27): `RESULT clean`, nodes 19, orphans 0, objects flat at 1739, memory 34.2 MB, average frame 16.7 ms; output in `soak_hours_2026-12-12_fixed.txt`. Long frames up to 650 ms come from the video render on the same Mac, so a quiet run for frame times is still owed.)*
 - *(Done 12 Dec: quack.ontwrpn.com serves `2f6bfa8`, with the fix.)*
 - Harness gap: in hours mode `Soak` checks the clock only when the game returns to attract, so a frozen game keeps the soak alive forever. A frozen frame cannot be caught from inside the same thread; a watchdog in `tools/soak.sh` (kill after hours + 10 min, exit non-zero) would turn a hang into a failure.

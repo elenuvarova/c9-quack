@@ -26,6 +26,7 @@ Every fact the ontwrpn.com case says about Quack, with its source. First checked
 | E18 | `web/shell.src.html`: custom loading screen, touch pad (stick + QUACK) on phones |
 | E19 | `soak_hours_2026-12-10_hung.log` and `soak_hours_sessions_2026-12-10_hung.csv` in the Godot user folder; fix `9115627` and its test; `docs/handoff.md`, "Submission prep, 12 Dec" |
 | E21 | `tools/soak.sh 1000` at `9115627` (12 Dec): `RESULT clean after 1000 runs`, nodes 19, orphans 0 |
+| E22 | `soak_hours_2026-12-12_fixed.txt` in the Godot user folder: `tools/soak.sh --hours 2` at `9115627`, 12 Dec 00:26–02:27, `RESULT clean after 76 runs`, nodes 19, orphans 0, objects 1739, 34.2 MB; frame times spoiled by a video render |
 | E20 | `assets/ASSETS.md` and `ls assets/sprites/*.png`: 21 sprite sheets, 15 sound effects, 1 music loop; `scripts/`: 3990 lines of GDScript at `2073116` |
 
 ## Claims
@@ -53,6 +54,6 @@ Every fact the ontwrpn.com case says about Quack, with its source. First checked
 | Touch controls were checked only in browser emulation, not on a real phone | E9 | open issue | ✔ |
 | 21 sprites, 16 sounds (15 effects and a music loop), 3990 lines of GDScript | E20 | count | ✔ 12 Dec |
 | The soak harness found a freeze (word stacking near the top edge) before any player met it; fixed with a test | E19 | change after evidence | ✔ 12 Dec |
-| A full two-hour soak at normal speed on the fixed build | E19 | open issue | ✔ 12 Dec |
+| A clean two-hour soak at normal speed on the fixed build (76 cycles, no growth) | E22 | shipped fact | ✔ 12 Dec |
 
-Not claimed: any player numbers, fun, or retention; nothing has been measured with players yet. Not claimed either: a clean two-hour soak at normal speed (see E19).
+Not claimed: any player numbers, fun, or retention; nothing has been measured with players yet. Not claimed either: quiet frame times for the fixed build (see E22).

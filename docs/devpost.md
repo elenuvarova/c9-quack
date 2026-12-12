@@ -77,7 +77,7 @@ A good reference game saves weeks. Copying ConSumo's structure meant every rule 
 
 - A playtest with people at a real booth, and balancing from the session logs the game already writes.
 - The second-monitor leaderboard seen on real hardware, and a real phone check of the touch controls.
-- A two-hour soak at normal speed on a quiet machine, to confirm the freeze fix over a full booth session.
+- Frame times from a two-hour soak on a quiet machine; the last one shared the Mac with a video render.
 ```
 
 ### Open issues the text above must keep honest
@@ -87,7 +87,7 @@ These are true on 12 Dec 2026. Update the "Challenges" and "What's next" paragra
 - No playtest with people at a booth has been run. One tester's remark changed the eating rule; that is feedback, not a test.
 - The second-monitor leaderboard has never been seen on a real second monitor.
 - Touch controls were checked in a browser phone emulator only.
-- The quiet two-hour soak of 10 Dec froze after 44 runs. The cause (word stacking near the top edge) was found and fixed on 12 Dec in `9115627`; three replayed cycles that froze now finish and a 1000-run soak is clean. A full two-hour soak on the fixed build is still to confirm it. See [handoff.md](handoff.md).
+- The quiet two-hour soak of 10 Dec froze after 44 runs. The cause (word stacking near the top edge) was found and fixed on 12 Dec in `9115627`; three replayed cycles that froze now finish, a 1000-run soak is clean, and the fixed build ran 76 booth cycles over two hours at normal speed (12 Dec, 00:26–02:27): `RESULT clean`, nodes 19, orphans 0, objects flat at 1739, memory 34.2 MB, average frame 16.7 ms. Its long frames are not trustworthy: the Mac was rendering video at the same time. See [handoff.md](handoff.md).
 
 ## Built with
 
