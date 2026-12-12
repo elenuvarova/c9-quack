@@ -88,7 +88,6 @@ These are true on 12 Dec 2026. Update the "Challenges" and "What's next" paragra
 - The second-monitor leaderboard has never been seen on a real second monitor.
 - Touch controls were checked in a browser phone emulator only.
 - The quiet two-hour soak of 10 Dec froze after 44 runs. The cause (word stacking near the top edge) was found and fixed on 12 Dec in `9115627`; three replayed cycles that froze now finish and a 1000-run soak is clean. A full two-hour soak on the fixed build is still to confirm it. See [handoff.md](handoff.md).
-- The live web build at quack.ontwrpn.com predates the fix and must be republished (checklist step 5).
 
 ## Built with
 
@@ -178,14 +177,13 @@ Entry for the Cloud9 × JetBrains "Sky's The Limit" hackathon 2026, Category 3: 
 
 Each step is Elena's; none of them has been done.
 
-1. Republish the web build with the freeze fix: `tools/publish_web.sh` (the live build is `2073116`, before `9115627`).
-2. Re-run `tools/test.sh` and `tools/soak.sh 1000`; update the numbers in this file, the README, `AI_SHOWCASE.md` and `case/claims.md` if they changed.
-3. Merge `proto/greybox` into `main`.
-4. Make the GitHub repository public. Check that the About panel shows "MIT license", set the website to https://quack.ontwrpn.com and add topics.
-5. Build with `tools/export.sh`, tag `v1.0`, and attach `build/macos/Quack.zip` and the Windows build to a GitHub Release.
-6. Remove `noindex` from quack.ontwrpn.com (the `X-Robots-Tag` header in the `quack-web` repo) and republish with `tools/publish_web.sh`.
-7. Upload the video to YouTube as Public with the text above.
-8. On Devpost: create the project, choose Category 3 and opt into the Best AI-Powered Workflow Story bonus. Paste each section above, upload the gallery, add the YouTube link, and submit by 11 Jan.
-9. Open every link from a private browser window: the game, the repository, the release, the video, `AI_SHOWCASE.md`.
+1. Re-run `tools/test.sh` and `tools/soak.sh 1000`; update the numbers in this file, the README, `AI_SHOWCASE.md` and `case/claims.md` if they changed.
+2. Merge `proto/greybox` into `main`.
+3. Make the GitHub repository public. Check that the About panel shows "MIT license", set the website to https://quack.ontwrpn.com and add topics.
+4. Build with `tools/export.sh`, tag `v1.0`, and attach `build/macos/Quack.zip` and the Windows build to a GitHub Release.
+5. Remove `noindex` from quack.ontwrpn.com (the `X-Robots-Tag` header in the `quack-web` repo) and republish with `tools/publish_web.sh`.
+6. Upload the video to YouTube as Public with the text above.
+7. On Devpost: create the project, choose Category 3 and opt into the Best AI-Powered Workflow Story bonus. Paste each section above, upload the gallery, add the YouTube link, and submit by 11 Jan.
+8. Open every link from a private browser window: the game, the repository, the release, the video, `AI_SHOWCASE.md`.
 
 **One rule to keep in mind:** Busy Cat and Moo are separate entries by the same author, and the rules ask that each be "substantially different". Moo reuses Quack's booth code (listed in its `docs/ported-from-quack.md`); the games themselves differ. Saying so openly in each entry is safer than leaving judges to find it.

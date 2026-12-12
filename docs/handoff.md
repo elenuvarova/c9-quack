@@ -142,5 +142,5 @@ Elena asked for the video to be brought up to date and every document made ready
 **Still to do.**
 
 - A two-hour soak at normal speed on the fixed build (one started on 12 Dec at 00:26 and writes to `soak_hours_2026-12-12_fixed.txt`; this machine was busy rendering video, so its frame times are not quiet).
-- Republish the web build: quack.ontwrpn.com still serves `2073116`, which has the freeze.
+- *(Done 12 Dec: quack.ontwrpn.com serves `2f6bfa8`, with the fix.)*
 - Harness gap: in hours mode `Soak` checks the clock only when the game returns to attract, so a frozen game keeps the soak alive forever. A frozen frame cannot be caught from inside the same thread; a watchdog in `tools/soak.sh` (kill after hours + 10 min, exit non-zero) would turn a hang into a failure.

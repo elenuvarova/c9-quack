@@ -19,7 +19,7 @@ Every fact the ontwrpn.com case says about Quack, with its source. First checked
 | E11 | `9cd7b7c` Eat by touch: a tester's remark (9 Dec), bugs and features act on touch, the quack only knocks bugs down |
 | E12 | `d4d19d0` booth screens wait for a rested button; life icon recoloured |
 | E13 | `cca0376` floating words stack above the duck |
-| E14 | Live build: https://quack.ontwrpn.com serves `2073116` (`quack-web` commit `bf87bb1`, 9 Dec) |
+| E14 | Live build: https://quack.ontwrpn.com serves `2f6bfa8`, with the freeze fix (`tools/publish_web.sh`, 12 Dec) |
 | E15 | `scripts/app/booth.gd`, AI_SHOWCASE row T11: second-monitor leaderboard, not seen on a real second monitor |
 | E16 | `docs/playtest.md`: the 13 Dec playtest sheet; no human playtest run yet |
 | E17 | `c9-skys-the-limit/README.md`: Cloud9 × JetBrains "Sky's The Limit" 2026, deadline 12 Jan 2027 20:00 CET; Category 3 (event mini-game) in `c9-busy-cat/README.md` |
@@ -54,6 +54,5 @@ Every fact the ontwrpn.com case says about Quack, with its source. First checked
 | 21 sprites, 16 sounds (15 effects and a music loop), 3990 lines of GDScript | E20 | count | ✔ 12 Dec |
 | The soak harness found a freeze (word stacking near the top edge) before any player met it; fixed with a test | E19 | change after evidence | ✔ 12 Dec |
 | A full two-hour soak at normal speed on the fixed build | E19 | open issue | ✔ 12 Dec |
-| The live web build predates the freeze fix | E14, E19 | open issue | ✔ 12 Dec |
 
 Not claimed: any player numbers, fun, or retention; nothing has been measured with players yet. Not claimed either: a clean two-hour soak at normal speed (see E19).
