@@ -57,3 +57,7 @@ Every fact the ontwrpn.com case says about Quack, with its source. First checked
 | A clean two-hour soak at normal speed on the fixed build (76 cycles, no growth) | E22 | shipped fact | ✔ 12 Dec |
 
 Not claimed: any player numbers, fun, or retention; nothing has been measured with players yet. Not claimed either: quiet frame times for the fixed build (see E22).
+
+## Re-check 13 Dec 2026 (ontwrpn.com case, three-game version)
+
+At `8ec49fb`: 240 test cases, 0 failures (`tools/test.sh`; 236 on 9 Dec, 237 after the freeze fix, the rest from the 13 Dec typography and notification work); 81 commits; the live build https://quack.ontwrpn.com serves `8ec49fb` (`tools/publish_web.sh`, MD5 of `index.pck` matched). `docs/playtest.md` is still an empty sheet, so the case no longer says the playtest happens on 13 December; it says none is recorded. The "Got a min?" bubble now sits on its drifter (`8ec49fb`).
