@@ -114,8 +114,9 @@ func _draw_title() -> void:
 	ScreenKit.sprite(self, &"feature", Vector2(180, 107), 1.0, -1, 14.0)
 	ScreenKit.sprite(self, &"cursor", Vector2(201, 107))
 	# The notification as it appears in the game: full size, with its words.
-	ScreenKit.sprite(self, &"bubble", Vector2(242, 108), 1.0, 0)
-	ScreenKit.text(self, "Got a min?", Style.snap(Vector2(223, 107), ScreenKit.screen_scale(self)), 8, Style.INK)
+	var body := Arena.notification_body(Vector2(242, 106))
+	ScreenKit.sprite(self, &"bubble", body.get_center() + Arena.NOTIFICATION_SPRITE_OFFSET, 1.0, 0)
+	Arena.draw_notification_text(self, body, ScreenKit.screen_scale(self))
 	# Controls, then the prompt.
 	ScreenKit.text(self, "arrows: walk into bugs", Vector2(0, 126), 16, Style.MUTED, ScreenKit.W)
 	ScreenKit.text(self, "button: quack a swarm, combo", Vector2(0, 139), 16, Style.MUTED, ScreenKit.W)

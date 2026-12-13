@@ -34,7 +34,7 @@ static func paint(ci: CanvasItem, table: ScoreTable, today_start: int, last_rank
 	ScreenKit.backdrop(ci, backdrop)
 	var box := Rect2(40, 6, 240, 168)
 	ScreenKit.panel(ci, box, "git log --today")
-	ScreenKit.title(ci, "TODAY'S FIXES", 30, 8, Style.QUACK)
+	ScreenKit.title(ci, "TODAY’S FIXES", 30, 8, Style.QUACK)
 	if table == null:
 		return
 	var rows := table.top(10, today_start)

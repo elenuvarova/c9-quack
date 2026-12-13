@@ -88,25 +88,16 @@ func test_hud_stays_still_while_the_field_shakes() -> void:
 	assert_vector(arena.position + hud.position).is_equal(Vector2.ZERO)
 
 
-func test_notification_box_stays_inside_the_play_field() -> void:
-	var arena := _arena()
-	assert_bool(arena.has_method("_notification_box")).is_true()
-	if not arena.has_method("_notification_box"):
-		return
-	var field := arena.run.tuning.field
-	for at in [Vector2(-100, -100), Vector2(420, 260)]:
-		var notification := DrifterState.new()
-		notification.pos = at
-		var box: Rect2 = arena.call("_notification_box", notification)
-		assert_float(box.position.x).is_greater_equal(field.position.x)
-		assert_float(box.position.y).is_greater_equal(field.position.y)
-		assert_float(box.end.x).is_less_equal(field.end.x)
-		assert_float(box.end.y).is_less_equal(field.end.y)
-		var outline := box.grow(1.0)
-		assert_float(outline.position.x).is_greater_equal(field.position.x)
-		assert_float(outline.position.y).is_greater_equal(field.position.y)
-		assert_float(outline.end.x).is_less_equal(field.end.x)
-		assert_float(outline.end.y).is_less_equal(field.end.y)
+func test_the_notification_is_drawn_where_it_bumps() -> void:
+	# Its body is centred on the drifter itself, so what you see is what shoves the duck;
+	# it slides in from the edge instead of waiting there, pinned.
+	for at in [Vector2(160, 90), Vector2(-30, 40), Vector2(300, 175)]:
+		assert_vector(Arena.notification_body(at).get_center()).is_equal(at)
+
+
+func test_got_a_min_fits_inside_the_bubble_body() -> void:
+	var w := Style.BODY.get_string_size(Arena.NOTIFICATION_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+	assert_float(w).is_less_equal(Arena.NOTIFICATION_BODY.x - 6.0)
 
 
 func test_start_again_replaces_the_run() -> void:

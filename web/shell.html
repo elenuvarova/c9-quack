@@ -401,7 +401,7 @@ $GODOT_HEAD_INCLUDE
 		<span class="caps"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></span><span>walk</span>
 		<span class="caps"><kbd class="btn">space</kbd></span><span>hold, let go: quack</span>
 	</div>
-	<div class="touch-note">On a phone: left thumb walks, right thumb quacks. Turn it sideways for a bigger duck.</div>
+	<div class="touch-note">On a&nbsp;phone: left thumb walks, right thumb quacks. Turn it&nbsp;sideways for a&nbsp;bigger duck.</div>
 	<div class="grain" aria-hidden="true"></div>
 </div>
 <div id="fx" aria-hidden="true"></div>
@@ -410,7 +410,7 @@ $GODOT_HEAD_INCLUDE
 	<div class="zone act" id="pad-act"></div>
 	<div class="stick" id="stick"><i></i><i></i><i></i><i></i><div class="knob" id="knob"></div></div>
 	<div class="qbtn" id="qbtn">QUACK</div>
-	<div class="pad-hint portrait-only" id="pad-hint">turn your phone sideways for a bigger duck</div>
+	<div class="pad-hint portrait-only" id="pad-hint">turn your phone sideways for a&nbsp;bigger duck</div>
 </div>
 
 <script src="$GODOT_URL"></script>
@@ -542,7 +542,7 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	}, reduced ? 0 : 760);
 
 	addLog("$ godot --export web quack");
-	setTimeout(() => addLog("› fetching engine, 10 MB"), reduced ? 0 : 1300);
+	setTimeout(() => addLog("› fetching engine, 10\u00a0MB"), reduced ? 0 : 1300);
 
 	// ---------- the loop ----------
 	let last = performance.now();
@@ -721,7 +721,7 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		setPhase("build failed");
 		const msg = err instanceof Error ? err.message : String(err || "unknown error");
 		addLog("✗ " + msg, "bad");
-		addLog("› try Chrome, Edge, Firefox or Safari on a computer");
+		addLog("› try Chrome, Edge, Firefox or Safari on a\u00a0computer");
 	}
 
 	// ---------- the game's canvas ----------

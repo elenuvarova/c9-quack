@@ -618,28 +618,38 @@ func _draw_edge_warning(outside: Vector2) -> void:
 		draw_string(Style.DISPLAY, at + Vector2(-1.5, 3.0), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Palette.WHITE)
 
 
+## The "Got a min?" notification sits where it really is: its body on the
+## drifter's position (the same spot that bumps the duck), sliding in from the
+## edge rather than waiting there pinned, the words centred in the body.
+const NOTIFICATION_TEXT := "Got a min?"
+const NOTIFICATION_BODY := Vector2(44, 12)
+## From the body's centre to the sprite's centre: the body is the upper part
+## of the 50×25 sprite, its tail and legs hang below.
+const NOTIFICATION_SPRITE_OFFSET := Vector2(0, 2)
+
+
 func _draw_notification(d: DrifterState) -> void:
-	var box := _notification_box(d)
+	var body := notification_body(d.pos)
 	if _sprites.has(&"bubble"):
-		# The pixel bubble's body sits on the box; its little legs hang below.
 		var texel := Style.texel_for(1.0, _screen_scale())
-		_draw_sprite(_sprites[&"bubble"], box.get_center() + Vector2(0, 3.5), 0, texel)
-		draw_string(Style.BODY, Style.snap(box.position + Vector2(5, 9.5), _screen_scale()), "Got a min?", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Style.INK)
-		return
-	draw_rect(box.grow(1.0), Palette.INK)
-	draw_rect(box, Palette.WHITE)
-	draw_string(Style.BODY, box.position + Vector2(4, 9.5), "Got a min?", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Palette.INK)
+		_draw_sprite(_sprites[&"bubble"], body.get_center() + NOTIFICATION_SPRITE_OFFSET, 0, texel)
+	else:
+		draw_rect(body.grow(1.0), Palette.INK)
+		draw_rect(body, Palette.WHITE)
+	draw_notification_text(self, body, _screen_scale())
 
 
-func _notification_box(d: DrifterState) -> Rect2:
-	var size := Vector2(48.0, 14.0)
-	var inset := size * 0.5 + Vector2.ONE
-	var field := run.tuning.field
-	var centre := Vector2(
-		clampf(d.pos.x, field.position.x + inset.x, field.end.x - inset.x),
-		clampf(d.pos.y, field.position.y + inset.y, field.end.y - inset.y),
-	)
-	return Rect2(centre - size * 0.5, size)
+## The pale body of the bubble sprite (88×24 of its 100×50 pixels, at half a
+## unit per pixel), centred on `at`.
+static func notification_body(at: Vector2) -> Rect2:
+	return Rect2(at - NOTIFICATION_BODY * 0.5, NOTIFICATION_BODY)
+
+
+## "Got a min?" centred in the bubble's body, on the screen's pixel grid.
+static func draw_notification_text(ci: CanvasItem, body: Rect2, screen_scale: float) -> void:
+	var w := Style.BODY.get_string_size(NOTIFICATION_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+	var at := Vector2(body.get_center().x - w * 0.5, body.get_center().y + 2.5)
+	ci.draw_string(Style.BODY, Style.snap(at, screen_scale), NOTIFICATION_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Style.INK)
 
 
 func _draw_ring(ring: Dictionary) -> void:
