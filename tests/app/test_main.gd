@@ -437,3 +437,14 @@ func test_midnight_on_the_name_screen_saves_on_the_new_day() -> void:
 	flow.tick(15.1, {"move": Vector2.ZERO, "quack": false})
 	assert_int(flow.screen).is_equal(BoothFlow.Screen.BOARD)
 	assert_int(flow.last_rank).is_equal(1)
+
+
+func test_qa_state_is_plain_json_on_every_screen() -> void:
+	var m := _main()
+	assert_str(m.qa_state()["screen"]).is_equal("attract")
+	_tap(m)
+	var state: Dictionary = JSON.parse_string(JSON.stringify(m.qa_state()))
+	assert_str(state["screen"]).is_equal("play")
+	assert_int(int(state["lives"])).is_equal(3)
+	m.open_operator_menu()
+	assert_bool(m.qa_state()["menu"]).is_true()

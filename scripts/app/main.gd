@@ -36,6 +36,11 @@ var _quack_unread := false
 ## Whether the quack button is physically down this frame.
 var _button_down := false
 var _lives_lost: Array[StringName] = []
+## --qa (web only): qa_state() goes to window.__quack every frame, so
+## tools/web_play.cjs can check what the browser build is doing.
+var _qa := false
+## Quacks in the player's current run, for qa_state().
+var _quacks := 0
 var booth: BoothConfig
 ## The leaderboard window on a second monitor (or the board inline on attract).
 var board: Booth
@@ -94,6 +99,7 @@ func _ready() -> void:
 		set_process(false)
 		return
 	Controls.ensure()
+	_qa = "--qa" in args and OS.has_feature("web")
 	_read_take_arg(args)
 	if uses_own_files(args, take_seed):
 		# A take or the demo bot must never touch the booth's real scores or run log.
@@ -212,6 +218,8 @@ func use_duck_bot() -> void:
 
 func _process(delta: float) -> void:
 	_frame_dt = delta
+	if _qa:
+		JavaScriptBridge.eval("window.__quack=" + JSON.stringify(qa_state()) + ";", true)
 	if grab_dir != "":
 		_grab.call_deferred()
 	var input: Dictionary = input_source.call()
@@ -247,6 +255,26 @@ func _process(delta: float) -> void:
 	# Highlight the new name only while it is news, not beside the next player's score.
 	var naming := flow.screen == BoothFlow.Screen.NAME or flow.screen == BoothFlow.Screen.BOARD
 	board.last_rank = flow.last_rank if naming else 0
+
+
+## What the booth is doing, for checks from outside (tests, --qa in the browser).
+func qa_state() -> Dictionary:
+	var move: Vector2 = _current_input["move"]
+	var s := {
+		screen = String(BoothFlow.Screen.keys()[flow.screen]).to_lower(),
+		menu = _menu != null, item = _menu.selected if _menu != null else -1,
+		button = _button_down, move_x = move.x, move_y = move.y,
+		name = flow.picker.name(), score = flow.last_score, cause = String(flow.last_cause),
+		rank = flow.last_rank, today = scores.table.top(99, scores.today_start()).size(),
+		run_cap = tuning.run_time_cap, music = booth.music, quacks = _quacks,
+		fps = Engine.get_frames_per_second(), nodes = Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+		objects = Performance.get_monitor(Performance.OBJECT_COUNT),
+	}
+	if is_instance_valid(arena) and arena.run != null:
+		var run := arena.run
+		s.merge({run_score = run.score, lives = run.lives, level = run.level(), elapsed = run.elapsed,
+			x = run.duck_pos.x, y = run.duck_pos.y, charge = run.charge.fill()})
+	return s
 
 
 ## Hold Esc for two seconds to open the operator menu; while it is open the
@@ -381,9 +409,11 @@ func _show_screen(next: BoothFlow.Screen) -> void:
 		BoothFlow.Screen.PLAY:
 			_last_run = null
 			_lives_lost.clear()
+			_quacks = 0
 			_quack_unread = false
 			_sound.play(&"confirm")
 			_replace_arena(true)
+			arena.run.quacked.connect(func(_p: Vector2, _r: float, _k: int) -> void: _quacks += 1)
 			arena.run.life_lost.connect(func(cause: StringName) -> void: _lives_lost.append(cause))
 			# A squeak or a lost life ends the charge; a latched toggle-hold must let go
 			# too, or the player's next tap would only unlatch it.

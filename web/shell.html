@@ -841,8 +841,27 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	const onTouch = () => { if (!st.gone) return; showPad(); removeEventListener("touchstart", onTouch); };
 	addEventListener("touchstart", onTouch, { passive: true });
 	addEventListener("resize", () => { if (pad.classList.contains("on")) placePad(); });
-	// A hidden page must not keep a key held down.
-	const releaseAll = () => { for (const n of [...held]) key(n, false); if (stickTouch !== null) releaseStick(); };
+	// A hidden page must not keep a key held down. The same goes for a real keyboard: its key-up
+	// goes to whatever took the focus, so the shell notes which game keys are down (every key in
+	// scripts/app/controls.gd) and sends their key-ups itself.
+	const keyboard = new Map();
+	const byCode = new Map([...Object.values(KEYS),
+		["KeyA", 65], ["KeyD", 68], ["KeyW", 87], ["KeyS", 83], ["KeyZ", 90], ["Enter", 13], ["NumpadEnter", 13], ["Escape", 27]]);
+	addEventListener("keydown", (e) => { if (e.isTrusted && byCode.has(e.code)) keyboard.set(e.code, byCode.get(e.code)); }, true);
+	addEventListener("keyup", (e) => { if (e.isTrusted) keyboard.delete(e.code); }, true);
+	const releaseKeyboard = () => {
+		for (const [code, keyCode] of keyboard) {
+			const name = code === "Space" ? " " : code.endsWith("Enter") ? "Enter" : code.startsWith("Key") ? code.slice(3).toLowerCase() : code;
+			canvas.dispatchEvent(new KeyboardEvent("keyup", { code, key: name, keyCode, which: keyCode, bubbles: true, cancelable: true }));
+		}
+		keyboard.clear();
+	};
+	const releaseAll = () => {
+		releaseKeyboard();
+		for (const n of [...held]) key(n, false);
+		if (stickTouch !== null) releaseStick();
+		if (quackTouch !== null) { quackTouch = null; qbtn.classList.remove("down"); }
+	};
 	addEventListener("blur", releaseAll);
 	addEventListener("pagehide", releaseAll);
 	document.addEventListener("visibilitychange", () => { if (document.hidden) releaseAll(); });
