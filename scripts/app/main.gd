@@ -311,12 +311,30 @@ func qa_state() -> Dictionary:
 		run_cap = tuning.run_time_cap, music = booth.music, quacks = _quacks,
 		fps = Engine.get_frames_per_second(), nodes = Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
 		objects = Performance.get_monitor(Performance.OBJECT_COUNT),
+		# Which part of the screen is showing, and when it moves on by itself.
+		phase = String(BoothFlow.AttractPhase.keys()[flow.attract_phase(scores.today_start())]).to_lower() \
+			if flow.screen == BoothFlow.Screen.ATTRACT else "",
+		screen_time = flow.screen_time, takes_press = flow.result_takes_press(),
+		slot = flow.picker.slot, name_left = flow.name_seconds_left(),
+		volume = booth.volume, shake = booth.shake, toggle_hold = booth.toggle_hold,
+		reset_armed = _menu != null and _menu.reset_armed,
+		sfx = _sound.played.slice(-8), sfx_n = _sound.played_count, music_on = _sound.music_playing(),
+		eaten = _last_run.eaten.size() if _last_run != null else 0,
 	}
 	if is_instance_valid(arena) and arena.run != null:
 		var run := arena.run
 		s.merge({run_score = run.score, lives = run.lives, level = run.level(), elapsed = run.elapsed,
-			x = run.duck_pos.x, y = run.duck_pos.y, charge = run.charge.fill()})
+			x = run.duck_pos.x, y = run.duck_pos.y, charge = run.charge.fill(),
+			# What a player sees, so a check from outside can play instead of walking blind.
+			size = run.duck_size, radius = run.duck_radius(), bar = run.gauge.points, goal = run.gauge.goal(),
+			grace = run.grace_left, bump = run.bump_left, charging = run.charge.is_charging(),
+			drifters = run.drifters.map(_qa_drifter), popups = arena.qa_popups()})
 	return s
+
+
+static func _qa_drifter(d: DrifterState) -> Dictionary:
+	return {kind = String(DrifterState.Kind.keys()[d.kind]).to_lower(), x = d.pos.x, y = d.pos.y,
+		vx = d.vel.x, vy = d.vel.y, r = d.radius, stun = d.stun_left, warn = d.warn_left, value = d.value}
 
 
 ## Hold Esc for two seconds to open the operator menu; while it is open the

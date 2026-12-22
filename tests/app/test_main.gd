@@ -450,6 +450,88 @@ func test_qa_state_is_plain_json_on_every_screen() -> void:
 	assert_bool(m.qa_state()["menu"]).is_true()
 
 
+func test_qa_state_shows_the_run_as_a_player_sees_it() -> void:
+	var m := _main()
+	_tap(m)
+	var run := m.arena.run
+	run.spawning = false
+	run.drifters.clear()
+	var bug := DrifterState.new()
+	bug.pos = Vector2(100, 50)
+	bug.vel = Vector2(-32, 0)
+	bug.radius = 6.0
+	bug.value = 2
+	bug.stun_left = 1.5
+	var cursor := DrifterState.new()
+	cursor.kind = DrifterState.Kind.CURSOR
+	cursor.pos = Vector2(-6, 90)
+	cursor.warn_left = 0.4
+	run.drifters.append_array([bug, cursor])
+	run.gauge.points = 5
+	run.grace_left = 1.2
+	m.arena._popup(Vector2(160, 60), "BUILD PASSED")
+	m.arena._popups[0]["age"] = Arena.POPUP_TIME * 0.5 # half way up
+	var state: Dictionary = JSON.parse_string(JSON.stringify(m.qa_state()))
+	assert_int(int(state["bar"])).is_equal(5)
+	assert_int(int(state["goal"])).is_equal(12)
+	assert_int(int(state["size"])).is_equal(0)
+	assert_float(float(state["radius"])).is_equal_approx(7.5, 0.01)
+	assert_float(float(state["grace"])).is_equal_approx(1.2, 0.01)
+	assert_float(float(state["bump"])).is_equal(0.0)
+	assert_bool(state["charging"]).is_false()
+	var seen: Array = state["drifters"]
+	assert_int(seen.size()).is_equal(2)
+	assert_str(seen[0]["kind"]).is_equal("bug")
+	assert_float(float(seen[0]["x"])).is_equal(100.0)
+	assert_float(float(seen[0]["vx"])).is_equal(-32.0)
+	assert_float(float(seen[0]["r"])).is_equal(6.0)
+	assert_float(float(seen[0]["stun"])).is_equal_approx(1.5, 0.01)
+	assert_int(int(seen[0]["value"])).is_equal(2)
+	assert_str(seen[1]["kind"]).is_equal("cursor")
+	assert_float(float(seen[1]["warn"])).is_equal_approx(0.4, 0.01)
+	var words: Array = state["popups"]
+	assert_int(words.size()).is_equal(1)
+	assert_str(words[0]["text"]).is_equal("BUILD PASSED")
+	assert_float(float(words[0]["y"])).is_less(60.0)
+
+
+func test_qa_state_tells_which_part_of_each_screen_is_showing() -> void:
+	var m := _main()
+	var flow := _flow(m)
+	var state: Dictionary = JSON.parse_string(JSON.stringify(m.qa_state()))
+	assert_str(state["phase"]).is_equal("title")
+	assert_float(float(state["volume"])).is_equal_approx(0.8, 0.001)
+	assert_bool(state["shake"]).is_true()
+	assert_bool(state["toggle_hold"]).is_false()
+	flow.screen_time = 8.0
+	assert_str(m.qa_state()["phase"]).is_equal("demo")
+	assert_float(float(m.qa_state()["screen_time"])).is_equal(8.0)
+	_tap(m)
+	assert_str(m.qa_state()["phase"]).is_equal("")
+	flow.run_finished(7, &"workday_over", 0)
+	assert_bool(m.qa_state()["takes_press"]).is_false()
+	assert_int(int(m.qa_state()["eaten"])).is_equal(0)
+	flow.tick(6.1, {"move": Vector2.ZERO, "quack": false})
+	state = JSON.parse_string(JSON.stringify(m.qa_state()))
+	assert_str(state["screen"]).is_equal("name")
+	assert_int(int(state["slot"])).is_equal(0)
+	assert_int(int(state["name_left"])).is_equal(15)
+	m.open_operator_menu()
+	assert_bool(m.qa_state()["reset_armed"]).is_false()
+
+
+func test_qa_state_counts_the_sounds_played() -> void:
+	var m := _main()
+	var before := int(m.qa_state()["sfx_n"])
+	_tap(m)
+	var state: Dictionary = JSON.parse_string(JSON.stringify(m.qa_state()))
+	assert_int(int(state["sfx_n"])).is_equal(before + 1)
+	assert_str((state["sfx"] as Array)[-1]).is_equal("confirm")
+	assert_bool(state["music_on"]).is_true()
+	m.open_operator_menu()
+	assert_bool(m.qa_state()["music_on"]).is_false()
+
+
 func test_yesterdays_scores_do_not_keep_a_player_off_todays_board() -> void:
 	var m := _main()
 	for i in 10:

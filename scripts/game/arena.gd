@@ -249,6 +249,14 @@ func _popup_y(p: Dictionary) -> float:
 	return p["pos"].y - POPUP_RISE * Juice.ease_out(float(p["age"]) / POPUP_TIME)
 
 
+## The words floating on screen now and where (Main.qa_state).
+func qa_popups() -> Array:
+	var out := []
+	for p in _popups:
+		out.append({text = p["text"], x = p["pos"].x, y = _popup_y(p), w = p["w"]})
+	return out
+
+
 ## Where each live popup's word is drawn now, as boxes in field units (tests).
 func popup_boxes() -> Array[Rect2]:
 	var out: Array[Rect2] = []
