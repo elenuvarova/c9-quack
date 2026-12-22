@@ -31,11 +31,20 @@ jobs:
           echo "GODOT_BIN=$RUNNER_TEMP/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
       - run: '"$GODOT_BIN" --headless --path . --import || true'
       - run: tools/export.sh all
+      - name: An empty Godot project, the control for the simulated iPhone
+        run: |
+          mkdir -p blank build/blank
+          printf 'config_version=5\n[application]\nconfig/name="Blank"\nrun/main_scene="res://m.tscn"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\nrenderer/rendering_method.mobile="gl_compatibility"\n' > blank/project.godot
+          printf '[gd_scene format=3]\n[node name="M" type="ColorRect"]\noffset_right=300.0\noffset_bottom=300.0\ncolor=Color(1, 0, 0, 1)\n' > blank/m.tscn
+          printf '[preset.0]\nname="Web"\nplatform="Web"\nrunnable=true\nexport_filter="all_resources"\nexport_path=""\n[preset.0.options]\nvariant/thread_support=false\n' > blank/export_presets.cfg
+          "$GODOT_BIN" --headless --path blank --export-release Web "$PWD/build/blank/index.html"
+          ls -la build/blank
       - uses: actions/upload-artifact@v4
         with:
           name: builds
           path: |
             build/web
+            build/blank
             build/macos/Quack.zip
             build/windows/Quack-windows.zip
           retention-days: 5
@@ -100,6 +109,7 @@ jobs:
 
   mac:
     needs: build
+    if: ${{ !contains(github.event.head_commit.message, '[no mac]') }}
     runs-on: macos-latest
     timeout-minutes: 20
     steps:
@@ -149,7 +159,10 @@ jobs:
         timeout-minutes: 11
         run: |
           open -a Simulator || true
-          python3 tools/hands/phone.py builds/web shots
+          rc=0; python3 tools/hands/phone.py builds/web shots || rc=$?
+          # A crash of the simulator's own graphics process leaves a report here.
+          find ~/Library/Logs/DiagnosticReports ~/Library/Logs/CoreSimulator -name '*.ips' -mmin -20 2>/dev/null | while read -r f; do echo "crash report: $f"; cp "$f" shots/; done
+          exit $rc
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: iphone-shots, path: shots, retention-days: 5 }

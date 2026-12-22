@@ -33,7 +33,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path.split("?")[0] == "/":
             html = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
-            body = re.sub(r'"args":\s*\[[^\]]*\]', '"args":["--","--qa"]', html).encode()
+            body = re.sub(r'"args":\s*\[[^\]]*\]', '"args":["--","--qa"]', html).replace("<head>", "<head>" + WATCH, 1).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.end_headers()
+            self.wfile.write(body)
+        elif self.path == "/blank/":
+            body = open(os.path.join(ROOT, "../blank/index.html"), encoding="utf-8").read().replace("<head>", "<head>" + WATCH, 1).encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/html")
             self.end_headers()
@@ -45,6 +51,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(CONTROL.encode())
         else:
             super().do_GET()
+
+    def translate_path(self, path):
+        if path.startswith("/blank/"):
+            return os.path.join(ROOT, "..", "blank", os.path.basename(path.split("?")[0]))
+        return super().translate_path(path)
 
     def log_message(self, *a):
         pass
@@ -122,6 +133,9 @@ def fingers(*tracks):
     call("POST", S + "/actions", {"actions": actions})
 
 
+# Godot answers a lost picture with an alert, which would stop the driver: note it down instead.
+WATCH = """<script>window.__lost=[];window.alert=m=>__lost.push([Math.round(performance.now()),m]);
+addEventListener('webglcontextlost',()=>__lost.push([Math.round(performance.now()),'webglcontextlost']),true);</script>"""
 # The control: does this machine's simulator keep any WebGL picture at all, without the game?
 CONTROL = """<!DOCTYPE html><title>control</title><canvas id=c width=300 height=150></canvas><script>
 const g=c.getContext('webgl2');window.r={made:!!g,lost:0,frames:0,red:null};
@@ -132,9 +146,21 @@ try:
     time.sleep(6)
     control = js("window.r")
     print("      control page without the game:", json.dumps(control), flush=True)
+    call("POST", S + "/url", {"url": "http://localhost:8123/blank/"})
+    for _ in range(12):
+        time.sleep(4)
+        blank = js("({lost:__lost, ms:Math.round(performance.now()), status:(e=>e?getComputedStyle(e).visibility+' '+e.innerText:'gone')(document.getElementById('status'))})")
+        if blank["lost"]:
+            break
+    print("      empty Godot project:", json.dumps(blank), flush=True)
+    shot("empty-godot")
     t0 = time.time()
     call("POST", S + "/url", {"url": "http://localhost:8123/"})
     while not js("!!window.__quack && !document.getElementById('boot')"):
+        lost = js("window.__lost || []")
+        if lost:
+            shot("lost")
+            raise RuntimeError("the game lost its picture: %s" % json.dumps(lost))
         if time.time() - t0 > 150:
             shot("stuck")
             raise RuntimeError("still loading")
@@ -197,6 +223,10 @@ try:
 except Exception as e:
     check(False, "stopped", repr(e))
     shot("stopped")
+    try:
+        print("      lost:", json.dumps(js("window.__lost || []")), flush=True)
+    except Exception:
+        pass
 finally:
     try:
         call("DELETE", S)

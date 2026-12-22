@@ -186,7 +186,7 @@ def walk(player, seconds, pred=None):
         if i % 3 == 0:
             player.quack(0.5)
         i += 1
-    return xs
+    return xs + [state()["x"]]  # where the last step ended
 
 
 class Keys:
