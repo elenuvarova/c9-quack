@@ -1,0 +1,121 @@
+# Stand-ins for hardware: the exported Quack.exe on a real Windows, Quack.app on a Mac that did not
+# build it, a virtual second monitor, a virtual gamepad, and the web build on a simulated iPhone.
+# Runs only when its own files change: macOS minutes are expensive.
+name: Stand-ins
+on:
+  push:
+    branches: ["proto/**"]
+    paths: ["tools/hands/**", ".github/workflows/stand-ins.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: stand-ins-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Godot and the templates it needs
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/4.7.2-stable
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o godot.zip $base/Godot_v4.7.2-stable_linux.x86_64.zip & curl -fsSL -o t.tpz $base/Godot_v4.7.2-stable_export_templates.tpz & wait
+          unzip -q godot.zip
+          dir="$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          mkdir -p "$dir"
+          unzip -q -j t.tpz 'templates/web_nothreads*' templates/macos.zip 'templates/windows_release_x86_64*' templates/version.txt -d "$dir"
+          rm t.tpz
+          echo "GODOT_BIN=$RUNNER_TEMP/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - run: '"$GODOT_BIN" --headless --path . --import || true'
+      - run: tools/export.sh all
+      - uses: actions/upload-artifact@v4
+        with:
+          name: builds
+          path: |
+            build/web
+            build/macos/Quack.zip
+            build/windows/Quack-windows.zip
+          retention-days: 5
+          compression-level: 0
+
+  windows:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      MSYS_NO_PATHCONV: "1"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: builds, path: builds }
+      - name: Unpack the zip a booth would get
+        run: |
+          7z x -y -bso0 -ogame builds/windows/Quack-windows.zip
+          ls -la game
+          python -m pip install -q mss psutil
+      - name: Virtual gamepad driver
+        continue-on-error: true
+        run: |
+          curl -fsSL -o vigem.exe https://github.com/nefarius/ViGEmBus/releases/download/v1.22.0/ViGEmBus_1.22.0_x64_x86_arm64.exe
+          powershell -Command "Start-Process -Wait ./vigem.exe -ArgumentList '/exenoui','/qn','/norestart'"
+          python -m pip install -q vgamepad
+      - name: Virtual monitor driver
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://www.amyuni.com/downloads/usbmmidd_v2.zip -OutFile mon.zip
+          Expand-Archive mon.zip -DestinationPath mon
+          cd mon/usbmmidd_v2
+          Get-ChildItem *.cat | ForEach-Object {
+            $c = (Get-AuthenticodeSignature $_.FullName).SignerCertificate
+            Write-Host $c.Subject
+            $s = New-Object System.Security.Cryptography.X509Certificates.X509Store("TrustedPublisher", "LocalMachine")
+            $s.Open("ReadWrite"); $s.Add($c); $s.Close()
+          }
+          ./deviceinstaller64.exe install usbmmidd.inf usbmmidd
+      - name: Play
+        run: python tools/hands/check.py "$PWD/game/Quack.exe" shots "$PWD/mon/usbmmidd_v2/deviceinstaller64.exe" visit gamepad monitor
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: windows-shots, path: shots, retention-days: 5 }
+
+  mac:
+    needs: build
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: builds, path: builds }
+      - name: A downloaded copy meets Gatekeeper
+        run: |
+          mkdir -p shots down
+          sw_vers; spctl --status || true
+          xattr -w com.apple.quarantine "0083;$(printf %x $(date +%s));Safari;$(uuidgen)" builds/macos/Quack.zip
+          ditto -x -k builds/macos/Quack.zip down
+          xattr -r -w com.apple.quarantine "0083;$(printf %x $(date +%s));Safari;$(uuidgen)" down/Quack.app
+          codesign --verify --deep --strict down/Quack.app && echo "signature ok"
+          spctl --assess -vv down/Quack.app || true
+          open down/Quack.app || true
+          sleep 8
+          screencapture -x shots/00-gatekeeper.png || true
+          pgrep -fl Quack.app || echo "not running: blocked"
+          pkill -f Quack.app || true
+          pkill CoreServicesUIAgent || true
+          # What Open Anyway amounts to.
+          xattr -dr com.apple.quarantine down/Quack.app
+          open down/Quack.app; sleep 6; pgrep -fl Quack.app; pkill -f Quack.app || true
+      - name: Play
+        run: |
+          python3 -m venv v && v/bin/pip install -q pyobjc-framework-Quartz psutil
+          clang -fobjc-arc -framework Foundation -framework CoreGraphics -o vd tools/hands/virtual_display.m
+          v/bin/python tools/hands/check.py "$PWD/down/Quack.app/Contents/MacOS/Quack" shots "$PWD/vd" visit monitor
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mac-shots, path: shots, retention-days: 5 }

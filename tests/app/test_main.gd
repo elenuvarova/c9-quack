@@ -510,3 +510,11 @@ func test_esc_held_after_closing_the_menu_does_not_open_it_again() -> void:
 	esc.pressed = false
 	Input.parse_input_event(esc)
 	Input.flush_buffered_events()
+
+
+func test_qa_windows_is_plain_json_without_a_board_window() -> void:
+	var m := _main()
+	var state: Dictionary = JSON.parse_string(JSON.stringify(m.call("_qa_windows")))
+	assert_array(state["board"]).is_empty()
+	assert_int(int(state["board_screen"])).is_equal(-1)
+	assert_int((state["window"] as Array).size()).is_equal(4)

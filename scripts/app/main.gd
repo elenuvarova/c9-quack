@@ -38,9 +38,12 @@ var _quack_unread := false
 ## Whether the quack button is physically down this frame.
 var _button_down := false
 var _lives_lost: Array[StringName] = []
-## --qa (web only): qa_state() goes to window.__quack every frame, so
-## tools/web_play.cjs can check what the browser build is doing.
+## --qa: what the booth is doing, for checks from outside. In the browser it
+## goes to window.__quack every frame (tools/web_play.cjs); the desktop builds
+## add a line to user://qa.jsonl ten times a second (tools/hands/check.py).
 var _qa := false
+var _qa_file: FileAccess
+var _qa_wait := 0.0
 ## Quacks in the player's current run, for qa_state().
 var _quacks := 0
 var booth: BoothConfig
@@ -73,7 +76,7 @@ var _frame_dt := 1.0 / 60.0
 
 
 ## Command-line flags an exported build listens to: the booth's own, and --qa
-## for the browser checks. The developer ones (--demo, --take, --grab,
+## for checks from outside. The developer ones (--demo, --take, --grab,
 ## --screens-preview) work only when the game runs from the project.
 const BUILD_FLAGS := ["--board-window", "--no-music", "--qa"]
 
@@ -102,7 +105,7 @@ func _ready() -> void:
 		set_process(false)
 		return
 	Controls.ensure()
-	_qa = "--qa" in args and OS.has_feature("web")
+	_qa = "--qa" in args
 	_read_take_arg(args)
 	if uses_own_files(args, take_seed):
 		# A take or the demo bot must never touch the booth's real scores or run log.
@@ -223,7 +226,7 @@ func use_duck_bot() -> void:
 func _process(delta: float) -> void:
 	_frame_dt = delta
 	if _qa:
-		JavaScriptBridge.eval("window.__quack=" + JSON.stringify(qa_state()) + ";", true)
+		_report_qa(delta)
 	if grab_dir != "":
 		_grab.call_deferred()
 	var input: Dictionary = input_source.call()
@@ -261,7 +264,42 @@ func _process(delta: float) -> void:
 	board.last_rank = flow.last_rank if naming else 0
 
 
-## What the booth is doing, for checks from outside (tests, --qa in the browser).
+func _report_qa(delta: float) -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.__quack=" + JSON.stringify(qa_state()) + ";", true)
+		return
+	_qa_wait -= delta
+	if _qa_wait > 0.0:
+		return
+	_qa_wait = 0.1
+	if _qa_file == null:
+		_qa_file = FileAccess.open("user://qa.jsonl", FileAccess.WRITE)
+	if _qa_file != null:
+		var s := qa_state()
+		s.merge(_qa_windows())
+		_qa_file.store_line(JSON.stringify(s))
+		_qa_file.flush()
+
+
+## Monitors, windows and gamepads as the system reports them.
+func _qa_windows() -> Dictionary:
+	var rect := func(at: Vector2i, size: Vector2i) -> Array: return [at.x, at.y, size.x, size.y]
+	var screens := []
+	for i in DisplayServer.get_screen_count():
+		screens.append(rect.call(DisplayServer.screen_get_position(i), DisplayServer.screen_get_size(i)))
+	var pads := []
+	for pad in Input.get_connected_joypads():
+		pads.append(Input.get_joy_name(pad))
+	return {
+		screens = screens, window = rect.call(DisplayServer.window_get_position(), DisplayServer.window_get_size()),
+		window_screen = DisplayServer.window_get_current_screen(), window_mode = DisplayServer.window_get_mode(),
+		focused = DisplayServer.window_is_focused(), pads = pads, live = board.live_score,
+		board = rect.call(board.window.position, board.window.size) if is_instance_valid(board.window) else [],
+		board_screen = board.window_screen_source.call(),
+	}
+
+
+## What the booth is doing, for checks from outside (tests, --qa).
 func qa_state() -> Dictionary:
 	var move: Vector2 = _current_input["move"]
 	var s := {
