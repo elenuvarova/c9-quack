@@ -60,4 +60,6 @@ Not claimed: any player numbers, fun, or retention; nothing has been measured wi
 
 ## Re-check 13 Dec 2026 (ontwrpn.com case, three-game version)
 
+At `4f8d421` (22 Dec): 304 test cases, 0 failures, three runs on a fresh clone; the same tests pass on Windows.
+
 At `8ec49fb`: 240 test cases, 0 failures (`tools/test.sh`; 236 on 9 Dec, 237 after the freeze fix, the rest from the 13 Dec typography and notification work); 81 commits; the live build https://quack.ontwrpn.com serves `8ec49fb` (`tools/publish_web.sh`, MD5 of `index.pck` matched). `docs/playtest.md` is still an empty sheet, so the case no longer says the playtest happens on 13 December; it says none is recorded. The "Got a min?" bubble now sits on its drifter (`8ec49fb`).

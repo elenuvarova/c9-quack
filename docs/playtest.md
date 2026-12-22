@@ -1,8 +1,10 @@
-# Grey-box playtest — 13 December 2026
+# Playtest sheet
+
+*Written for a session on 13 December 2026. No session has been recorded yet (22 Dec); the sheet still works for the next one.*
 
 ## Purpose
 
-Check whether the game is clear, funny and replayable before Stage 2 begins. This is a listening session, not a usability exam: do not explain the rules or correct a player's choices while they play.
+Check whether the game is clear, funny and replayable before the balance is settled. This is a listening session, not a usability exam: do not explain the rules or correct a player's choices while they play.
 
 ## Build and controls
 
@@ -55,4 +57,4 @@ Calculate the median duration for Elena's five runs only. Discuss all four check
 
 **Approved by / date:**
 
-Do not start Stage 2 or change balance values until Elena makes this decision. Any tuning changes belong in `data/tuning.tres` and should be tested again.
+Do not change balance values until Elena makes this decision. Any tuning changes belong in `data/tuning.tres` and should be tested again.

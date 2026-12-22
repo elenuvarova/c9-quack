@@ -4,7 +4,7 @@ A rubber duck walks around a code editor eating bugs. Walk into a bug to eat it,
 
 The duck is a deadpan programmer: glasses and a hoodie, seen from the side like a bath duck, facing where it walks. Bugs have four looks: beetle, red squiggle, `NULL`, and a missing semicolon. Their look does not change size, speed, or points. The first bug and every bug in the first 8 seconds are beetles; later looks use the weights in `data/tuning.tres` (55 / 15 / 15 / 15). The sprites are pixel art made in PixelLab from Higgsfield concepts and approved by Elena as final on 8 Dec 2026; every file and its source is in `assets/ASSETS.md`.
 
-All numbers below are starting values. They live in `data/tuning.tres` and change without touching code.
+All numbers below are starting values. They live in `scripts/core/tuning.gd`, with overrides in `data/tuning.tres`.
 
 ## Inspiration
 
@@ -75,11 +75,11 @@ Three lives. After a loss the duck reappears in the centre and is safe for 1.5 s
 
 HUD strip 12 px at the top, like ConSumo: lives left, build bar centre, score right. Play field 320×168.
 
-Flow: attract (7 s title over a bot's run, 8 s of the bot charging big quacks on its own with a caption of what it does, 5 s of today's leaderboard) → play → logbook page with the eaten bugs taped in (a nod to the first "bug" of 1947, which was a moth; our own words and drawing) → rank → three-letter name with arrows (only if top 10) → top 10 → attract. The whole tail fits in 20 s and the button skips it. 15 s without input on any screen returns to attract; on the name screen that saves the letters shown, with "auto-save in N" for the last 5 s.
+Flow: attract (7 s title over a bot's run, 8 s of the bot charging big quacks on its own with a caption of what it does, 5 s of today's leaderboard) → play → logbook page with the eaten bugs taped in (a nod to the first "bug" of 1947, which was a moth; our own words and drawing) → three-letter name with arrows (only if top 10) → top 10 → attract. The result and the board last 6 s each and the button skips them. The name screen saves the letters shown after 15 quiet seconds (60 s at most), with "auto-save in N" for the last 5 s. A run nobody plays ends after 20 s.
 
 ## Humour
 
-Deadpan face. The duck inflates while you hold. When popped it flies around the screen like a released balloon. "THAT WAS A FEATURE" stamp. A real rubber-duck squeak recorded on a phone. After the opening beetles, some bugs are programmer jokes: a red squiggle, `NULL`, or a missing semicolon.
+Deadpan face. The duck inflates while you hold. When popped it shows its hurt pose and the word POP!. "THAT WAS A FEATURE" stamp. The squeak is a generated sound. After the opening beetles, some bugs are programmer jokes: a red squiggle, `NULL`, or a missing semicolon.
 
 ## Not ours, not used
 

@@ -45,7 +45,7 @@ Built in **JetBrains Rider** with Godot 4.7 and GDScript, by one person and two 
 
 Elena made the product decisions: the ConSumo structure, the cast, the look, which art was final, the run length. The story of how the agents and she worked together, with every task, what was kept and what was rejected: **[AI_SHOWCASE.md](AI_SHOWCASE.md)**.
 
-**Architecture.** The whole game is one plain class, `Run` in [scripts/core/run.gd](scripts/core/run.gd), stepped by `Run.step(dt, move, quack_held)` with no scene nodes. Scenes only draw its state. The same class is driven by the player, the tests, the attract bot and the soak harness. All balance numbers live in [data/tuning.tres](data/tuning.tres).
+**Architecture.** The whole game is one plain class, `Run` in [scripts/core/run.gd](scripts/core/run.gd), stepped by `Run.step(dt, move, quack_held)` with no scene nodes. Scenes only draw its state. The same class is driven by the player, the tests, the attract bot and the soak harness. Balance numbers are defined in [scripts/core/tuning.gd](scripts/core/tuning.gd); [data/tuning.tres](data/tuning.tres) overrides some of them.
 
 **Inspiration.** The structure is borrowed from ConSumo, the arcade cabinet in Rockstar's *Bully* (2006): one screen, food drifting across in straight lines, a gauge that makes you bigger, three lives. Names, art, sound and code are our own.
 
@@ -65,7 +65,7 @@ Or open the folder in Godot, or in Rider with Godot support.
 tools/test.sh
 ```
 
-Runs every [GdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) suite under `tests/` headless and exits non-zero on failure. Set `GODOT_BIN` if `godot` is not on your `PATH`. On 12 Dec 2026: 237 test cases, 0 failures.
+Runs every [GdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) suite under `tests/` headless and exits non-zero on failure. Set `GODOT_BIN` if `godot` is not on your `PATH`. On 22 Dec 2026: 304 test cases, 0 failures, three times in a row on a fresh clone. GitHub Actions runs them on Windows too, with a short soak (`.github/workflows/windows-tests.yml`).
 
 ## Soak
 
@@ -73,9 +73,22 @@ Runs every [GdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) suite under `
 tools/soak.sh            # the bot plays 1000 full booth cycles at high speed, headless
 tools/soak.sh 50         # any number of cycles
 tools/soak.sh --hours 2  # normal speed, frame times logged
+tools/soak.sh --monkey   # senseless random input, held against rules that must never break
 ```
 
-Samples node and object counts after the first cycle and every 100 cycles, and exits non-zero if the last sample is above the first half's peak. Plays on its own score and settings files, so the booth's leaderboard is never touched. Log: `soak.log` in the Godot user folder.
+A watchdog ends a frozen run with exit code 3. The soak samples node and object counts every tenth of the way, at least every 100 cycles, and exits non-zero if the last sample is above the first half's peak. Plays on its own score and settings files, so the booth's leaderboard is never touched. Log: `soak.log` in the Godot user folder.
+
+## Browser checks
+
+```
+export NODE_PATH=<folder with playwright-core 1.66>
+node tools/web_play.cjs <out-dir>                  # plays build/web in Chromium (BROWSER=webkit or firefox)
+node tools/web_sizes.cjs <out-dir>                 # every screen size, and frames for the flash check
+tools/check_flashes.py <out-dir>/flash/frames.json # no large area flashes more than 3 times a second
+godot --headless --path . -s tools/bot_stats.gd    # run length and score for five ways of playing
+```
+
+All headless, no window opens.
 
 ## Build
 

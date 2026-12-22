@@ -47,7 +47,7 @@ The approved plan is `docs/plan.md` (Elena approved it on 8 Dec). The game rules
 - **T8 complete (8 Dec):** `ScoreTable` owns sorting, qualification, local-day filtering and JSON data; `Scores` reads and writes `user://scores.json` through `.tmp` plus rename. They are ordinary objects, not autoloads. Disk failures leave the in-memory table usable. Tests cover earlier-first ties, A–Z names, malformed JSON, 100-entry cap, date filtering, qualifying scores, timezone offsets, reload and temp-file cleanup.
 - **T9 Full screens.**
   - Flow: ATTRACT → PLAY → RESULT (logbook page with the eaten bugs taped in) → NAME (only if top 10; three letters, picked with the arrows) → BOARD → ATTRACT.
-  - 15 s without input on any screen returns to ATTRACT. A run ending with `&"idle"` skips the name.
+  - *(Changed since: each screen moves on by its own timer, see `docs/design.md`.)* 15 s without input on any screen returns to ATTRACT. A run ending with `&"idle"` skips the name.
   - Each run gets a new `Run`, and no nodes may leak from it.
 - **T10 `DuckBot.decide(run) -> Dictionary`.** Replaces `DemoPilot`. It plays real runs behind the title on attract and shows the leaderboard every 12 s.
 - **T11 Second-monitor leaderboard window.** `Booth.board_mode(screen_count, is_web)` returns `WINDOW` or `INLINE`; with one screen, or on the web, the board lives inside attract. Test on a real second monitor before 21 Dec.
@@ -143,4 +143,13 @@ Elena asked for the video to be brought up to date and every document made ready
 
 - *(Done 12 Dec: the fixed build ran 76 booth cycles over two hours at normal speed (12 Dec, 00:26–02:27): `RESULT clean`, nodes 19, orphans 0, objects flat at 1739, memory 34.2 MB, average frame 16.7 ms; output in `soak_hours_2026-12-12_fixed.txt`. Long frames up to 650 ms come from the video render on the same Mac, so a quiet run for frame times is still owed.)*
 - *(Done 12 Dec: quack.ontwrpn.com serves `2f6bfa8`, with the fix.)*
-- Harness gap: in hours mode `Soak` checks the clock only when the game returns to attract, so a frozen game keeps the soak alive forever. A frozen frame cannot be caught from inside the same thread; a watchdog in `tools/soak.sh` (kill after hours + 10 min, exit non-zero) would turn a hang into a failure.
+- *(Done 22 Dec: `tools/soak.sh` has a watchdog.)* Harness gap: in hours mode `Soak` checks the clock only when the game returns to attract, so a frozen game keeps the soak alive forever. A frozen frame cannot be caught from inside the same thread; a watchdog in `tools/soak.sh` (kill after hours + 10 min, exit non-zero) would turn a hang into a failure.
+
+## Booth check, 22 Dec 2026 (Claude in Air)
+
+Elena asked for the game to be checked as thoroughly as possible and made ready for the booth. Everything found, fixed and still open is in **`docs/qa-2026-12-22.md`**; the operator's page is `docs/booth-guide.md`.
+
+- New tools: `tools/soak.sh --monkey`, a freeze watchdog in `tools/soak.sh`, `tools/web_play.cjs`, `tools/web_sizes.cjs`, `tools/check_flashes.py`, `tools/bot_stats.gd`, `tools/make_notices.gd`, tests on Windows in GitHub Actions, and `tools/hands/` with the workflow "Stand-ins": the exported games played on throwaway machines (it runs when its own files change, or by hand; macOS minutes are expensive).
+- Builds carry `NOTICES.txt` and the commit they were made from (operator menu, bottom line). `Quack-windows.zip` is the file to hand out for Windows.
+- Scores now have a `.bak` beside them. Anything that wipes a score file for a clean start must remove `.bak` and `.tmp` too.
+- Command-line flags of an exported build go after `--`, and only `--board-window`, `--no-music` and `--qa` work there.
