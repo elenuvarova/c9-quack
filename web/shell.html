@@ -869,7 +869,26 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	const audio = [];
 	if (window.AudioContext) {
 		const Real = window.AudioContext;
-		window.AudioContext = class extends Real { constructor(options) { super(options); audio.push(this); } };
+		// A big combo stacks to about twice full scale and would crackle. The desktop builds have a
+		// limiter (scripts/app/sound.gd), but the browser build runs no audio effects, so the sum
+		// passes a curve here: straight up to 0.7, then rounding off below 1.
+		const TOP = 4, curve = new Float32Array(8193);
+		for (let i = 0; i < curve.length; i++) {
+			const x = (i / 4096 - 1) * TOP, a = Math.abs(x);
+			curve[i] = Math.sign(x) * (a < 0.7 ? a : 0.7 + 0.29 * Math.tanh((a - 0.7) / 0.29));
+		}
+		window.AudioContext = class extends Real {
+			constructor(options) {
+				super(options);
+				audio.push(this);
+				const speakers = super.destination, into = this.createGain(), shape = this.createWaveShaper();
+				into.gain.value = 1 / TOP; // the curve reads -1..1
+				shape.curve = curve;
+				into.connect(shape).connect(speakers);
+				Object.defineProperty(into, "maxChannelCount", { value: speakers.maxChannelCount });
+				Object.defineProperty(this, "destination", { value: into });
+			}
+		};
 	}
 	let hushed = [];
 	document.addEventListener("visibilitychange", () => {

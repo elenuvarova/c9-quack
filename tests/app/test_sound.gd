@@ -76,3 +76,25 @@ func test_music_loop_points_fit_inside_the_track() -> void:
 	assert_float(Sound.LOOP_START).is_greater(0.0)
 	assert_float(Sound.LOOP_END).is_greater(Sound.LOOP_START)
 	assert_float(stream.get_length()).is_greater(Sound.LOOP_END)
+
+
+func test_a_big_combo_does_not_overload_the_speakers() -> void:
+	var s: Sound = auto_free(Sound.new())
+	add_child(s)
+	var second: Sound = auto_free(Sound.new())
+	add_child(second) # a second one must not stack another limiter
+	var limiters := range(AudioServer.get_bus_effect_count(0)).filter(func(i: int) -> bool:
+		return AudioServer.get_bus_effect(0, i) is AudioEffectHardLimiter)
+	assert_int(limiters.size()).is_equal(1)
+	var capture := AudioEffectCapture.new()
+	capture.buffer_length = 1.0
+	AudioServer.add_bus_effect(0, capture)
+	s.music(true)
+	for sfx: StringName in [&"quack_big", &"eat", &"eat", &"eat", &"build_passed"]:
+		s.play(sfx)
+	await get_tree().create_timer(0.5).timeout
+	var peak := 0.0
+	for frame in capture.get_buffer(capture.get_frames_available()):
+		peak = maxf(peak, maxf(absf(frame.x), absf(frame.y)))
+	AudioServer.remove_bus_effect(0, AudioServer.get_bus_effect_count(0) - 1)
+	assert_float(peak).is_between(0.3, 1.0)

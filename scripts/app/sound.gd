@@ -12,7 +12,8 @@ const POOL := 8
 ## end matches the audio after the loop start, so jumping back is seamless.
 const LOOP_START := 45.627
 const LOOP_END := 123.707
-## Effects and music sit a little below full scale so stacked sounds do not clip.
+## Effects and music sit a little below full scale; a combo still stacks to
+## 1.7 times full scale, so a limiter on the Master bus holds the peaks.
 const SFX_DB := -4.0
 const MUSIC_DB := -12.0
 
@@ -51,6 +52,7 @@ var music_enabled := true:
 
 
 func _ready() -> void:
+	_limit_master()
 	for i in POOL:
 		var p := AudioStreamPlayer.new()
 		p.volume_db = SFX_DB
@@ -64,6 +66,18 @@ func _ready() -> void:
 		if _want_music and music_enabled:
 			_music.play(LOOP_START))
 	add_child(_music)
+
+
+## Without it a big combo with music crackles on loud speakers. Effects do not
+## run in the browser build: web/shell.src.html rounds the peaks off there.
+static func _limit_master() -> void:
+	var bus := AudioServer.get_bus_index(&"Master")
+	for i in AudioServer.get_bus_effect_count(bus):
+		if AudioServer.get_bus_effect(bus, i) is AudioEffectHardLimiter:
+			return
+	var limiter := AudioEffectHardLimiter.new()
+	limiter.ceiling_db = -1.0
+	AudioServer.add_bus_effect(bus, limiter)
 
 
 ## Plays an effect by file name (without extension), optionally pitched.
