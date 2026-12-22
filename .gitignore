@@ -22,5 +22,8 @@ export_credentials.cfg
 # Test reports
 /reports/
 
+# Written by tools/export.sh: the commit inside each build
+/build.txt
+
 # Screenshots waiting for review before they go into docs/
 /evidence/

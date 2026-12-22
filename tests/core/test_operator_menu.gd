@@ -79,3 +79,27 @@ func test_hidden_items_are_skipped_and_not_shown() -> void:
 	assert_int(m.selected).is_equal(OperatorMenu.Item.RUN_CAP)
 	assert_int(m.shown().size()).is_equal(OperatorMenu.Item.size() - 2)
 	assert_bool(OperatorMenu.Item.FULLSCREEN in m.shown()).is_false()
+
+
+func test_a_screen_that_was_unplugged_says_so() -> void:
+	var m := OperatorMenu.new(BoothConfig.new(), 1)
+	m.config.screen = 1
+	assert_str(m.rows()[OperatorMenu.Item.SCREEN][1]).is_equal("screen 2 (not connected)")
+	m.screen_count = 2
+	assert_str(m.rows()[OperatorMenu.Item.SCREEN][1]).is_equal("screen 2 of 2")
+
+
+func test_the_build_line_names_the_commit_or_says_it_is_not_an_export() -> void:
+	assert_str(OperatorMenu.build_label("17c257a 2026-12-22\n")).is_equal("build 17c257a 2026-12-22")
+	assert_str(OperatorMenu.build_label("")).is_equal("not an exported build")
+
+
+func test_hidden_rows_never_trap_the_cursor() -> void:
+	# The skip loop must end from every row, both ways.
+	for direction: Vector2 in [Vector2.UP, Vector2.DOWN]:
+		var m := _menu()
+		m.hidden = [OperatorMenu.Item.SCREEN, OperatorMenu.Item.FULLSCREEN]
+		for i in 30:
+			m.tick(direction, false)
+			m.tick(Vector2.ZERO, false)
+			assert_bool(m.selected in m.hidden).is_false()
