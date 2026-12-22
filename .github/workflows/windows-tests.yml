@@ -25,8 +25,11 @@ jobs:
       - name: Get Godot
         run: |
           curl -fsSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip
-          mkdir -p "$RUNNER_TEMP/godot" && unzip -q godot.zip -d "$RUNNER_TEMP/godot" && rm godot.zip
-          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.7.2-stable_win64_console.exe" >> "$GITHUB_ENV"
+          dir="$(cygpath -u "$RUNNER_TEMP")/godot"
+          mkdir -p "$dir" && unzip -q godot.zip -d "$dir" && rm godot.zip
+          bin="$(find "$dir" -name '*console.exe' | head -1)"
+          "$bin" --version
+          echo "GODOT_BIN=$bin" >> "$GITHUB_ENV"
       - name: Import
         run: '"$GODOT_BIN" --headless --path . --import || true'
       - name: Tests

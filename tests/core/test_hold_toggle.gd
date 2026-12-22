@@ -26,3 +26,14 @@ func test_reset_ignores_a_press_that_was_already_down() -> void:
 	assert_bool(h.filter(true)).is_false()
 	assert_bool(h.filter(false)).is_false()
 	assert_bool(h.filter(true)).is_true()
+
+
+func test_switching_it_off_while_latched_lets_go_for_good() -> void:
+	var h := HoldToggle.new()
+	h.enabled = true
+	h.filter(true)
+	h.filter(false)
+	h.enabled = false
+	assert_bool(h.filter(false)).is_false()
+	h.enabled = true
+	assert_bool(h.filter(false)).is_false()

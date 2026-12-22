@@ -448,3 +448,28 @@ func test_qa_state_is_plain_json_on_every_screen() -> void:
 	assert_int(int(state["lives"])).is_equal(3)
 	m.open_operator_menu()
 	assert_bool(m.qa_state()["menu"]).is_true()
+
+
+func test_yesterdays_scores_do_not_keep_a_player_off_todays_board() -> void:
+	var m := _main()
+	for i in 10:
+		m.scores.table.submit("OLD", 900 + i, 1000 + i)
+	_tap(m)
+	m.arena.run_finished.emit(5, &"no_lives")
+	_flow(m).tick(6.1, {"move": Vector2.ZERO, "quack": false})
+	assert_int(_flow(m).screen).is_equal(BoothFlow.Screen.NAME)
+
+
+func test_music_plays_only_during_a_run() -> void:
+	var m := _main()
+	var sound: Sound = m.get("_sound")
+	assert_bool(sound.get("_want_music")).is_false()
+	_tap(m)
+	assert_bool(sound.get("_want_music")).is_true()
+	m.arena.run_finished.emit(5, &"no_lives")
+	assert_bool(sound.get("_want_music")).is_false()
+
+
+func test_booth_settings_never_touch_the_shared_tuning() -> void:
+	var m := _main()
+	assert_object(m.tuning).is_not_same(load("res://data/tuning.tres"))

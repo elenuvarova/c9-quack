@@ -59,6 +59,16 @@ func build() -> String:
 			lines.append("    License: " + p.license)
 	parts.append(section("Third-party components in Godot Engine %s" % v.string, "\n".join(lines)))
 
+	# Linked into the exports by Godot's build but not listed by the engine.
+	parts.append(section("Also in the exported builds", "\n".join([
+		"- MoltenVK (macOS build)",
+		"    Copyright (c) 2015-2026 The Brenwill Workshop Ltd.",
+		"    License: Apache-2.0",
+		"- Emscripten runtime (web build)",
+		"    Copyright (c) 2010-2026 Emscripten authors",
+		"    License: Expat",
+	])))
+
 	var info := Engine.get_license_info()
 	var names := info.keys()
 	names.sort()

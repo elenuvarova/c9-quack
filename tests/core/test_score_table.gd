@@ -124,3 +124,11 @@ func test_a_clock_set_back_keeps_later_entries_on_todays_board() -> void:
 func test_damaged_records_are_skipped_and_the_rest_kept() -> void:
 	var table := ScoreTable.from_json('{"entries":[{"name":"ABC","score":5,"time":1},{"name":7,"score":5,"time":1},{"score":5},null,"x",{"name":"DEF","score":"9","time":1},{"name":"GHI","score":3,"time":2}]}')
 	assert_array(table.top(10).map(func(r: Dictionary) -> String: return r["name"])).is_equal(["ABC", "GHI"])
+
+
+func test_the_all_time_best_survives_a_day_that_fills_the_table() -> void:
+	var table := ScoreTable.new()
+	table.submit("TOP", 999, 1)
+	for i in ScoreTable.MAX_ENTRIES + 5:
+		table.submit("NEW", 10 + i, 1000 + i, 1000)
+	assert_str(table.top(1)[0]["name"]).is_equal("TOP")

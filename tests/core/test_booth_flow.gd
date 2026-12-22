@@ -331,3 +331,14 @@ func test_a_ten_minute_hitch_leaves_every_screen_in_order() -> void:
 			BoothFlow.Screen.NAME: BoothFlow.Screen.BOARD,
 			BoothFlow.Screen.BOARD: BoothFlow.Screen.ATTRACT,
 		}[start])
+
+
+func test_a_flickering_stick_is_stopped_by_the_time_limit() -> void:
+	# It changes direction all the time, so only name_time_max can end the screen.
+	var flow := _flow()
+	_start(flow)
+	flow.run_finished(50, &"no_lives", 100)
+	flow.tick(6.1, _flow_input())
+	for i in int(61.0 / DT):
+		flow.tick(DT, _flow_input(false, Vector2.LEFT if i % 20 < 10 else Vector2.RIGHT))
+	assert_int(flow.screen).is_not_equal(BoothFlow.Screen.NAME)

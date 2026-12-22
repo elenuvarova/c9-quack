@@ -426,3 +426,28 @@ func test_a_shorter_cap_set_mid_run_ends_it_at_once() -> void:
 	t.run_time_cap = 60.0
 	run.step(1.0 / 60.0, Vector2.RIGHT, false)
 	assert_array(causes).is_equal([&"workday_over"])
+
+
+func test_the_run_ends_on_the_cap_not_later() -> void:
+	var r := _run()
+	_wait(r, r.tuning.run_time_cap - 0.1, Vector2.RIGHT)
+	assert_bool(r.is_over).is_false()
+	_wait(r, 0.2, Vector2.RIGHT)
+	assert_bool(r.is_over).is_true()
+
+
+func test_moving_now_and_then_is_not_walking_away() -> void:
+	var r := _run()
+	for i in 3:
+		_wait(r, r.tuning.idle_limit - 1.0)
+		_wait(r, 0.1, Vector2.RIGHT)
+	assert_bool(r.is_over).is_false()
+
+
+func test_a_feature_does_nothing_during_grace() -> void:
+	var r := _run()
+	r.grace_left = 1.0
+	_add(r, DrifterState.Kind.FEATURE, r.duck_pos)
+	r.step(DT, Vector2.ZERO, false)
+	assert_int(r.lives).is_equal(r.tuning.lives)
+	assert_int(r.drifters.size()).is_equal(1)

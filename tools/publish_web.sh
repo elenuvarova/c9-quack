@@ -51,6 +51,12 @@ for f in index.html index.js index.pck index.wasm; do
 	fi
 done
 
+# The build must be exactly the commit it is published as: nothing edited while it exported.
+if [ -n "$(git -C "$GAME" status --porcelain)" ] || ! grep -q "^$REV " "$GAME/build.txt"; then
+	echo "The game repo changed during the export (build.txt: $(cat "$GAME/build.txt")); run again" >&2
+	exit 1
+fi
+
 # The site/ folder is replaced by the new build.
 mkdir -p "$SITE/site"
 find "$SITE/site" -mindepth 1 -maxdepth 1 -exec rm -rf {} +

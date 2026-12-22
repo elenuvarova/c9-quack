@@ -539,6 +539,17 @@ Third-party components in Godot Engine 4.7.2-stable (official)
     License: BSD-3-clause
 
 ================================================================================
+Also in the exported builds
+================================================================================
+
+- MoltenVK (macOS build)
+    Copyright (c) 2015-2026 The Brenwill Workshop Ltd.
+    License: Apache-2.0
+- Emscripten runtime (web build)
+    Copyright (c) 2010-2026 Emscripten authors
+    License: Expat
+
+================================================================================
 Licence text: Apache-2.0
 ================================================================================
 
