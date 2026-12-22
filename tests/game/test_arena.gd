@@ -205,3 +205,15 @@ func test_feature_and_build_failed_words_clear_the_duck() -> void:
 	r.life_lost.emit(&"build_failed")
 	for box in arena.popup_boxes():
 		assert_float(box.end.y).is_less(r.duck_pos.y - r.duck_radius())
+
+
+func test_mashing_never_gives_more_than_three_bright_rings_a_second() -> void:
+	var arena := _arena()
+	var bright := 0
+	for i in 60 * 5: # a quack every 0.28 s, as fast as the cooldown lets
+		arena.call("_physics_process", 1.0 / 60.0)
+		if i % 17 == 0:
+			arena.call("_on_quacked", Vector2(100, 90), 20.0, 0)
+			var rings: Array = arena.get("_rings")
+			bright += int(rings[-1]["glow"] == 1.0)
+	assert_int(bright).is_between(5, 15)

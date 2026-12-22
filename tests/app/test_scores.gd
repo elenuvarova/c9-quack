@@ -8,12 +8,14 @@ const TEMP_PATH := PATH + ".tmp"
 func before_test() -> void:
 	_remove(PATH)
 	_remove(TEMP_PATH)
+	_remove(PATH + ".bak")
 	_clean_aside()
 
 
 func after_test() -> void:
 	_remove(PATH)
 	_remove(TEMP_PATH)
+	_remove(PATH + ".bak")
 	_clean_aside()
 
 
@@ -122,3 +124,54 @@ func _set_aside() -> PackedStringArray:
 func _clean_aside() -> void:
 	for f in _set_aside():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://" + f))
+
+
+func _saved(names: Array) -> Scores:
+	var scores := Scores.new()
+	scores.path = PATH
+	scores.load_table()
+	for i in names.size():
+		scores.submit(names[i], 10 + i)
+	return scores
+
+
+func _names() -> Array:
+	var scores := Scores.new()
+	scores.path = PATH
+	scores.load_table()
+	return scores.table.top(10).map(func(r: Dictionary) -> String: return r["name"])
+
+
+func test_a_save_cut_off_halfway_is_recovered() -> void:
+	# Windows deletes the old file before it moves the new one in.
+	_saved(["ABC", "DEF"])
+	DirAccess.rename_absolute(ProjectSettings.globalize_path(PATH), ProjectSettings.globalize_path(TEMP_PATH))
+	assert_array(_names()).is_equal(["DEF", "ABC"])
+
+
+func test_an_emptied_or_damaged_file_falls_back_to_the_save_before() -> void:
+	for damage in ["", "{broken"]:
+		_saved(["ABC", "DEF"])
+		var file := FileAccess.open(PATH, FileAccess.WRITE)
+		file.store_string(damage)
+		file.close()
+		assert_array(_names()).override_failure_message("after %s" % damage).contains(["ABC"])
+		before_test()
+
+
+func test_a_locked_file_is_not_overwritten() -> void:
+	if OS.get_name() == "Windows":
+		return # no unix permissions there
+	_saved(["ABC", "DEF"])
+	FileAccess.set_unix_permissions(PATH, 0)
+	assert_array(_names()).is_equal(["ABC"]) # the copy before it
+	var aside := _set_aside()
+	assert_int(aside.size()).is_equal(1)
+	if aside.size() == 1:
+		FileAccess.set_unix_permissions("user://" + aside[0], FileAccess.UNIX_READ_OWNER | FileAccess.UNIX_WRITE_OWNER)
+		assert_str(FileAccess.get_file_as_string("user://" + aside[0])).contains("DEF")
+
+
+func test_a_reset_is_not_undone_by_the_copies() -> void:
+	_saved(["ABC", "DEF"]).reset()
+	assert_array(_names()).is_empty()

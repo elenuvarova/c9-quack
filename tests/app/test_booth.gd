@@ -164,3 +164,32 @@ func test_prompt_blinks_slower_than_three_times_a_second() -> void:
 	assert_bool(ScreenKit.prompt_visible(0.0)).is_true()
 	assert_bool(ScreenKit.prompt_visible(0.9)).is_false()
 	assert_bool(ScreenKit.prompt_visible(1.2)).is_true()
+
+
+func test_a_settled_change_of_monitors_is_announced_once() -> void:
+	var b := _booth()
+	var calls := [0]
+	b.screens_changed.connect(func() -> void: calls[0] += 1)
+	b.refresh()
+	b.refresh()
+	assert_int(calls[0]).is_equal(0) # the count at start is not a change
+	_screens += 1
+	b.refresh()
+	assert_int(calls[0]).is_equal(0) # may still be settling
+	b.refresh()
+	b.refresh()
+	assert_int(calls[0]).is_equal(1)
+
+
+func test_the_board_reopens_when_its_monitor_changes_size() -> void:
+	var b := _booth()
+	var size := [Vector2i(1280, 720)]
+	b.screen_rect_source = func(_s: int) -> Rect2i: return Rect2i(Vector2i.ZERO, size[0])
+	_screens = 2
+	b.refresh()
+	b.refresh()
+	var before := b.window
+	size[0] = Vector2i(1920, 1080)
+	b.refresh()
+	assert_object(b.window).is_not_null()
+	assert_object(b.window).is_not_same(before)

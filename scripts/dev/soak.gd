@@ -133,7 +133,7 @@ func _ready() -> void:
 		sessions_path = "user://%s_sessions.csv" % prefix
 		booth_path = "user://%s_booth.cfg" % prefix
 	_started_usec = Time.get_ticks_usec()
-	for path in [log_path, scores_path, sessions_path, booth_path]:
+	for path in [log_path, scores_path, scores_path + ".bak", scores_path + ".tmp", sessions_path, booth_path]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	_write("START %s runs=%d hours=%.2f" % [Time.get_datetime_string_from_system(), runs_target, hours])
 	warm_font_caches()

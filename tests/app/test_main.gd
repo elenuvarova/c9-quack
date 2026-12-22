@@ -41,7 +41,7 @@ func _tap(m: Main) -> void:
 
 func after_test() -> void:
 	get_tree().paused = false
-	for path in [SESSIONS_PATH, SCORES_PATH, SCORES_PATH + ".tmp", BOOTH_PATH]:
+	for path in [SESSIONS_PATH, SCORES_PATH, SCORES_PATH + ".tmp", SCORES_PATH + ".bak", BOOTH_PATH]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
@@ -418,7 +418,7 @@ func test_an_operator_menu_left_open_closes_by_itself() -> void:
 func test_using_the_operator_menu_keeps_it_open() -> void:
 	var m := _main()
 	m.open_operator_menu()
-	for i in 200:
+	for i in 150:
 		m.input_source = func() -> Dictionary: return {"move": Vector2.DOWN if i % 10 == 0 else Vector2.ZERO, "quack": false}
 		m._process(1.0)
 	assert_bool(m.is_operator_menu_open()).is_true()
@@ -473,3 +473,40 @@ func test_music_plays_only_during_a_run() -> void:
 func test_booth_settings_never_touch_the_shared_tuning() -> void:
 	var m := _main()
 	assert_object(m.tuning).is_not_same(load("res://data/tuning.tres"))
+
+
+func test_a_flickering_stick_does_not_hold_the_operator_menu() -> void:
+	var m := _main()
+	m.open_operator_menu()
+	for i in 185:
+		m.input_source = func() -> Dictionary: return {"move": Vector2(0.49 if i % 2 else 0.51, 0.0), "quack": false}
+		m._process(1.0)
+	assert_bool(m.is_operator_menu_open()).is_false()
+
+
+func test_a_direction_held_as_the_menu_opens_changes_nothing() -> void:
+	var m := _main()
+	m.input_source = func() -> Dictionary: return {"move": Vector2.LEFT, "quack": false}
+	m._process(DT)
+	var volume := m.booth.volume
+	m.open_operator_menu()
+	for i in 5:
+		m._process(DT)
+	assert_float(m.booth.volume).is_equal(volume)
+
+
+func test_esc_held_after_closing_the_menu_does_not_open_it_again() -> void:
+	var m := _main()
+	m.open_operator_menu()
+	var esc := InputEventKey.new()
+	esc.physical_keycode = KEY_ESCAPE
+	esc.pressed = true
+	Input.parse_input_event(esc)
+	Input.flush_buffered_events()
+	for i in 50:
+		m._process(0.1)
+	assert_bool(m.is_operator_menu_open()).is_false()
+	esc = esc.duplicate()
+	esc.pressed = false
+	Input.parse_input_event(esc)
+	Input.flush_buffered_events()

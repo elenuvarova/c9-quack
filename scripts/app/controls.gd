@@ -6,6 +6,11 @@ extends Object
 
 ## InputMap's "any device".
 const ALL_DEVICES := -1
+## A quack button held this long is not a player: a pad lies face down, or
+## something rests on a key. It is ignored until it is let go, so it cannot
+## block every other keyboard and gamepad. A full charge takes 1.6 s.
+const STUCK_MSEC := 8000
+const MAX_PADS := 8
 
 const KEYS := {
 	&"move_left": [KEY_LEFT, KEY_A],
@@ -55,9 +60,36 @@ static func ensure() -> void:
 			InputMap.action_add_event(action, m)
 
 
+## When each quack key or button that is down went down (msec), by name.
+static var _down_since := {}
+
+
+## Whether any of the quack buttons now down was pressed recently enough to
+## be a person.
+static func _quack_is_fresh(now: int) -> bool:
+	var down := {}
+	for key: Key in KEYS[&"quack"]:
+		if Input.is_physical_key_pressed(key):
+			down["key %d" % key] = true
+	for pad in MAX_PADS:
+		for button: JoyButton in PAD_BUTTONS[&"quack"]:
+			if Input.is_joy_button_pressed(pad, button):
+				down["pad %d %d" % [pad, button]] = true
+	for source: String in _down_since.keys():
+		if not down.has(source):
+			_down_since.erase(source)
+	var fresh := down.is_empty() # pressed by code, not by a device
+	for source: String in down:
+		if not _down_since.has(source):
+			_down_since[source] = now
+		fresh = fresh or now - int(_down_since[source]) < STUCK_MSEC
+	return fresh
+
+
 ## What the player is doing right now. A tap that went down and up between two
 ## frames is no longer held, but still counts for this one.
-static func read() -> Dictionary:
+static func read(now := Time.get_ticks_msec()) -> Dictionary:
+	var fresh := _quack_is_fresh(now)
 	var move := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	if move == Vector2.ZERO:
 		move = Vector2(
@@ -65,13 +97,24 @@ static func read() -> Dictionary:
 			float(Input.is_action_just_pressed(&"move_down")) - float(Input.is_action_just_pressed(&"move_up")))
 	return {
 		"move": move,
-		"quack": Input.is_action_pressed(&"quack") or Input.is_action_just_pressed(&"quack"),
+		"quack": (Input.is_action_pressed(&"quack") and fresh) or Input.is_action_just_pressed(&"quack"),
 	}
 
 
-## Lets go of everything: when the window loses focus, the key-up goes to
-## another window and the action would stay down.
-static func release_all() -> void:
+## Lets go of the keyboard: when the window loses focus, the key-up goes to
+## another window and the action would stay down. Gamepads are heard without
+## focus, so what a pad holds stays held.
+static func release_keys() -> void:
 	for action: StringName in KEYS:
-		if InputMap.has_action(action):
+		if InputMap.has_action(action) and not _pad_holds(action):
 			Input.action_release(action)
+
+
+static func _pad_holds(action: StringName) -> bool:
+	for pad in MAX_PADS:
+		for button: JoyButton in PAD_BUTTONS[action]:
+			if Input.is_joy_button_pressed(pad, button):
+				return true
+		if PAD_AXES.has(action) and Input.get_joy_axis(pad, PAD_AXES[action][0]) * PAD_AXES[action][1] > 0.3:
+			return true
+	return false

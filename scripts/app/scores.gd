@@ -11,27 +11,54 @@ var _today := 0
 var _today_until_msec := 0
 
 
+## Reads the table. A file that is missing, empty, damaged or locked falls back
+## to the copy a cut-off save left (.tmp), then to the save before it (.bak).
 func load_table() -> void:
 	table = ScoreTable.new()
-	if not FileAccess.file_exists(path):
+	var text := _read(path)
+	if ScoreTable.is_table(text):
+		table = ScoreTable.from_json(text)
 		return
-	var file := FileAccess.open(path, FileAccess.READ)
+	if FileAccess.file_exists(path) and (text == LOCKED or not text.strip_edges().is_empty()):
+		_set_aside()
+	for copy: String in [path + ".tmp", path + ".bak"]:
+		var kept := _read(copy)
+		if ScoreTable.is_table(kept):
+			push_warning("scores taken from %s" % copy)
+			table = ScoreTable.from_json(kept)
+			return
+
+
+const LOCKED := "locked"
+
+
+## The file's text, "" if there is none, or LOCKED if it cannot be opened.
+func _read(file_path: String) -> String:
+	if not FileAccess.file_exists(file_path):
+		return ""
+	var file := FileAccess.open(file_path, FileAccess.READ)
 	if file == null:
-		push_warning("score table not readable: %s" % path)
-		return
+		push_warning("score table not readable: %s" % file_path)
+		return LOCKED
 	var text := file.get_as_text()
 	file.close()
-	table = ScoreTable.from_json(text)
-	if not text.strip_edges().is_empty() and not ScoreTable.is_table(text):
-		_set_aside()
+	return text
 
 
-## A damaged file would be overwritten by the next name: move it aside first,
-## so an operator can still recover the scores in it.
+## A damaged or locked file would be overwritten by the next name: move it
+## aside first, so an operator can still recover the scores in it. If even that
+## fails, this session saves under another name.
 func _set_aside() -> void:
-	var aside := "%s.damaged-%d" % [path, int(Time.get_unix_time_from_system())]
-	var error := DirAccess.rename_absolute(ProjectSettings.globalize_path(path), ProjectSettings.globalize_path(aside))
+	var stamp := int(Time.get_unix_time_from_system())
+	var aside := "%s.damaged-%d" % [path, stamp]
+	var error := _rename(path, aside)
 	push_warning("score table damaged, moved aside to %s (error %d)" % [aside, error])
+	if error != OK:
+		path = "%s-%d.json" % [path.trim_suffix(".json"), stamp]
+
+
+func _rename(from: String, to: String) -> Error:
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(from), ProjectSettings.globalize_path(to))
 
 
 func submit(name: String, score: int) -> int:
@@ -70,13 +97,13 @@ func _save() -> void:
 		push_warning("score table write failed: %s" % path)
 		_remove_temp(temp_path)
 		return
-	var error := DirAccess.rename_absolute(
-		ProjectSettings.globalize_path(temp_path),
-		ProjectSettings.globalize_path(path)
-	)
+	# Windows deletes the old file before moving the new one in, so the last
+	# save is kept as .bak: at every moment one whole copy is on the disk.
+	if FileAccess.file_exists(path):
+		_rename(path, path + ".bak")
+	var error := _rename(temp_path, path)
 	if error != OK:
-		push_warning("score table replace failed: %s" % path)
-		_remove_temp(temp_path)
+		push_warning("score table replace failed, kept as %s" % temp_path)
 
 
 func _remove_temp(temp_path: String) -> void:

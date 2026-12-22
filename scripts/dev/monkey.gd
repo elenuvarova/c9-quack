@@ -200,5 +200,5 @@ func _finish() -> void:
 
 
 func _remove_files() -> void:
-	for suffix in ["_scores.json", "_scores.json.tmp", "_sessions.csv", "_booth.cfg"]:
+	for suffix in ["_scores.json", "_scores.json.tmp", "_scores.json.bak", "_sessions.csv", "_booth.cfg"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(file_prefix + suffix))

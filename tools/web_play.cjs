@@ -40,6 +40,12 @@ async function session(browser, port, out, name, opts = {}) {
 	const context = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch,
 		...(BROWSER === "firefox" ? {} : { isMobile: touch }), deviceScaleFactor: opts.dpr || (touch ? 3 : 1) });
 	const page = await context.newPage();
+	// Lets a scenario ask what every AudioContext is doing.
+	await page.addInitScript(() => {
+		const all = [], Real = window.AudioContext;
+		window.AudioContext = class extends Real { constructor(o) { super(o); all.push(this); } };
+		window.__audio = () => all.map((c) => c.state);
+	});
 	const errors = [];
 	page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
 	page.on("pageerror", (e) => errors.push(String(e)));
@@ -230,6 +236,25 @@ const SCENARIOS = {
 		await s.press("Escape"); await sleep(600);
 		st = await s.state();
 		s.check(st.elapsed > at && st.screen === "play", "the run goes on after it", st.elapsed);
+		await s.close();
+	},
+
+	// The tab hides in the middle of a run: the sound stops with the game, and comes back.
+	async hidden_tab(open) {
+		const s = await open();
+		await s.start();
+		const hide = (hidden) => s.page.evaluate((h) => {
+			Object.defineProperty(document, "hidden", { configurable: true, get: () => h });
+			document.dispatchEvent(new Event("visibilitychange"));
+		}, hidden);
+		const audio = () => s.page.evaluate(() => window.__audio());
+		await s.down("Space"); await s.until((x) => x.button, 2, "the button is heard");
+		await hide(true); await sleep(400);
+		s.check((await audio()).every((x) => x !== "running"), "a hidden tab is silent", await audio());
+		s.check(!(await s.state()).button, "a hidden tab holds no button");
+		await hide(false); await sleep(400);
+		s.check((await audio()).some((x) => x === "running"), "the sound comes back", await audio());
+		await s.up("Space");
 		await s.close();
 	},
 

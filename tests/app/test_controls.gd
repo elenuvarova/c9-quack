@@ -75,3 +75,44 @@ func test_every_face_and_shoulder_button_quacks() -> void:
 	for button: JoyButton in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_START]:
 		assert_bool(InputMap.event_is_action(_pad_button(0, button, true), &"quack")) \
 			.override_failure_message("button %d" % button).is_true()
+
+
+func _send(e: InputEvent) -> void:
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+
+func _space(pressed: bool) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.physical_keycode = KEY_SPACE
+	e.keycode = KEY_SPACE
+	e.pressed = pressed
+	return e
+
+
+func test_a_pad_with_a_button_held_down_does_not_block_the_others() -> void:
+	# A second gamepad lies face down on the table all day.
+	_send(_pad_button(1, JOY_BUTTON_LEFT_SHOULDER, true))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(Controls.read(1000)["quack"]).is_true()
+	assert_bool(Controls.read(1000 + Controls.STUCK_MSEC)["quack"]).is_false()
+	_send(_space(true))
+	assert_bool(Controls.read(20000)["quack"]).is_true()
+	_send(_space(false))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(Controls.read(20100)["quack"]).is_false()
+	_send(_pad_button(1, JOY_BUTTON_LEFT_SHOULDER, false))
+	Controls.read(20200)
+	_send(_pad_button(1, JOY_BUTTON_LEFT_SHOULDER, true)) # picked up again
+	assert_bool(Controls.read(20300)["quack"]).is_true()
+	_send(_pad_button(1, JOY_BUTTON_LEFT_SHOULDER, false))
+	Controls.read(20400)
+
+
+func test_losing_focus_keeps_what_a_gamepad_holds() -> void:
+	_send(_pad_button(0, JOY_BUTTON_DPAD_RIGHT, true))
+	Controls.release_keys()
+	assert_float(Controls.read()["move"].x).is_greater(0.5)
+	_send(_pad_button(0, JOY_BUTTON_DPAD_RIGHT, false))

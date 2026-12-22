@@ -8,6 +8,11 @@ signal run_finished(score: int, cause: StringName)
 
 ## How long the quack ring and pop-up words stay on screen (s).
 const RING_TIME := 0.25
+## A bright ring and its word come at most this often (s): mashing the button
+## quacks 3.3 times a second, and more than 3 flashes a second can harm people
+## with photosensitive epilepsy (WCAG 2.3.1). Quacks in between are drawn faint.
+const BRIGHT_EVERY := 0.36
+const FAINT := 0.2
 const POPUP_TIME := 0.9
 ## Airborne things float this many px above their shadow.
 const FLY_HEIGHT := 5.0
@@ -41,6 +46,7 @@ var _glyphs: Array[Dictionary] = []
 ## Background code: {"rect": Rect2, "color": Color}.
 var _code_rows: Array[Dictionary] = []
 var _time := 0.0
+var _last_bright := -INF
 ## Which way the duck looks: 1 right, -1 left. Drawing state only.
 var _facing := 1.0
 var _moving := false
@@ -156,7 +162,10 @@ func _on_quacked(pos: Vector2, radius: float, knocked: int) -> void:
 		_sfx(&"quack_small", _rng.randf_range(0.95, 1.08))
 	if knocked > 0:
 		_sfx(&"knock", _rng.randf_range(0.9, 1.1))
-	_rings.append({"pos": pos, "radius": radius, "age": 0.0})
+	var bright := _time - _last_bright >= BRIGHT_EVERY
+	if bright:
+		_last_bright = _time
+	_rings.append({"pos": pos, "radius": radius, "age": 0.0, "glow": 1.0 if bright else FAINT})
 	_quack_pose_left = QUACK_POSE_TIME
 	# Only a hit shakes: a quack into empty air is just a quack.
 	if knocked > 0:
@@ -657,12 +666,13 @@ func _draw_ring(ring: Dictionary) -> void:
 	var r: float = lerpf(ring["radius"] * 0.45, ring["radius"], Juice.ease_out(t))
 	var width := 4.0 * (1.0 - t) + 1.0
 	var pos: Vector2 = ring["pos"]
-	draw_arc(pos, r, 0.0, TAU, 64, Style.INK, width + 2.0)
-	draw_arc(pos, r, 0.0, TAU, 64, Style.QUACK, width)
-	draw_arc(pos, r * 0.8, 0.0, TAU, 64, Color(Style.QUACK, 0.35 * (1.0 - t)), width * 0.6)
+	var glow: float = ring["glow"]
+	draw_arc(pos, r, 0.0, TAU, 64, Color(Style.INK, glow), width + 2.0)
+	draw_arc(pos, r, 0.0, TAU, 64, Color(Style.QUACK, glow), width)
+	draw_arc(pos, r * 0.8, 0.0, TAU, 64, Color(Style.QUACK, 0.35 * (1.0 - t) * glow), width * 0.6)
 	# The word itself, popping in above the duck.
 	var s := Juice.pop(minf(1.0, t * 2.5)) * (1.0 + 0.4 * clampf(ring["radius"] / 64.0, 0.0, 1.0))
-	_draw_word("QUACK!", pos + Vector2(0, -run.duck_radius() * 2.2 - 6.0), 8, Style.QUACK, s, 1.0 - t * t)
+	_draw_word("QUACK!", pos + Vector2(0, -run.duck_radius() * 2.2 - 6.0), 8, Style.QUACK, s, (1.0 - t * t) * glow)
 
 
 ## Outlined word centred on `at`, scaled by `s`. Pixel fonts stay crisp at

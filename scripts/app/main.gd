@@ -11,6 +11,8 @@ const OPERATOR_HOLD := 2.0
 ## Seconds without a change of input before a forgotten operator menu closes:
 ## it pauses the game, and nobody may be there to notice.
 const OPERATOR_IDLE := 60.0
+## And seconds without a press of the button: a worn stick flickers for ever.
+const OPERATOR_IDLE_MAX := 180.0
 ## Returns {"move": Vector2, "quack": bool}. --demo swaps in DuckBot.
 var input_source: Callable = Controls.read
 ## Plays the player's part in --demo and the soak test.
@@ -50,6 +52,7 @@ var _menu_view: OperatorMenuView
 var _esc_held := 0.0
 var _menu_idle := 0.0
 var _menu_input := []
+var _menu_unpressed := 0.0
 var _esc_was_down := false
 ## --take=<seed>:<frame>: the seed of the run to play and how many physics
 ## frames to play silently before the picture starts (see tools/record_take.sh).
@@ -107,7 +110,7 @@ func _ready() -> void:
 		scores_path = "user://take_scores.json"
 		session_log_path = "user://take_sessions.csv"
 		booth_path = "user://take_booth.cfg"
-		for path in [scores_path, booth_path]:
+		for path in [scores_path, scores_path + ".bak", scores_path + ".tmp", booth_path]:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	# Main keeps running while the game is paused for the operator menu.
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -135,6 +138,7 @@ func _ready() -> void:
 	# editor, tests and the soak never pop one up.
 	board.window_allowed = (OS.has_feature("template") or board.force_window) \
 		and not OS.has_feature("web") and DisplayServer.get_name() != "headless"
+	board.screens_changed.connect(_apply_window)
 	add_child(board)
 	_no_music = "--no-music" in args
 	_apply_booth()
@@ -203,7 +207,7 @@ func _save_grab_sounds() -> void:
 func _notification(what: int) -> void:
 	# Another window took the keyboard: the key-up will go there, not here.
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
-		Controls.release_all()
+		Controls.release_keys()
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
 		if grab_dir != "" and _sound != null:
 			_save_grab_sounds()
@@ -293,7 +297,8 @@ func _operator_tick(delta: float, input: Dictionary) -> bool:
 	var now := [roundi(move.x), roundi(move.y), bool(input.get("quack", false)), esc]
 	_menu_idle = _menu_idle + delta if now == _menu_input else 0.0
 	_menu_input = now
-	if _menu_idle > OPERATOR_IDLE:
+	_menu_unpressed = 0.0 if bool(input.get("quack", false)) else _menu_unpressed + delta
+	if _menu_idle > OPERATOR_IDLE or _menu_unpressed > OPERATOR_IDLE_MAX:
 		close_operator_menu()
 		return true
 	match _menu.tick(move, bool(input.get("quack", false))):
@@ -308,6 +313,7 @@ func _operator_tick(delta: float, input: Dictionary) -> bool:
 			close_operator_menu()
 	if esc_pressed:
 		close_operator_menu()
+		_esc_held = -INF # still held: do not open it again
 	if is_instance_valid(_menu_view):
 		_menu_view.queue_redraw()
 	return true
@@ -316,7 +322,9 @@ func _operator_tick(delta: float, input: Dictionary) -> bool:
 func open_operator_menu() -> void:
 	var screens := 1 if OS.has_feature("web") else DisplayServer.get_screen_count()
 	_menu = OperatorMenu.new(booth, screens)
+	_menu.ignore_held(_current_input["move"], _button_down)
 	_menu_idle = 0.0
+	_menu_unpressed = 0.0
 	_menu_input = []
 	if OS.has_feature("web"):
 		_menu.hidden = [OperatorMenu.Item.SCREEN, OperatorMenu.Item.FULLSCREEN]

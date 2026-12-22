@@ -864,7 +864,23 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	};
 	addEventListener("blur", releaseAll);
 	addEventListener("pagehide", releaseAll);
-	document.addEventListener("visibilitychange", () => { if (document.hidden) releaseAll(); });
+	// The game stands still in a hidden tab, so its sound does too.
+	const audio = [];
+	if (window.AudioContext) {
+		const Real = window.AudioContext;
+		window.AudioContext = class extends Real { constructor(options) { super(options); audio.push(this); } };
+	}
+	let hushed = [];
+	document.addEventListener("visibilitychange", () => {
+		if (document.hidden) {
+			releaseAll();
+			hushed = audio.filter((c) => c.state === "running");
+			for (const c of hushed) c.suspend();
+		} else {
+			for (const c of hushed) c.resume();
+			hushed = [];
+		}
+	});
 
 	layout();
 	const onResize = () => { if (st.gone) { removeEventListener("resize", onResize); return; } layout(); };
