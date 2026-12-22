@@ -333,7 +333,9 @@ func qa_state() -> Dictionary:
 
 
 static func _qa_drifter(d: DrifterState) -> Dictionary:
-	return {kind = String(DrifterState.Kind.keys()[d.kind]).to_lower(), x = d.pos.x, y = d.pos.y,
+	# The id is text: it is too long a number for JSON.
+	return {id = str(d.get_instance_id()), kind = String(DrifterState.Kind.keys()[d.kind]).to_lower(),
+		look = String(DrifterState.Look.keys()[d.look]).to_lower(), x = d.pos.x, y = d.pos.y,
 		vx = d.vel.x, vy = d.vel.y, r = d.radius, stun = d.stun_left, warn = d.warn_left, value = d.value}
 
 

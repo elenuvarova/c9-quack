@@ -489,6 +489,9 @@ func test_qa_state_shows_the_run_as_a_player_sees_it() -> void:
 	assert_int(int(seen[0]["value"])).is_equal(2)
 	assert_str(seen[1]["kind"]).is_equal("cursor")
 	assert_float(float(seen[1]["warn"])).is_equal_approx(0.4, 0.01)
+	# A name for each, so a check can follow one bug from frame to frame; and its look.
+	assert_str(seen[0]["id"]).is_not_equal(seen[1]["id"])
+	assert_str(seen[0]["look"]).is_equal("beetle")
 	var words: Array = state["popups"]
 	assert_int(words.size()).is_equal(1)
 	assert_str(words[0]["text"]).is_equal("BUILD PASSED")
