@@ -97,7 +97,9 @@ async function session(browser, port, out, name, opts = {}) {
 		async reload() { await page.reload(); await ready(); },
 		async close() {
 			await context.close();
-			s.check(errors.length === 0, "clean console", errors.length ? errors.slice(0, 3) : undefined);
+			// Firefox says this when a reload interrupts the decoding of a sound; the page is gone by then.
+			const real = errors.filter((e) => !(BROWSER === "firefox" && String(e).includes("InvalidStateError: Navigated away from page")));
+			s.check(real.length === 0, "clean console", real.length ? real.slice(0, 3) : undefined);
 		},
 	};
 	return s;
@@ -233,9 +235,9 @@ const SCENARIOS = {
 		const at = (await s.state()).elapsed; await sleep(800);
 		s.check((await s.state()).elapsed === at, "the run stands still under the menu", at);
 		await s.shot("menu-in-run");
-		await s.press("Escape"); await sleep(600);
-		st = await s.state();
-		s.check(st.elapsed > at && st.screen === "play", "the run goes on after it", st.elapsed);
+		await s.press("Escape");
+		st = await s.until((x) => x.elapsed > at, 5, "the run moves again after the menu");
+		s.check(st.screen === "play" && !st.menu, "the run goes on after it", [at, st.elapsed]);
 		await s.close();
 	},
 
@@ -252,8 +254,10 @@ const SCENARIOS = {
 		await hide(true); await sleep(400);
 		s.check((await audio()).every((x) => x !== "running"), "a hidden tab is silent", await audio());
 		s.check(!(await s.state()).button, "a hidden tab holds no button");
-		await hide(false); await sleep(400);
-		s.check((await audio()).some((x) => x === "running"), "the sound comes back", await audio());
+		await hide(false);
+		const shown = Date.now(); // Firefox on a busy machine takes over half a second
+		while (!(await audio()).some((x) => x === "running") && Date.now() - shown < 5000) await sleep(100);
+		s.check((await audio()).some((x) => x === "running"), "the sound comes back", [await audio(), Date.now() - shown]);
 		await s.up("Space");
 		await s.close();
 	},
