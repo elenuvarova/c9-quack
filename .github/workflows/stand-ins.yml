@@ -11,7 +11,7 @@ permissions:
   contents: read
 concurrency:
   group: stand-ins-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -136,3 +136,21 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: mac-shots, path: shots, retention-days: 5 }
+
+  iphone:
+    needs: build
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: builds, path: builds }
+      - run: sudo safaridriver --enable
+      - name: Play
+        timeout-minutes: 11
+        run: |
+          open -a Simulator || true
+          python3 tools/hands/phone.py builds/web shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: iphone-shots, path: shots, retention-days: 5 }
