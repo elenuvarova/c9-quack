@@ -369,9 +369,10 @@ class Pad:
         self.wake()
 
     def wake(self):
+        time.sleep(2)  # Windows needs a moment to plug it in
         self.pad.reset()
         self.pad.update()
-        time.sleep(1.5)
+        time.sleep(1)
 
     def walk(self, way, seconds):
         x, y = dict(left=(-1, 0), right=(1, 0), up=(0, 1), down=(0, -1))[way]
@@ -441,6 +442,7 @@ for name in sys.argv[4:] or ["visit", "monitor"]:
         check(False, name + " stopped", repr(e))
         if proc and proc.poll() is None:
             proc.kill()
+            proc.wait(10)
         if vd and vd.poll() is None:
             vd.kill()
 print("%d failed" % failures)

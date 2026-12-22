@@ -42,9 +42,31 @@ int main(void) {
 		[s setHiDPI:0];
 		[s setModes:@[ mode ]];
 		BOOL ok = display != nil && [(id<Display>)display applySettings:s];
-		printf("display %u ok %d\n", display ? [(id<Display>)display displayID] : 0, ok);
-		fflush(stdout);
 		if (!ok) return 1;
+		// A new monitor may start as a mirror: extend instead, to the right of the first one.
+		sleep(2);
+		CGDirectDisplayID mine = [(id<Display>)display displayID], all[8];
+		uint32_t n = 0;
+		CGGetOnlineDisplayList(8, all, &n);
+		CGDisplayConfigRef c;
+		CGBeginDisplayConfiguration(&c);
+		for (uint32_t i = 0; i < n; i++) CGConfigureDisplayMirrorOfDisplay(c, all[i], kCGNullDirectDisplay);
+		CGError e = CGCompleteDisplayConfiguration(c, kCGConfigureForSession);
+		sleep(1);
+		CGBeginDisplayConfiguration(&c);
+		for (uint32_t i = 0; i < n; i++)
+			if (all[i] != mine) {
+				CGConfigureDisplayOrigin(c, all[i], 0, 0);
+				CGConfigureDisplayOrigin(c, mine, (int32_t)CGDisplayPixelsWide(all[i]), 0);
+			}
+		CGError f = CGCompleteDisplayConfiguration(c, kCGConfigureForSession);
+		printf("display %u ok, %u online, unmirror %d, place %d", mine, n, e, f);
+		for (uint32_t i = 0; i < n; i++) {
+			CGRect r = CGDisplayBounds(all[i]);
+			printf(", %u at %.0f,%.0f %.0fx%.0f mirrors %u", all[i], r.origin.x, r.origin.y, r.size.width, r.size.height, CGDisplayMirrorsDisplay(all[i]));
+		}
+		printf("\n");
+		fflush(stdout);
 		dispatch_main();
 	}
 }
