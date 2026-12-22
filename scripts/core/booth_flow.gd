@@ -26,6 +26,9 @@ var _tuning: Tuning
 var _table: ScoreTable
 var _today_start := 0
 var _idle_time := 0.0
+## The direction last seen on the name screen, rounded so a worn stick that
+## trembles does not look like a player.
+var _name_dir := Vector2i.ZERO
 var _was_pressed := true
 ## Seconds the button has been let go on this screen, and whether the screen
 ## takes it yet (press_rest, plus result_lock on the result).
@@ -62,13 +65,18 @@ func tick(dt: float, input: Dictionary) -> void:
 			if screen_time + _EPS >= _tuning.result_time or press:
 				_finish_result()
 		Screen.NAME:
-			if move.length_squared() > 0.0 or press:
+			# A change of direction or a press is a player. A stick stuck in one
+			# direction (or a child leaning on it) is not, so it cannot hold the
+			# booth here; name_time_max ends even one that flickers.
+			var dir := Vector2i(roundi(move.x), roundi(move.y))
+			if dir != _name_dir or press:
 				_idle_time = 0.0
 			else:
 				_idle_time += delta
+			_name_dir = dir
 			if picker.tick(delta, move, press):
 				_finish_name()
-			elif _idle_time + _EPS >= _tuning.screen_idle_limit:
+			elif name_seconds_left() <= 0:
 				_finish_name()
 		Screen.BOARD:
 			if press or screen_time + _EPS >= _tuning.board_time:
@@ -104,11 +112,13 @@ func result_takes_press() -> bool:
 	return screen == Screen.RESULT and _armed
 
 
-## Whole seconds before a quiet name screen saves the letters shown; 0 elsewhere.
+## Whole seconds before the name screen saves the letters shown by itself (a
+## quiet screen, or one open for name_time_max); 0 elsewhere.
 func name_seconds_left() -> int:
 	if screen != Screen.NAME:
 		return 0
-	return maxi(ceili(_tuning.screen_idle_limit - _idle_time - _EPS), 0)
+	var left := minf(_tuning.screen_idle_limit - _idle_time, _tuning.name_time_max - screen_time)
+	return maxi(ceili(left - _EPS), 0)
 
 
 func run_finished(score: int, cause: StringName, today_start: int) -> void:
@@ -153,6 +163,7 @@ func _show(next: Screen) -> void:
 	screen = next
 	screen_time = 0.0
 	_idle_time = 0.0
+	_name_dir = Vector2i.ZERO
 	_rest = 0.0
 	_armed = false
 	if next == Screen.NAME:

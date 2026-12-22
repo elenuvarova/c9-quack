@@ -281,3 +281,37 @@ func test_a_held_button_is_not_rest() -> void:
 	flow.tick(DT, _flow_input())
 	flow.tick(DT, _flow_input(true))
 	assert_int(flow.screen).is_equal(BoothFlow.Screen.RESULT)
+
+
+func test_a_stuck_stick_does_not_hold_the_name_screen() -> void:
+	# A stick jammed in one direction, or a child leaning on an arrow, is not a player.
+	for stuck: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2(0.2, 0.0)]:
+		var flow := _flow()
+		_start(flow)
+		flow.run_finished(50, &"no_lives", 100)
+		flow.tick(6.1, _flow_input())
+		assert_int(flow.screen).is_equal(BoothFlow.Screen.NAME)
+		for i in int(16.0 / DT):
+			flow.tick(DT, _flow_input(false, stuck))
+		assert_int(flow.screen).override_failure_message("held by %s" % stuck).is_not_equal(BoothFlow.Screen.NAME)
+
+
+func test_a_trembling_stick_does_not_hold_the_name_screen() -> void:
+	# A worn stick never rests: it reports slightly different values every frame.
+	var flow := _flow()
+	_start(flow)
+	flow.run_finished(50, &"no_lives", 100)
+	flow.tick(6.1, _flow_input())
+	for i in int(16.0 / DT):
+		flow.tick(DT, _flow_input(false, Vector2(0.0, 0.9 + 0.05 * sin(i))))
+	assert_int(flow.screen).is_not_equal(BoothFlow.Screen.NAME)
+
+
+func test_choosing_letters_keeps_the_name_screen_open() -> void:
+	var flow := _flow()
+	_start(flow)
+	flow.run_finished(50, &"no_lives", 100)
+	flow.tick(6.1, _flow_input())
+	for i in int(40.0 / DT): # one arrow press a second for 40 s
+		flow.tick(DT, _flow_input(false, Vector2.UP if i % 60 < 10 else Vector2.ZERO))
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.NAME)
