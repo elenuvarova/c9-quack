@@ -26,7 +26,9 @@ jobs:
         run: |
           curl -fsSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip
           dir="$(cygpath -u "$RUNNER_TEMP")/godot"
-          mkdir -p "$dir" && unzip -q godot.zip -d "$dir" && rm godot.zip
+          mkdir -p "$dir"
+          7z x -y -bso0 -o"$(cygpath -w "$dir")" godot.zip
+          rm godot.zip
           bin="$(find "$dir" -name '*console.exe' | head -1)"
           "$bin" --version
           echo "GODOT_BIN=$bin" >> "$GITHUB_ENV"
