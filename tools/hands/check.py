@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """Plays the exported Quack.app or Quack.exe like a booth visitor: real key events, a virtual
-gamepad (Windows), a virtual second monitor that is plugged in and out. The game runs with --qa
+gamepad and a virtual second monitor that are plugged in and out (both Windows only). The game runs with --qa
 and writes what it is doing to qa.jsonl; every step checks that.
 
 It takes over the screen, the keyboard and the displays, so it refuses to run anywhere but on a
 throwaway CI machine (.github/workflows/stand-ins.yml).
 
 Usage: check.py <path to the game> <out dir> <monitor> [scenario ...]
-  <monitor> on a Mac: virtual_display.m compiled; on Windows: the instance id of the virtual
-  display device, switched off.
+  <monitor> on Windows: the instance id of the virtual display device, switched off; on a Mac: -
 """
 import json
 import os
 import subprocess
 import sys
+import threading
 import time
 
 if os.environ.get("CI") != "true":
@@ -272,23 +272,13 @@ def network():
     check(not seen, "opens no network connection", seen)
 
 
-vd = None
-
-
 def plug(on):
-    global vd
-    if WIN:
-        r = subprocess.run(["pnputil", "/enable-device" if on else "/disable-device", MONITOR], capture_output=True, text=True, timeout=60)
-        print("     ", " ".join(r.stdout.split())[:200])
-        if on:  # a new monitor may start as a mirror
-            time.sleep(2)
-            subprocess.run(["DisplaySwitch.exe", "/extend"], timeout=30)
-    elif on:
-        vd = subprocess.Popen([MONITOR, "tv"], stdout=subprocess.PIPE, text=True)
-        print("     ", vd.stdout.readline().strip())
-    else:
-        vd.kill()
-        vd.wait()
+    """Windows only: a CI Mac accepts no second monitor, not even a virtual one."""
+    r = subprocess.run(["pnputil", "/enable-device" if on else "/disable-device", MONITOR], capture_output=True, text=True, timeout=60)
+    print("     ", " ".join(r.stdout.split())[:200])
+    if on:  # a new monitor may start as a mirror
+        time.sleep(2)
+        subprocess.run(["DisplaySwitch.exe", "/extend"], timeout=30)
 
 
 def two(s):
@@ -313,11 +303,16 @@ def monitor():
     check(s["live"] == s["run_score"], "the board shows the live score", [s["live"], s["run_score"]])
     shot("two-run")
     before = s["elapsed"]
-    plug(False)
-    s = until(lambda s: len(s["screens"]) == 1 and not s["board"], 20, "the board window to close after unplugging")
-    time.sleep(3)
+    # The visitor keeps walking meanwhile: twenty quiet seconds would end the run by the rules.
+    pulling = threading.Thread(target=plug, args=(False,))
+    pulling.start()
+    walk(Keys(), 25, lambda s: len(s["screens"]) == 1 and not s["board"])
+    pulling.join()
+    until(lambda s: len(s["screens"]) == 1 and not s["board"], 20, "the board window to close after unplugging")
+    xs = walk(Keys(), 4)
     s = state()
-    check(s["screen"] == "play" and s["elapsed"] > before + 2, "the run goes on after unplugging", [before, s["elapsed"]])
+    check(s["screen"] == "play" and s["elapsed"] > before + 2, "the run goes on after unplugging", [before, s["elapsed"], s["screen"], s["cause"], s["lives"]])
+    check(len(xs) > 1 and max(xs) - min(xs) > 10, "keys still walk the duck", [round(x) for x in xs])
     check(covers(s["window"], s["screens"][0]), "the game still fills the screen", [s["window"], s["screens"]])
     shot("unplugged")
     plug(True)
@@ -326,10 +321,6 @@ def monitor():
     time.sleep(2)
     s = state()
     check(s["focused"], "the game still has the keyboard")
-    x = s["x"]
-    tap("left" if x > 160 else "right", 0.8)
-    if state()["screen"] == "play":
-        check(abs(state()["x"] - x) > 10, "keys still walk the duck", [x, state()["x"]])
     # Swap the two monitors from the operator menu.
     home = state()["window_screen"]
     open_menu(SCREEN)
@@ -435,7 +426,7 @@ def gamepad():
 
 
 SCENARIOS = dict(visit=visit, monitor=monitor, gamepad=gamepad)
-for name in sys.argv[4:] or ["visit", "monitor"]:
+for name in sys.argv[4:] or ["visit"]:
     print("---- " + name, flush=True)
     try:
         SCENARIOS[name]()
@@ -444,7 +435,5 @@ for name in sys.argv[4:] or ["visit", "monitor"]:
         if proc and proc.poll() is None:
             proc.kill()
             proc.wait(10)
-        if vd and vd.poll() is None:
-            vd.kill()
 print("%d failed" % failures)
 sys.exit(1 if failures else 0)

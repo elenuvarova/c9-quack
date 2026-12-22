@@ -38,6 +38,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Content-Type", "text/html")
             self.end_headers()
             self.wfile.write(body)
+        elif self.path == "/control":
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.end_headers()
+            self.wfile.write(CONTROL.encode())
         else:
             super().do_GET()
 
@@ -117,7 +122,16 @@ def fingers(*tracks):
     call("POST", S + "/actions", {"actions": actions})
 
 
+# The control: does this machine's simulator keep any WebGL picture at all, without the game?
+CONTROL = """<!DOCTYPE html><title>control</title><canvas id=c width=300 height=150></canvas><script>
+const g=c.getContext('webgl2');window.r={made:!!g,lost:0,frames:0,red:null};
+c.addEventListener('webglcontextlost',()=>r.lost++);
+const f=()=>{if(g){g.clearColor(1,0,0,1);g.clear(g.COLOR_BUFFER_BIT);const p=new Uint8Array(4);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,p);r.red=[...p];r.frames++}requestAnimationFrame(f)};f()</script>"""
 try:
+    call("POST", S + "/url", {"url": "http://localhost:8123/control"})
+    time.sleep(6)
+    control = js("window.r")
+    print("      control page without the game:", json.dumps(control), flush=True)
     t0 = time.time()
     call("POST", S + "/url", {"url": "http://localhost:8123/"})
     while not js("!!window.__quack && !document.getElementById('boot')"):
