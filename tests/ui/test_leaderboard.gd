@@ -18,3 +18,9 @@ func test_leader_dots_stop_short_of_the_score() -> void:
 	assert_float(dots[0]).is_equal(122.0)
 	assert_bool(dots[-1] <= 239.0).is_true()
 	assert_array(Leaderboard.leader_dots(122.0, 120.0)).is_empty()
+
+
+func test_leader_dots_end_for_any_width() -> void:
+	assert_int(Leaderboard.leader_dots(0.0, 320.0).size()).is_equal(80)
+	assert_array(Leaderboard.leader_dots(50.0, 50.0)).is_empty()
+	assert_array(Leaderboard.leader_dots(90.0, 10.0)).is_empty()

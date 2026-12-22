@@ -62,6 +62,8 @@ func test_hours_mode_samples_often_enough_to_compare_halves() -> void:
 	# leave the first run alone against the last one.
 	assert_int(Soak.sample_interval(0.0)).is_equal(100)
 	assert_int(Soak.sample_interval(2.0)).is_equal(5)
+	assert_int(Soak.sample_interval(0.0, 50)).is_equal(5)
+	assert_int(Soak.sample_interval(0.0, 3)).is_equal(1)
 
 
 func test_hours_mode_keeps_its_own_log() -> void:

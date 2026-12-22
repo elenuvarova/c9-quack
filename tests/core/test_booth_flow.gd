@@ -315,3 +315,19 @@ func test_choosing_letters_keeps_the_name_screen_open() -> void:
 	for i in int(40.0 / DT): # one arrow press a second for 40 s
 		flow.tick(DT, _flow_input(false, Vector2.UP if i % 60 < 10 else Vector2.ZERO))
 	assert_int(flow.screen).is_equal(BoothFlow.Screen.NAME)
+
+
+func test_a_ten_minute_hitch_leaves_every_screen_in_order() -> void:
+	# The laptop slept on a screen: it moves on by one screen, not into a run.
+	for start: BoothFlow.Screen in [BoothFlow.Screen.RESULT, BoothFlow.Screen.NAME, BoothFlow.Screen.BOARD]:
+		var flow := _flow()
+		_start(flow)
+		flow.run_finished(50, &"no_lives", 100)
+		while flow.screen != start:
+			flow.tick(6.1 if flow.screen == BoothFlow.Screen.RESULT else 15.1, _flow_input())
+		flow.tick(600.0, _flow_input())
+		assert_int(flow.screen).is_equal({
+			BoothFlow.Screen.RESULT: BoothFlow.Screen.NAME,
+			BoothFlow.Screen.NAME: BoothFlow.Screen.BOARD,
+			BoothFlow.Screen.BOARD: BoothFlow.Screen.ATTRACT,
+		}[start])

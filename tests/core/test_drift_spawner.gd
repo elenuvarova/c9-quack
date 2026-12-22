@@ -202,3 +202,16 @@ func test_bug_looks_do_not_shift_the_seeded_spawn_sequence() -> void:
 	for i in spawns.size():
 		assert_int(spawns[i].size).is_equal(expected_sizes[i])
 		assert_vector(spawns[i].pos).is_equal_approx(expected_positions[i], Vector2(0.001, 0.001))
+
+
+func test_a_very_long_step_ends_and_stays_bounded() -> void:
+	# Ten minutes in one step (the computer slept): the arrivals loop must end.
+	var spawner := DriftSpawner.new(Tuning.new(), 1)
+	assert_int(spawner.tick(600.0, 50, 600.0).size()).is_less(2000)
+
+
+func test_the_arrival_interval_never_reaches_zero() -> void:
+	# At zero the arrivals loop would never end.
+	var spawner := DriftSpawner.new(Tuning.new(), 1)
+	for level in [1, 5, 12, 30, 100, 100000]:
+		assert_float(spawner.call("_interval", level)).is_greater_equal(0.35)

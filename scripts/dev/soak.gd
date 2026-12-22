@@ -87,10 +87,30 @@ static func _prefix(hours_: float) -> String:
 	return "soak_hours" if hours_ > 0.0 else "soak"
 
 
-## Runs between samples: every 100 at high speed, every 5 at normal speed
-## (two hours are only ~45 runs).
-static func sample_interval(hours_: float) -> int:
-	return 5 if hours_ > 0.0 else 100
+## Runs between samples: every 100 at high speed (more often when there are few
+## runs), every 5 at normal speed (two hours are only ~45 runs).
+static func sample_interval(hours_: float, runs := 1000) -> int:
+	return 5 if hours_ > 0.0 else clampi(runs / 10, 1, 100)
+
+
+## Each font keeps a cache of shaped strings that fills over hundreds of runs
+## and looks like a slow leak. Drawing enough throwaway strings first fills it:
+## later strings only replace old ones, so a real leak still shows.
+static func warm_font_caches() -> void:
+	var ci := RenderingServer.canvas_item_create()
+	for font: Font in [Style.BODY, Style.DISPLAY]:
+		for i in 200:
+			font.draw_string(ci, Vector2.ZERO, "warm-up %d" % i, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+	RenderingServer.free_rid(ci)
+
+
+## Every sound loads the first time it plays, and a rare one may wait hundreds
+## of runs; loaded up front, it cannot look like growth.
+func _warm_sounds() -> void:
+	var sound: Sound = main.get("_sound")
+	for file in ResourceLoader.list_directory(Sound.SFX_DIR):
+		if file.ends_with(".wav"):
+			sound.call("_stream", StringName(file.get_basename()))
 
 
 static func format_sample(s: Dictionary) -> String:
@@ -106,7 +126,7 @@ func _ready() -> void:
 		var args := parse_args(OS.get_cmdline_user_args())
 		runs_target = args["runs"]
 		hours = args["hours"]
-		sample_every = sample_interval(hours)
+		sample_every = sample_interval(hours, runs_target)
 		var prefix := _prefix(hours)
 		log_path = log_for(hours)
 		scores_path = "user://%s_scores.json" % prefix
@@ -116,11 +136,13 @@ func _ready() -> void:
 	for path in [log_path, scores_path, sessions_path, booth_path]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	_write("START %s runs=%d hours=%.2f" % [Time.get_datetime_string_from_system(), runs_target, hours])
+	warm_font_caches()
 	main = load("res://scenes/main.tscn").instantiate() as Main
 	main.scores_path = scores_path
 	main.session_log_path = sessions_path
 	main.booth_path = booth_path
 	add_child(main)
+	_warm_sounds()
 	main.use_duck_bot()
 	main.flow.screen_changed.connect(_on_screen_changed)
 	if hours > 0.0:

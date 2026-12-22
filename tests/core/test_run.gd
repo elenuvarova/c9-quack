@@ -399,3 +399,30 @@ func test_cursor_grazing_the_edge_of_the_body_does_not_hurt() -> void:
 	r.step(DT, Vector2.ZERO, false)
 	assert_int(r.lives).is_equal(r.tuning.lives)
 	assert_bool(r.duck_hurt_radius() < r.duck_radius()).is_true()
+
+
+func test_a_very_high_level_still_plays() -> void:
+	# Level 40: speed and arrivals are far past what a person reaches.
+	var run := Run.new(Tuning.new(), 7)
+	run.gauge.level = 40
+	run.duck_size = 3
+	for i in 60 * 60:
+		run.step(1.0 / 60.0, Vector2.RIGHT.rotated(i * 0.05), i % 40 < 20)
+		if run.is_over:
+			break
+		assert_int(run.drifters.size()).is_less(60)
+	assert_bool(run.duck_pos.is_finite()).is_true()
+
+
+func test_a_shorter_cap_set_mid_run_ends_it_at_once() -> void:
+	# The operator shortens the run length while someone is past it.
+	var t := Tuning.new()
+	t.run_time_cap = 150.0
+	var run := Run.new(t, 1)
+	run.spawning = false
+	run.elapsed = 100.0
+	var causes := []
+	run.finished.connect(func(_s: int, c: StringName) -> void: causes.append(c))
+	t.run_time_cap = 60.0
+	run.step(1.0 / 60.0, Vector2.RIGHT, false)
+	assert_array(causes).is_equal([&"workday_over"])

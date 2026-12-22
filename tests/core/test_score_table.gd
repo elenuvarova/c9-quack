@@ -102,3 +102,25 @@ func test_rude_names_never_reach_the_board_not_even_from_an_old_file() -> void:
 	assert_str(table.top(1)[0]["name"]).is_equal("QCK")
 	var old := ScoreTable.from_json('{"version":1,"entries":[{"name":"FCK","score":9,"time":50}]}')
 	assert_str(old.top(1)[0]["name"]).is_equal("QCK")
+
+
+func test_an_eleventh_score_and_a_tie_with_tenth_do_not_ask_for_a_name() -> void:
+	var table := ScoreTable.new()
+	for i in 10:
+		table.submit("ABC", 20 + i, 1000 + i)
+	assert_bool(table.qualifies(19, 10, 0)).is_false()
+	assert_bool(table.qualifies(20, 10, 0)).is_false()
+	assert_bool(table.qualifies(21, 10, 0)).is_true()
+
+
+func test_a_clock_set_back_keeps_later_entries_on_todays_board() -> void:
+	# The laptop's clock was fixed mid-day: scores "from the future" still show.
+	var table := ScoreTable.new()
+	table.submit("NEW", 5, 5000, 4000)
+	assert_int(table.submit("OLD", 9, 4100, 4000)).is_equal(1)
+	assert_int(table.top(10, 4000).size()).is_equal(2)
+
+
+func test_damaged_records_are_skipped_and_the_rest_kept() -> void:
+	var table := ScoreTable.from_json('{"entries":[{"name":"ABC","score":5,"time":1},{"name":7,"score":5,"time":1},{"score":5},null,"x",{"name":"DEF","score":"9","time":1},{"name":"GHI","score":3,"time":2}]}')
+	assert_array(table.top(10).map(func(r: Dictionary) -> String: return r["name"])).is_equal(["ABC", "GHI"])
