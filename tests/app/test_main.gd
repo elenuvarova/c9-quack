@@ -401,3 +401,39 @@ func test_the_demo_bot_and_takes_keep_away_from_the_real_scores() -> void:
 	assert_bool(Main.uses_own_files(PackedStringArray(["--demo"]), -1)).is_true()
 	assert_bool(Main.uses_own_files(PackedStringArray([]), 3)).is_true()
 	assert_bool(Main.uses_own_files(PackedStringArray(["--board-window"]), -1)).is_false()
+
+
+func test_an_operator_menu_left_open_closes_by_itself() -> void:
+	# Someone held Esc and walked away: the booth must not stay paused all day.
+	var m := _main()
+	m.open_operator_menu()
+	for i in 59:
+		m._process(1.0)
+	assert_bool(m.is_operator_menu_open()).is_true()
+	m._process(2.1) # the first frame of the 59 only noted the input
+	assert_bool(m.is_operator_menu_open()).is_false()
+	assert_bool(get_tree().paused).is_false()
+
+
+func test_using_the_operator_menu_keeps_it_open() -> void:
+	var m := _main()
+	m.open_operator_menu()
+	for i in 200:
+		m.input_source = func() -> Dictionary: return {"move": Vector2.DOWN if i % 10 == 0 else Vector2.ZERO, "quack": false}
+		m._process(1.0)
+	assert_bool(m.is_operator_menu_open()).is_true()
+
+
+func test_midnight_on_the_name_screen_saves_on_the_new_day() -> void:
+	var m := _main()
+	var flow := _flow(m)
+	_tap(m)
+	m.arena.run_finished.emit(50, &"no_lives")
+	flow.tick(6.1, {"move": Vector2.ZERO, "quack": false})
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.NAME)
+	# The day rolls over while the player picks letters.
+	m.scores.set("_today", int(Time.get_unix_time_from_system()) - 5)
+	m.scores.set("_today_until_msec", Time.get_ticks_msec() + 60000)
+	flow.tick(15.1, {"move": Vector2.ZERO, "quack": false})
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.BOARD)
+	assert_int(flow.last_rank).is_equal(1)

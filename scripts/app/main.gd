@@ -8,6 +8,9 @@ var scores_path := "user://scores.json"
 var booth_path := BoothConfig.PATH
 ## Seconds Esc must be held to open the operator menu.
 const OPERATOR_HOLD := 2.0
+## Seconds without a change of input before a forgotten operator menu closes:
+## it pauses the game, and nobody may be there to notice.
+const OPERATOR_IDLE := 60.0
 ## Returns {"move": Vector2, "quack": bool}. --demo swaps in DuckBot.
 var input_source: Callable = Controls.read
 ## Plays the player's part in --demo and the soak test.
@@ -40,6 +43,8 @@ var _hold := HoldToggle.new()
 var _menu: OperatorMenu
 var _menu_view: OperatorMenuView
 var _esc_held := 0.0
+var _menu_idle := 0.0
+var _menu_input := []
 var _esc_was_down := false
 ## --take=<seed>:<frame>: the seed of the run to play and how many physics
 ## frames to play silently before the picture starts (see tools/record_take.sh).
@@ -256,7 +261,14 @@ func _operator_tick(delta: float, input: Dictionary) -> bool:
 			open_operator_menu()
 			_esc_held = -INF # do not reopen until Esc is released
 		return false
-	match _menu.tick(input.get("move", Vector2.ZERO), bool(input.get("quack", false))):
+	var move: Vector2 = input.get("move", Vector2.ZERO)
+	var now := [roundi(move.x), roundi(move.y), bool(input.get("quack", false)), esc]
+	_menu_idle = _menu_idle + delta if now == _menu_input else 0.0
+	_menu_input = now
+	if _menu_idle > OPERATOR_IDLE:
+		close_operator_menu()
+		return true
+	match _menu.tick(move, bool(input.get("quack", false))):
 		&"changed":
 			_sound.play(&"blip")
 			_apply_booth()
@@ -276,6 +288,8 @@ func _operator_tick(delta: float, input: Dictionary) -> bool:
 func open_operator_menu() -> void:
 	var screens := 1 if OS.has_feature("web") else DisplayServer.get_screen_count()
 	_menu = OperatorMenu.new(booth, screens)
+	_menu_idle = 0.0
+	_menu_input = []
 	if OS.has_feature("web"):
 		_menu.hidden = [OperatorMenu.Item.SCREEN, OperatorMenu.Item.FULLSCREEN]
 	_menu_view = OperatorMenuView.new()

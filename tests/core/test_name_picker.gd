@@ -68,3 +68,14 @@ func test_every_blocked_name_can_be_typed() -> void:
 	for word: String in NamePicker.BLOCKED:
 		assert_str(ScoreTable.clean_name(word)).is_equal("QCK")
 		assert_int(word.length()).is_equal(3)
+
+
+func test_a_long_hitch_does_not_make_a_held_arrow_race() -> void:
+	# After a freeze of 10 s the letters must not catch up on every missed repeat.
+	var p := NamePicker.new()
+	p.tick(0.016, Vector2.UP, false)
+	p.tick(10.0, Vector2.UP, false)
+	var after := p.name()
+	for i in 5: # 80 ms: less than one repeat
+		p.tick(0.016, Vector2.UP, false)
+	assert_str(p.name()).is_equal(after)
