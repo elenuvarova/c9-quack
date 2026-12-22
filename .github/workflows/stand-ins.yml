@@ -64,8 +64,8 @@ jobs:
         timeout-minutes: 3
         run: |
           # vgamepad's own setup opens an installer window: unpack it and install its driver quietly.
-          python -m pip download -q --no-deps --no-binary :all: --no-build-isolation vgamepad -d vg || curl -fsSL -o vg.tgz "$(python -c "import json,urllib.request as u;print([f['url'] for f in json.load(u.urlopen('https://pypi.org/pypi/vgamepad/json'))['urls'] if f['packagetype']=='sdist'][0])")"
-          mkdir -p vg && tar xzf "$(ls vg/*.tar.gz vg.tgz 2>/dev/null | head -1)" -C vg --strip-components=1
+          curl -fsSL -o vg.tgz "$(python -c "import json,urllib.request as u;print([f['url'] for f in json.load(u.urlopen('https://pypi.org/pypi/vgamepad/json'))['urls'] if f['packagetype']=='sdist'][0])")"
+          mkdir -p vg && tar xzf vg.tgz -C vg --strip-components=1
           msi="$(find vg -name '*x64*.msi' | head -1)"; echo "$msi"
           powershell -Command "exit (Start-Process -Wait -PassThru msiexec -ArgumentList '/i','$(cygpath -w "$PWD/$msi")','/qn','/norestart').ExitCode"
       - name: Virtual monitor driver
@@ -73,20 +73,27 @@ jobs:
         timeout-minutes: 3
         shell: pwsh
         run: |
-          Invoke-WebRequest https://www.amyuni.com/downloads/usbmmidd_v2.zip -OutFile mon.zip
-          Expand-Archive mon.zip -DestinationPath mon
-          cd mon/usbmmidd_v2
-          Get-ChildItem *.cat | ForEach-Object {
-            $c = (Get-AuthenticodeSignature $_.FullName).SignerCertificate
-            Write-Host $c.Subject
-            $s = New-Object System.Security.Cryptography.X509Certificates.X509Store("TrustedPublisher", "LocalMachine")
-            $s.Open("ReadWrite"); $s.Add($c); $s.Close()
-          }
-          ./deviceinstaller64.exe install usbmmidd.inf usbmmidd
+          Invoke-WebRequest https://github.com/VirtualDrivers/Virtual-Display-Driver/releases/download/26.12.3/VirtualDisplayDriver-x64.Driver.Only.zip -OutFile vdd.zip
+          Invoke-WebRequest https://github.com/nefarius/nefcon/releases/download/v1.21.1/nefcon_v1.21.1.zip -OutFile nef.zip
+          Expand-Archive vdd.zip vdd; Expand-Archive nef.zip nef
+          New-Item -ItemType Directory -Force C:/VirtualDisplayDriver | Out-Null
+          Copy-Item vdd/vdd_settings.xml C:/VirtualDisplayDriver/
+          $c = (Get-AuthenticodeSignature vdd/MttVDD.cat).SignerCertificate
+          Write-Host "signed by" $c.Subject
+          $s = New-Object System.Security.Cryptography.X509Certificates.X509Store("TrustedPublisher", "LocalMachine")
+          $s.Open("ReadWrite"); $s.Add($c); $s.Close()
+          $n = "nef/x64/nefconc.exe"
+          & $n --create-device-node --hardware-id Root\MttVDD --class-name Display --class-guid 4D36E968-E325-11CE-BFC1-08002BE10318
+          & $n --install-driver --inf-path vdd/MttVDD.inf
+          Start-Sleep 5
+          $id = (Get-PnpDevice -Class Display | Tee-Object -Variable all | Where-Object InstanceId -like "ROOT*").InstanceId
+          $all | Format-Table -AutoSize | Out-String | Write-Host
+          pnputil /disable-device "$id"
+          "MONITOR=$id" | Out-File -Append $env:GITHUB_ENV
       - name: Play
         timeout-minutes: 10
         env: { PYTHONPATH: vg }
-        run: python tools/hands/check.py "$PWD/game/Quack.exe" shots "$PWD/mon/usbmmidd_v2/deviceinstaller64.exe" visit gamepad monitor
+        run: python tools/hands/check.py "$(cygpath -w "$PWD/game/Quack.exe")" shots "$MONITOR" visit gamepad monitor
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: windows-shots, path: shots, retention-days: 5 }

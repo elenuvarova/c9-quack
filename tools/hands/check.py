@@ -6,7 +6,9 @@ and writes what it is doing to qa.jsonl; every step checks that.
 It takes over the screen, the keyboard and the displays, so it refuses to run anywhere but on a
 throwaway CI machine (.github/workflows/stand-ins.yml).
 
-Usage: check.py <path to the game> <out dir> <monitor tool or -> [scenario ...]
+Usage: check.py <path to the game> <out dir> <monitor> [scenario ...]
+  <monitor> on a Mac: virtual_display.m compiled; on Windows: the instance id of the virtual
+  display device, switched off.
 """
 import json
 import os
@@ -50,8 +52,7 @@ else:
 
     def key(name, down, flags=0):
         e = Quartz.CGEventCreateKeyboardEvent(None, CODE[name], down)
-        if flags:
-            Quartz.CGEventSetFlags(e, flags)
+        Quartz.CGEventSetFlags(e, flags)  # always: Cmd would stay down after Cmd+Q
         Quartz.CGEventPost(Quartz.kCGHIDEventTap, e)
 
 
@@ -277,8 +278,8 @@ vd = None
 def plug(on):
     global vd
     if WIN:
-        r = subprocess.run([MONITOR, "enableidd", "1" if on else "0"], cwd=os.path.dirname(MONITOR), capture_output=True, text=True, timeout=60)
-        print("     ", r.stdout.strip().replace("\n", " ")[:200])
+        r = subprocess.run(["pnputil", "/enable-device" if on else "/disable-device", MONITOR], capture_output=True, text=True, timeout=60)
+        print("     ", " ".join(r.stdout.split())[:200])
         if on:  # a new monitor may start as a mirror
             time.sleep(2)
             subprocess.run(["DisplaySwitch.exe", "/extend"], timeout=30)
