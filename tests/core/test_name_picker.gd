@@ -54,3 +54,17 @@ func test_held_arrow_repeats_after_a_pause() -> void:
 	# About four repeats; the exact count depends on float rounding at the edges.
 	assert_int(NamePicker.ALPHABET.find(picker.name().substr(0, 1))).is_between(4, 6)
 	assert_bool(picker.last_slot()).is_false()
+
+
+func test_a_rude_name_is_saved_as_qck() -> void:
+	for word in NamePicker.BLOCKED:
+		assert_str(NamePicker.clean(word)).override_failure_message(word).is_equal("QCK")
+	for word in ["AAA", "BOB", "DCK", "ELE", "QCK", "ZZZ"]:
+		assert_str(NamePicker.clean(word)).is_equal(word)
+
+
+func test_every_blocked_name_can_be_typed() -> void:
+	# A blocked word that is not three A-Z letters would never match anything.
+	for word: String in NamePicker.BLOCKED:
+		assert_str(ScoreTable.clean_name(word)).is_equal("QCK")
+		assert_int(word.length()).is_equal(3)

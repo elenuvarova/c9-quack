@@ -8,11 +8,13 @@ const TEMP_PATH := PATH + ".tmp"
 func before_test() -> void:
 	_remove(PATH)
 	_remove(TEMP_PATH)
+	_clean_aside()
 
 
 func after_test() -> void:
 	_remove(PATH)
 	_remove(TEMP_PATH)
+	_clean_aside()
 
 
 func _remove(path: String) -> void:
@@ -67,3 +69,56 @@ func test_today_start_is_read_once_a_second_not_every_frame() -> void:
 	assert_int(scores.today_start()).is_equal(42)
 	scores.set("_today_until_msec", 0)
 	assert_int(scores.today_start()).is_equal(real)
+
+
+func test_a_damaged_file_is_set_aside_before_the_next_name_overwrites_it() -> void:
+	var file := FileAccess.open(PATH, FileAccess.WRITE)
+	file.store_string('{"version":1,"entries":[{"name":"ELE"')
+	file.close()
+	var scores := Scores.new()
+	scores.path = PATH
+	scores.load_table()
+	assert_int(scores.table.top(10).size()).is_equal(0)
+	scores.submit("NEW", 3)
+	var aside := _set_aside()
+	assert_int(aside.size()).is_equal(1)
+	if aside.size() == 1:
+		assert_str(FileAccess.get_file_as_string("user://" + aside[0])).is_equal('{"version":1,"entries":[{"name":"ELE"')
+
+
+func test_a_file_whose_entries_are_unreadable_is_set_aside_too() -> void:
+	# Valid JSON, but not a score table: a wrong file copied over it.
+	for text in ['[1, 2, 3]', '{"entries": "none"}', '{"version":1}']:
+		_clean_aside()
+		var file := FileAccess.open(PATH, FileAccess.WRITE)
+		file.store_string(text)
+		file.close()
+		var scores := Scores.new()
+		scores.path = PATH
+		scores.load_table()
+		assert_int(_set_aside().size()).override_failure_message(text).is_equal(1)
+
+
+func test_an_empty_or_healthy_file_is_not_set_aside() -> void:
+	FileAccess.open(PATH, FileAccess.WRITE).close()
+	var scores := Scores.new()
+	scores.path = PATH
+	scores.load_table()
+	scores.submit("ABC", 5)
+	scores.load_table()
+	scores.reset()
+	scores.load_table()
+	assert_int(_set_aside().size()).is_equal(0)
+
+
+func _set_aside() -> PackedStringArray:
+	var out := PackedStringArray()
+	for f in DirAccess.get_files_at("user://"):
+		if f.begins_with(PATH.get_file() + ".damaged-"):
+			out.append(f)
+	return out
+
+
+func _clean_aside() -> void:
+	for f in _set_aside():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://" + f))

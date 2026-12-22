@@ -64,6 +64,12 @@ func to_json() -> String:
 	return JSON.stringify({"version": 1, "entries": _entries})
 
 
+## True if `text` is a saved table, however few of its records are usable.
+static func is_table(text: String) -> bool:
+	var parser := JSON.new()
+	return parser.parse(text) == OK and parser.data is Dictionary and parser.data.get("entries") is Array
+
+
 static func from_json(text: String) -> ScoreTable:
 	var table := ScoreTable.new()
 	var parser := JSON.new()
@@ -99,7 +105,8 @@ static func clean_name(raw: String) -> String:
 				break
 	while cleaned.length() < 3:
 		cleaned += "A"
-	return cleaned
+	# Also catches rude names saved before the filter existed.
+	return NamePicker.clean(cleaned)
 
 
 static func day_start(unix_time: int, bias_minutes: int) -> int:

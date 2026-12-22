@@ -94,3 +94,11 @@ func test_place_counts_only_scores_since_the_given_time() -> void:
 	table.submit("ONE", 50, 1000, 1000)
 	assert_int(table.submit("TWO", 40, 1001, 1000)).is_equal(2)
 	assert_int(table.submit("TOP", 60, 1002, 1000)).is_equal(1)
+
+
+func test_rude_names_never_reach_the_board_not_even_from_an_old_file() -> void:
+	var table := ScoreTable.new()
+	table.submit("FCK", 10, 100)
+	assert_str(table.top(1)[0]["name"]).is_equal("QCK")
+	var old := ScoreTable.from_json('{"version":1,"entries":[{"name":"FCK","score":9,"time":50}]}')
+	assert_str(old.top(1)[0]["name"]).is_equal("QCK")
