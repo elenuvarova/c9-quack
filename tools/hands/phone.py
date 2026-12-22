@@ -74,7 +74,7 @@ def call(method, path, body=None):
         raise RuntimeError(e.read().decode()[:400])
 
 
-phones = [(d["name"], d["udid"]) for r in sorted(json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))["devices"].items(), reverse=True) if "iOS" in r[0] for d in r[1] if d["name"].startswith("iPhone")]
+phones = [(d["name"], d["udid"]) for r in sorted(json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))["devices"].items(), reverse=True) if "iOS-" + os.environ.get("IOS", "") in r[0] for d in r[1] if d["name"].startswith("iPhone")]
 name, udid = phones[0]
 print("     ", name, udid, flush=True)
 subprocess.run(["xcrun", "simctl", "bootstatus", udid, "-b"], timeout=240, stdout=subprocess.DEVNULL)

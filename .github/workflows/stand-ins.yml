@@ -148,7 +148,7 @@ jobs:
 
   iphone:
     needs: build
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -158,6 +158,8 @@ jobs:
       - name: Play
         timeout-minutes: 11
         run: |
+          xcrun simctl list runtimes
+          export IOS=18
           open -a Simulator || true
           rc=0; python3 tools/hands/phone.py builds/web shots || rc=$?
           # A crash of the simulator's own graphics process leaves a report here.
