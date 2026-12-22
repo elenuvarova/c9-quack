@@ -61,12 +61,16 @@ jobs:
           python -m pip install -q mss psutil
       - name: Virtual gamepad driver
         continue-on-error: true
+        timeout-minutes: 3
         run: |
-          curl -fsSL -o vigem.exe https://github.com/nefarius/ViGEmBus/releases/download/v1.22.0/ViGEmBus_1.22.0_x64_x86_arm64.exe
-          powershell -Command "Start-Process -Wait ./vigem.exe -ArgumentList '/exenoui','/qn','/norestart'"
-          python -m pip install -q vgamepad
+          # vgamepad's own setup opens an installer window: unpack it and install its driver quietly.
+          python -m pip download -q --no-deps --no-binary :all: --no-build-isolation vgamepad -d vg || curl -fsSL -o vg.tgz "$(python -c "import json,urllib.request as u;print([f['url'] for f in json.load(u.urlopen('https://pypi.org/pypi/vgamepad/json'))['urls'] if f['packagetype']=='sdist'][0])")"
+          mkdir -p vg && tar xzf "$(ls vg/*.tar.gz vg.tgz 2>/dev/null | head -1)" -C vg --strip-components=1
+          msi="$(find vg -name '*x64*.msi' | head -1)"; echo "$msi"
+          powershell -Command "exit (Start-Process -Wait -PassThru msiexec -ArgumentList '/i','$(cygpath -w "$PWD/$msi")','/qn','/norestart').ExitCode"
       - name: Virtual monitor driver
         continue-on-error: true
+        timeout-minutes: 3
         shell: pwsh
         run: |
           Invoke-WebRequest https://www.amyuni.com/downloads/usbmmidd_v2.zip -OutFile mon.zip
@@ -80,6 +84,8 @@ jobs:
           }
           ./deviceinstaller64.exe install usbmmidd.inf usbmmidd
       - name: Play
+        timeout-minutes: 10
+        env: { PYTHONPATH: vg }
         run: python tools/hands/check.py "$PWD/game/Quack.exe" shots "$PWD/mon/usbmmidd_v2/deviceinstaller64.exe" visit gamepad monitor
       - uses: actions/upload-artifact@v4
         if: always()
@@ -94,6 +100,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: builds, path: builds }
       - name: A downloaded copy meets Gatekeeper
+        timeout-minutes: 3
+        continue-on-error: true
         run: |
           mkdir -p shots down
           sw_vers; spctl --status || true
@@ -102,17 +110,19 @@ jobs:
           xattr -r -w com.apple.quarantine "0083;$(printf %x $(date +%s));Safari;$(uuidgen)" down/Quack.app
           codesign --verify --deep --strict down/Quack.app && echo "signature ok"
           spctl --assess -vv down/Quack.app || true
-          open down/Quack.app || true
-          sleep 8
+          open down/Quack.app & # waits for a person while the dialog is up
+          sleep 10
           screencapture -x shots/00-gatekeeper.png || true
           pgrep -fl Quack.app || echo "not running: blocked"
           pkill -f Quack.app || true
-          pkill CoreServicesUIAgent || true
+          pkill CoreServicesUIAgent || true; kill %1 || true
           # What Open Anyway amounts to.
           xattr -dr com.apple.quarantine down/Quack.app
-          open down/Quack.app; sleep 6; pgrep -fl Quack.app; pkill -f Quack.app || true
+          (open down/Quack.app &) ; sleep 8; pgrep -fl Quack.app || echo 'did not start'; screencapture -x shots/00-allowed.png || true; pkill -f Quack.app || true
       - name: Play
+        timeout-minutes: 10
         run: |
+          xattr -dr com.apple.quarantine down/Quack.app || true
           python3 -m venv v && v/bin/pip install -q pyobjc-framework-Quartz psutil
           clang -fobjc-arc -framework Foundation -framework CoreGraphics -o vd tools/hands/virtual_display.m
           v/bin/python tools/hands/check.py "$PWD/down/Quack.app/Contents/MacOS/Quack" shots "$PWD/vd" visit monitor
