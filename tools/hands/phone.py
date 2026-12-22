@@ -14,6 +14,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
 import urllib.request
 
 ROOT, OUT = sys.argv[1], sys.argv[2]
@@ -62,7 +63,12 @@ name, udid = phones[0]
 print("     ", name, udid, flush=True)
 subprocess.run(["xcrun", "simctl", "bootstatus", udid, "-b"], timeout=240, stdout=subprocess.DEVNULL)
 subprocess.Popen(["safaridriver", "-p", "4444"])
-time.sleep(2)
+for _ in range(60):
+    try:
+        call("GET", "/status")
+        break
+    except OSError:
+        time.sleep(1)
 s = call("POST", "/session", {"capabilities": {"alwaysMatch": {"browserName": "safari", "platformName": "iOS", "safari:useSimulator": True, "safari:deviceUDID": udid}}})
 S = "/session/" + s["sessionId"]
 print("     ", {k: s["capabilities"].get(k) for k in ("browserVersion", "safari:deviceName", "platformVersion")}, flush=True)
