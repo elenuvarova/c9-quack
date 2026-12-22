@@ -359,40 +359,38 @@ def monitor():
 
 
 class Pad:
+    """A PlayStation 4 pad: a server Windows has no driver for the Xbox one."""
     name = "gamepad"
 
     def __init__(self):
         import vgamepad
         self.v = vgamepad
-        self.pad = vgamepad.VX360Gamepad()
         self.dpad = False
-        self.wake()
+        self.plug()
 
-    def wake(self):
-        time.sleep(2)  # Windows needs a moment to plug it in
-        self.pad.reset()
-        self.pad.update()
+    def plug(self):
+        self.pad = self.v.VDS4Gamepad()
+        time.sleep(3)  # Windows needs a moment to plug it in
+        self.stick(0, 0)
         time.sleep(1)
 
-    def walk(self, way, seconds):
-        x, y = dict(left=(-1, 0), right=(1, 0), up=(0, 1), down=(0, -1))[way]
+    def stick(self, x, y):
         self.pad.left_joystick_float(x_value_float=x, y_value_float=y)
         self.pad.update()
+
+    def walk(self, way, seconds):
+        self.stick(*dict(left=(-1, 0), right=(1, 0), up=(0, -1), down=(0, 1))[way])
         time.sleep(seconds)
-        self.pad.left_joystick_float(x_value_float=0, y_value_float=0)
-        self.pad.update()
+        self.stick(0, 0)
         time.sleep(0.05)
 
-    def press(self, button, seconds):
-        self.pad.press_button(button=button)
+    def quack(self, seconds=0.09):
+        self.pad.press_button(button=self.v.DS4_BUTTONS.DS4_BUTTON_CROSS)
         self.pad.update()
         time.sleep(seconds)
-        self.pad.release_button(button=button)
+        self.pad.release_button(button=self.v.DS4_BUTTONS.DS4_BUTTON_CROSS)
         self.pad.update()
         time.sleep(0.2)
-
-    def quack(self, seconds=0.09):
-        self.press(self.v.XUSB_BUTTON.XUSB_GAMEPAD_A, seconds)
 
     def letter(self, way):
         # Stick and D-pad by turns: both must pick letters.
@@ -401,7 +399,12 @@ class Pad:
             self.walk(way, 0.12)
             time.sleep(0.15)
         else:
-            self.press(getattr(self.v.XUSB_BUTTON, "XUSB_GAMEPAD_DPAD_" + way.upper()), 0.12)
+            d = self.v.DS4_DPAD_DIRECTIONS
+            compass = dict(up="NORTH", down="SOUTH", left="WEST", right="EAST")[way]
+            for direction in (getattr(d, "DS4_BUTTON_DPAD_" + compass), d.DS4_BUTTON_DPAD_NONE):
+                self.pad.directional_pad(direction=direction)
+                self.pad.update()
+                time.sleep(0.15)
 
 
 def gamepad():
@@ -415,16 +418,14 @@ def gamepad():
     time.sleep(0.7)
     pad.quack()
     until(lambda s: s["screen"] == "play", 5, "a second run")
-    pad.pad.left_joystick_float(x_value_float=1, y_value_float=0)
-    pad.pad.update()
+    pad.stick(1, 0)
     time.sleep(0.4)
     check(state()["move_x"] > 0.5, "the stick is pushed", state()["move_x"])
     del pad.pad
     time.sleep(1.5)
     s = state()
     check(not s["pads"] and s["move_x"] == 0, "unplugged, the duck stops", [s["pads"], s["move_x"]])
-    pad.pad = pad.v.VX360Gamepad()
-    pad.wake()
+    pad.plug()
     s = until(lambda s: s["pads"], 10, "the gamepad to come back")
     x = s["x"]
     pad.walk("left" if x > 160 else "right", 0.8)
