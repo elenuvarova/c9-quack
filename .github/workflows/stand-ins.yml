@@ -132,6 +132,7 @@ jobs:
           xattr -dr com.apple.quarantine down/Quack.app || true
           python3 -m venv v && v/bin/pip install -q pyobjc-framework-Quartz psutil
           clang -fobjc-arc -framework Foundation -framework CoreGraphics -o vd tools/hands/virtual_display.m
+          ./vd laptop & sleep 6
           v/bin/python tools/hands/check.py "$PWD/down/Quack.app/Contents/MacOS/Quack" shots "$PWD/vd" visit monitor
       - uses: actions/upload-artifact@v4
         if: always()

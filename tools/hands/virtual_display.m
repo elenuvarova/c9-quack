@@ -25,19 +25,23 @@
 - (BOOL)applySettings:(id)s;
 - (unsigned)displayID;
 @end
-int main(void) {
+int main(int argc, char **argv) {
+	// A CI Mac has no monitor and drops its stand-in once a real or virtual one appears, so the
+	// check plugs in two: `laptop` first, then `tv`.
+	BOOL tv = argc > 1 && strcmp(argv[1], "tv") == 0;
+	unsigned w = tv ? 1920 : 1440, h = tv ? 1080 : 900;
 	@autoreleasepool {
 		id<Descriptor> d = [NSClassFromString(@"CGVirtualDisplayDescriptor") new];
 		[d setQueue:dispatch_get_main_queue()];
-		[d setName:@"Booth TV"];
-		[d setMaxPixelsWide:1920];
-		[d setMaxPixelsHigh:1080];
+		[d setName:tv ? @"Booth TV" : @"Laptop"];
+		[d setMaxPixelsWide:w];
+		[d setMaxPixelsHigh:h];
 		[d setSizeInMillimeters:CGSizeMake(930, 523)];
 		[d setVendorID:0x1234];
-		[d setProductID:0x5678];
-		[d setSerialNum:1];
+		[d setProductID:tv ? 0x5678 : 0x5679];
+		[d setSerialNum:tv ? 2 : 1];
 		id display = [(id<Display>)[NSClassFromString(@"CGVirtualDisplay") alloc] initWithDescriptor:d];
-		id mode = [(id<Mode>)[NSClassFromString(@"CGVirtualDisplayMode") alloc] initWithWidth:1920 height:1080 refreshRate:60];
+		id mode = [(id<Mode>)[NSClassFromString(@"CGVirtualDisplayMode") alloc] initWithWidth:w height:h refreshRate:60];
 		id<Settings> s = [NSClassFromString(@"CGVirtualDisplaySettings") new];
 		[s setHiDPI:0];
 		[s setModes:@[ mode ]];

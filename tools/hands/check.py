@@ -284,7 +284,7 @@ def plug(on):
             time.sleep(2)
             subprocess.run(["DisplaySwitch.exe", "/extend"], timeout=30)
     elif on:
-        vd = subprocess.Popen([MONITOR], stdout=subprocess.PIPE, text=True)
+        vd = subprocess.Popen([MONITOR, "tv"], stdout=subprocess.PIPE, text=True)
         print("     ", vd.stdout.readline().strip())
     else:
         vd.kill()
