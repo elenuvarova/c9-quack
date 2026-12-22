@@ -132,6 +132,11 @@ const SCENARIOS = {
 	// Someone hammers the button without looking: nothing sticks, and the score still shows.
 	async mash(open) {
 		const s = await open();
+		// The shortest run length, so the round fits in a minute and a half.
+		await s.down("Escape"); await s.until((x) => x.menu, 4, "the menu"); await s.up("Escape");
+		for (let i = 0; i < 4; i++) { await s.press("ArrowDown", 70); await sleep(90); }
+		await s.press("ArrowLeft", 70); await sleep(100); await s.press("Escape"); await sleep(500);
+		s.check((await s.state()).run_cap === 60, "run length set to 60 s");
 		const seen = {}; let last = "", since = Date.now(), shortest = 1e9;
 		const end = Date.now() + 115000;
 		while (Date.now() < end && !(seen.board && last === "play")) {
