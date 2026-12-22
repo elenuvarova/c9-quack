@@ -24,7 +24,12 @@ var _view: Node2D
 var _current_input := {"move": Vector2.ZERO, "quack": false}
 var _sound: Sound
 var _last_name := ""
+## --no-music: the music stays off whatever the operator menu says.
+var _no_music := false
 var _quack_blocked := false
+## A press the arena has not read yet. The arena reads input on physics steps,
+## and a fast screen has frames without one: a quick tap must wait for it.
+var _quack_unread := false
 ## Whether the quack button is physically down this frame.
 var _button_down := false
 var _lives_lost: Array[StringName] = []
@@ -54,16 +59,39 @@ var _frame_dt := 1.0 / 60.0
 @onready var _view_slot: Node2D = $ViewSlot
 
 
+## Command-line flags an exported build listens to: the booth's own, and --qa
+## for the browser checks. The developer ones (--demo, --take, --grab,
+## --screens-preview) work only when the game runs from the project.
+const BUILD_FLAGS := ["--board-window", "--no-music", "--qa"]
+
+
+## `args` with the developer flags dropped when `exported`.
+static func usable_args(args: PackedStringArray, exported: bool) -> PackedStringArray:
+	if not exported:
+		return args
+	var out := PackedStringArray()
+	for arg in args:
+		if arg in BUILD_FLAGS:
+			out.append(arg)
+	return out
+
+
+## A take or the --demo bot plays on its own files, never the booth's scores.
+static func uses_own_files(args: PackedStringArray, seed_: int) -> bool:
+	return seed_ >= 0 or "--demo" in args
+
+
 func _ready() -> void:
-	if "--screens-preview" in OS.get_cmdline_user_args():
+	var args := usable_args(OS.get_cmdline_user_args(), OS.has_feature("template"))
+	if "--screens-preview" in args:
 		# Developer preview of the booth screens; see scripts/dev/screens_preview.gd.
 		get_tree().change_scene_to_file.call_deferred("res://scenes/dev/screens_preview.tscn")
 		set_process(false)
 		return
 	Controls.ensure()
-	_read_take_arg()
-	if take_seed >= 0:
-		# A take must never touch the booth's real scores or run log.
+	_read_take_arg(args)
+	if uses_own_files(args, take_seed):
+		# A take or the demo bot must never touch the booth's real scores or run log.
 		# Default settings and an empty table each time, so a take always plays the same.
 		scores_path = "user://take_scores.json"
 		session_log_path = "user://take_sessions.csv"
@@ -86,20 +114,19 @@ func _ready() -> void:
 	flow = BoothFlow.new(tuning, scores.table)
 	flow.screen_changed.connect(_on_screen_changed)
 	flow.name_confirmed.connect(_on_name_confirmed)
-	if "--demo" in OS.get_cmdline_user_args():
+	if "--demo" in args:
 		use_duck_bot()
 	board = Booth.new()
 	board.flow = flow
 	board.scores = scores
-	board.force_window = "--board-window" in OS.get_cmdline_user_args()
+	board.force_window = "--board-window" in args
 	# Like full screen: only exported desktop builds open the window, so the
 	# editor, tests and the soak never pop one up.
 	board.window_allowed = (OS.has_feature("template") or board.force_window) \
 		and not OS.has_feature("web") and DisplayServer.get_name() != "headless"
 	add_child(board)
+	_no_music = "--no-music" in args
 	_apply_booth()
-	if "--no-music" in OS.get_cmdline_user_args():
-		_sound.music_enabled = false
 	_show_screen(flow.screen)
 	if take_seed >= 0:
 		_start_take()
@@ -107,8 +134,8 @@ func _ready() -> void:
 		_start_grab()
 
 
-func _read_take_arg() -> void:
-	for arg in OS.get_cmdline_user_args():
+func _read_take_arg(args: PackedStringArray) -> void:
+	for arg in args:
 		if arg.begins_with("--grab="):
 			grab_dir = arg.trim_prefix("--grab=")
 		if arg.begins_with("--take="):
@@ -163,6 +190,9 @@ func _save_grab_sounds() -> void:
 
 
 func _notification(what: int) -> void:
+	# Another window took the keyboard: the key-up will go there, not here.
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		Controls.release_all()
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
 		if grab_dir != "" and _sound != null:
 			_save_grab_sounds()
@@ -198,6 +228,8 @@ func _process(delta: float) -> void:
 		if not down:
 			_quack_blocked = false
 			_hold.reset(false)
+	if _current_input["quack"]:
+		_quack_unread = true
 	if flow.screen == BoothFlow.Screen.NAME and flow.picker != null:
 		var now := flow.picker.name() + str(flow.picker.slot)
 		if now != _last_name:
@@ -252,6 +284,8 @@ func open_operator_menu() -> void:
 	_menu_view.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_menu_view)
 	get_tree().paused = true
+	# Sound runs while paused (the menu blips), so the music is held by hand.
+	_sound.hushed = true
 
 
 func close_operator_menu() -> void:
@@ -261,6 +295,7 @@ func close_operator_menu() -> void:
 	_menu = null
 	_menu_view = null
 	get_tree().paused = false
+	_sound.hushed = false
 	# The press that closed the menu must not reach the game as well.
 	flow.swallow_press()
 	_quack_blocked = true
@@ -275,7 +310,7 @@ func _apply_booth() -> void:
 	var bus := AudioServer.get_bus_index(&"Master")
 	AudioServer.set_bus_mute(bus, booth.volume <= 0.0)
 	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(booth.volume, 0.001)))
-	_sound.music_enabled = booth.music
+	_sound.music_enabled = booth.music and not _no_music
 	tuning.run_time_cap = booth.run_cap
 	_hold.enabled = booth.toggle_hold
 	if is_instance_valid(arena):
@@ -332,6 +367,7 @@ func _show_screen(next: BoothFlow.Screen) -> void:
 		BoothFlow.Screen.PLAY:
 			_last_run = null
 			_lives_lost.clear()
+			_quack_unread = false
 			_sound.play(&"confirm")
 			_replace_arena(true)
 			arena.run.life_lost.connect(func(cause: StringName) -> void: _lives_lost.append(cause))
@@ -398,7 +434,11 @@ func _clear_view() -> void:
 
 
 func _read_arena_input() -> Dictionary:
-	return _current_input.duplicate(true)
+	var out := _current_input.duplicate(true)
+	if _quack_unread:
+		out["quack"] = true
+		_quack_unread = false
+	return out
 
 
 func _on_name_confirmed(name: String, score: int) -> void:

@@ -13,12 +13,10 @@ func _main(initial_pressed := false) -> Main:
 	var m: Main = auto_free(load("res://scenes/main.tscn").instantiate())
 	m.session_log_path = SESSIONS_PATH
 	m.booth_path = BOOTH_PATH
+	m.scores_path = SCORES_PATH # never the booth's real table
 	_quack = initial_pressed
 	m.input_source = func() -> Dictionary: return {"move": Vector2.ZERO, "quack": _quack}
 	add_child(m)
-	var scores: Scores = m.get("scores")
-	if scores != null:
-		scores.path = SCORES_PATH
 	m._process(DT)
 	return m
 
@@ -312,3 +310,94 @@ func test_resetting_scores_redraws_the_board_window_too() -> void:
 	m.scores.reset()
 	assert_int(m.board.redraws).is_greater(before)
 	m.board.set("_board", null)
+
+
+func test_a_tap_shorter_than_a_frame_still_quacks() -> void:
+	# Down and up before the arena's next physics step: on a 120 Hz screen
+	# every other frame has none, so the press must wait for it.
+	var m := _main()
+	_tap(m) # starts play
+	_play_frames(m, 0.1)
+	var quacks := []
+	m.arena.run.quacked.connect(func(_p: Vector2, _r: float, _k: int) -> void: quacks.append(1))
+	_quack = true
+	m._process(DT)
+	_quack = false
+	m._process(DT)
+	m._process(DT)
+	_play_frames(m, 0.1)
+	assert_int(quacks.size()).is_equal(1)
+
+
+func test_a_tap_is_delivered_once_not_repeated() -> void:
+	var m := _main()
+	_tap(m)
+	_play_frames(m, 0.1)
+	_tap(m)
+	assert_bool(m.call("_read_arena_input")["quack"]).is_true()
+	assert_bool(m.call("_read_arena_input")["quack"]).is_false()
+
+
+func test_the_press_that_starts_a_run_does_not_reach_the_duck() -> void:
+	var m := _main()
+	_tap(m)
+	assert_int(_flow(m).screen).is_equal(BoothFlow.Screen.PLAY)
+	assert_bool(m.call("_read_arena_input")["quack"]).is_false()
+
+
+func test_losing_focus_lets_go_of_every_action() -> void:
+	var m := _main()
+	for action: StringName in Controls.KEYS:
+		Input.action_press(action)
+	m._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	for action: StringName in Controls.KEYS:
+		assert_bool(Input.is_action_pressed(action)).override_failure_message(action).is_false()
+		Input.action_release(action)
+
+
+func test_the_operator_menu_holds_the_music() -> void:
+	var m := _main()
+	var sound: Sound = m.get("_sound")
+	_tap(m)
+	m.open_operator_menu()
+	assert_bool((sound.get("_music") as AudioStreamPlayer).stream_paused).is_true()
+	m.close_operator_menu()
+	assert_bool((sound.get("_music") as AudioStreamPlayer).stream_paused).is_false()
+
+
+func test_turning_the_music_on_in_the_menu_reaches_the_paused_run() -> void:
+	# Switched off and on again without leaving the menu: the run gets its music back.
+	var m := _main()
+	var sound: Sound = m.get("_sound")
+	_tap(m)
+	m.open_operator_menu()
+	m.booth.music = false
+	m.call("_apply_booth")
+	m.booth.music = true
+	m.call("_apply_booth")
+	m.close_operator_menu()
+	assert_bool((sound.get("_music") as AudioStreamPlayer).playing).is_true()
+
+
+func test_no_music_survives_a_change_in_the_operator_menu() -> void:
+	var m := _main()
+	m.set("_no_music", true)
+	m.open_operator_menu()
+	var menu: OperatorMenu = m.get("_menu")
+	menu.selected = OperatorMenu.Item.RUN_CAP
+	m.input_source = func() -> Dictionary: return {"move": Vector2.LEFT, "quack": false}
+	m._process(DT)
+	m.close_operator_menu()
+	assert_bool((m.get("_sound") as Sound).music_enabled).is_false()
+
+
+func test_an_exported_build_ignores_developer_flags() -> void:
+	var args := PackedStringArray(["--demo", "--take=3:10", "--grab=/tmp/x", "--screens-preview", "--board-window", "--no-music", "--qa"])
+	assert_array(Array(Main.usable_args(args, true))).is_equal(["--board-window", "--no-music", "--qa"])
+	assert_array(Array(Main.usable_args(args, false))).is_equal(Array(args))
+
+
+func test_the_demo_bot_and_takes_keep_away_from_the_real_scores() -> void:
+	assert_bool(Main.uses_own_files(PackedStringArray(["--demo"]), -1)).is_true()
+	assert_bool(Main.uses_own_files(PackedStringArray([]), 3)).is_true()
+	assert_bool(Main.uses_own_files(PackedStringArray(["--board-window"]), -1)).is_false()

@@ -29,11 +29,24 @@ var event_log: Array = []
 var log_events := false
 ## The frame number written into event_log; Main sets it for takes.
 var clock: Callable = Engine.get_process_frames
-## Set from the operator menu; music() stays silent while it is off.
+## True while the operator menu is open: the music holds where it is (the
+## menu's own blips still play).
+var hushed := false:
+	set(value):
+		hushed = value
+		if _music != null:
+			_music.stream_paused = value
+## Set from the operator menu; music() stays silent while it is off. Turned
+## back on during a run, the run gets its music back.
 var music_enabled := true:
 	set(value):
+		var was := music_enabled
 		music_enabled = value
-		if not value and _music != null:
+		if _music == null or value == was:
+			return
+		if value:
+			music(_want_music)
+		else:
 			_music.stop()
 
 
@@ -84,6 +97,7 @@ func music(on: bool) -> void:
 		_music.stream = load(MUSIC_PATH)
 	if _music.stream != null:
 		_music.play()
+		_music.stream_paused = hushed
 
 
 func _process(_delta: float) -> void:

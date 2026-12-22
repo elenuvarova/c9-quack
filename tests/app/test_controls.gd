@@ -42,3 +42,36 @@ func test_ensure_twice_does_not_duplicate_events() -> void:
 	var before := InputMap.action_get_events(&"quack").size()
 	Controls.ensure()
 	assert_int(InputMap.action_get_events(&"quack").size()).is_equal(before)
+
+
+func _pad_button(device: int, button: JoyButton, pressed: bool) -> InputEventJoypadButton:
+	var e := InputEventJoypadButton.new()
+	e.device = device
+	e.button_index = button
+	e.pressed = pressed
+	return e
+
+
+func test_any_gamepad_quacks_not_only_the_first() -> void:
+	# A second pad, or an arcade encoder behind a "phantom" device 0, must still play.
+	for device in [0, 1, 3]:
+		assert_bool(InputMap.event_is_action(_pad_button(device, JOY_BUTTON_A, true), &"quack")) \
+			.override_failure_message("device %d" % device).is_true()
+
+
+func test_any_gamepad_moves() -> void:
+	for device in [0, 1, 3]:
+		var stick := InputEventJoypadMotion.new()
+		stick.device = device
+		stick.axis = JOY_AXIS_LEFT_X
+		stick.axis_value = -1.0
+		assert_bool(InputMap.event_is_action(stick, &"move_left")).override_failure_message("stick %d" % device).is_true()
+		assert_bool(InputMap.event_is_action(_pad_button(device, JOY_BUTTON_DPAD_UP, true), &"move_up")) \
+			.override_failure_message("d-pad %d" % device).is_true()
+
+
+func test_every_face_and_shoulder_button_quacks() -> void:
+	# Whichever input the big booth button is wired to.
+	for button: JoyButton in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_START]:
+		assert_bool(InputMap.event_is_action(_pad_button(0, button, true), &"quack")) \
+			.override_failure_message("button %d" % button).is_true()
