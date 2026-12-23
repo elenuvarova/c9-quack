@@ -6,15 +6,18 @@
 //
 // Usage: node tools/web_play.cjs <out-dir> [scenario ...]        (no names = all but the long ones)
 //   BROWSER=chromium|webkit|firefox   JOBS=N scenarios at once (default 4)
+//   WEB_ROOT=<folder> plays another export than build/web
 // Writes <out-dir>/<scenario>/NN-<label>.png, prints PASS/FAIL per check, exits 1 on any failure.
+// The scenarios here are the booth's hard cases. A visitor's paths through the screens are in
+// tools/web_flows.cjs, whole runs by a player who sees in tools/web_runs.cjs; all run from here.
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const playwright = require("playwright-core");
 
-const ROOT = path.resolve(__dirname, "..", "build", "web");
+const ROOT = process.env.WEB_ROOT ? path.resolve(process.env.WEB_ROOT) : path.resolve(__dirname, "..", "build", "web");
 const BROWSER = process.env.BROWSER || "chromium";
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".pck": "application/octet-stream", ".png": "image/png" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".pck": "application/octet-stream", ".png": "image/png", ".txt": "text/plain" };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let failures = 0;
 
@@ -38,7 +41,8 @@ async function session(browser, port, out, name, opts = {}) {
 	const [w, h] = (opts.size || "1280x720").split("x").map(Number);
 	const touch = !!opts.touch;
 	const context = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch,
-		...(BROWSER === "firefox" ? {} : { isMobile: touch }), deviceScaleFactor: opts.dpr || (touch ? 3 : 1) });
+		...(BROWSER === "firefox" ? {} : { isMobile: touch }), deviceScaleFactor: opts.dpr || (touch ? 3 : 1),
+		...(opts.video ? { recordVideo: { dir, size: { width: w, height: h } } } : {}), ...(opts.context || {}) });
 	const page = await context.newPage();
 	// Lets a scenario ask what every AudioContext is doing.
 	await page.addInitScript(() => {
@@ -46,6 +50,16 @@ async function session(browser, port, out, name, opts = {}) {
 		window.AudioContext = class extends Real { constructor(o) { super(o); all.push(this); } };
 		window.__audio = () => all.map((c) => c.state);
 	});
+	// Every state the game reports, not only the one a scenario happens to ask for: the game sets
+	// window.__quack once a frame, and a run's referee (tools/web_player.cjs) wants them all.
+	await page.addInitScript(() => {
+		let last, on = false, kept = [];
+		Object.defineProperty(window, "__quack", { configurable: true, get: () => last,
+			set: (v) => { last = v; if (on) { kept.push(v); if (kept.length > 9000) kept.shift(); } } });
+		window.__rec = (yes) => { on = yes; kept = []; };
+		window.__frames = () => { const out = kept; kept = []; return out; };
+	});
+	for (const [fn, arg] of opts.init || []) await page.addInitScript(fn, arg);
 	const errors = [];
 	page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
 	page.on("pageerror", (e) => errors.push(String(e)));
@@ -53,13 +67,16 @@ async function session(browser, port, out, name, opts = {}) {
 		await page.waitForSelector("#boot", { timeout: 90000, state: "detached" });
 		await page.waitForFunction(() => window.__quack, null, { timeout: 10000 });
 	};
-	await page.goto(`http://127.0.0.1:${port}/`);
-	await ready();
+	if (opts.before) await opts.before(page, context);
+	await page.goto(`http://127.0.0.1:${port}/${opts.query || ""}`);
+	if (!opts.unready) await ready();
 	const cdp = touch && BROWSER === "chromium" ? await context.newCDPSession(page) : null;
 	let shots = 0;
 	const s = {
-		page, context,
+		page, context, dir, cdp, errors, ready, name, port, browser: BROWSER,
 		state: () => page.evaluate(() => window.__quack),
+		record: (yes) => page.evaluate((y) => window.__rec(y), yes),
+		frames: () => page.evaluate(() => window.__frames()),
 		async shot(label) { shots += 1; await page.screenshot({ path: path.join(dir, `${String(shots).padStart(2, "0")}-${label}.png`) }); },
 		check(ok, what, detail) {
 			console.log(`${ok ? "PASS" : "FAIL"} ${name}: ${what}${detail === undefined ? "" : "  " + JSON.stringify(detail)}`);
@@ -322,6 +339,13 @@ const SCENARIOS = {
 	},
 };
 const LONG = ["many_runs"];
+module.exports = { session, serve, sleep, ROOT, BROWSER };
+for (const file of ["./web_flows.cjs", "./web_runs.cjs"]) {
+	if (!fs.existsSync(path.join(__dirname, file))) continue;
+	const more = require(file);
+	Object.assign(SCENARIOS, more.SCENARIOS);
+	LONG.push(...(more.LONG || []));
+}
 
 async function main() {
 	const out = process.argv[2];
@@ -352,4 +376,4 @@ async function main() {
 	process.exit(failures ? 1 : 0);
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });

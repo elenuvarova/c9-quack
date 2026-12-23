@@ -574,9 +574,12 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		if (st.oneShot) {
 			const f = Math.floor((now - st.oneShot.t0) / (1000 / st.oneShot.fps));
 			if (f >= st.oneShot.sp.frames) {
-				const done = st.oneShot.done;
+				const shot = st.oneShot;
 				st.oneShot = null;
-				if (done) done();
+				// A long frame can jump straight past the frame that fires. Fire late, never not at
+				// all: the closing quack is the only thing that takes this screen off the game.
+				if (shot.at && !shot.fired) shot.at.fn();
+				if (shot.done) shot.done();
 			} else {
 				if (st.oneShot.at && f >= st.oneShot.at.frame && !st.oneShot.fired) { st.oneShot.fired = true; st.oneShot.at.fn(); }
 				setStrip(duckBody, st.oneShot.sp, f);
