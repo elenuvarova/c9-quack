@@ -34,6 +34,36 @@ function serve() {
 	return new Promise((r) => server.listen(0, "127.0.0.1", () => r(server)));
 }
 
+// The game's user:// folder in the browser: an IndexedDB the engine reads at start. `putFiles` sets
+// it up before the game loads ({"scores.json": text}), `readFiles` tells what the game has saved.
+const USER_DIR = "/userfs/godot/app_userdata/Quack";
+const putFiles = new Function("files", `return new Promise((done, fail) => {
+	const r = indexedDB.open("/userfs", 21);
+	r.onupgradeneeded = () => r.result.createObjectStore("FILE_DATA").createIndex("timestamp", "timestamp", { unique: false });
+	r.onerror = () => fail(r.error);
+	r.onsuccess = () => {
+		const tx = r.result.transaction("FILE_DATA", "readwrite"), store = tx.objectStore("FILE_DATA"), dir = "${USER_DIR}";
+		for (let i = dir.indexOf("/", 9); ; i = dir.indexOf("/", i + 1)) {
+			store.put({ timestamp: new Date(), mode: 16877 }, i < 0 ? dir : dir.slice(0, i));
+			if (i < 0) break;
+		}
+		for (const [name, text] of Object.entries(files)) store.put({ timestamp: new Date(), mode: 33188, contents: new TextEncoder().encode(text) }, dir + "/" + name);
+		tx.oncomplete = () => { r.result.close(); done(); };
+	};
+});`);
+const readFiles = new Function(`return new Promise((done, fail) => {
+	const r = indexedDB.open("/userfs"), out = {};
+	r.onerror = () => fail(r.error);
+	r.onsuccess = () => {
+		const c = r.result.transaction("FILE_DATA").objectStore("FILE_DATA").openCursor();
+		c.onsuccess = () => {
+			if (!c.result) { r.result.close(); return done(out); }
+			if (c.result.value.contents) out[c.result.key] = new TextDecoder().decode(c.result.value.contents);
+			c.result.continue();
+		};
+	};
+});`);
+
 // One page with the game, plus the helpers every scenario uses.
 async function session(browser, port, out, name, opts = {}) {
 	const dir = path.join(out, name);
@@ -59,6 +89,16 @@ async function session(browser, port, out, name, opts = {}) {
 		window.__rec = (yes) => { on = yes; kept = []; };
 		window.__frames = () => { const out = kept; kept = []; return out; };
 	});
+	// The game's clocks, so a 60-second timer need not take a minute to check (at most 8 times faster:
+	// the engine takes no more than 8 steps a frame), and so midnight can come when a check wants it.
+	await page.addInitScript(() => {
+		const tick = performance.now.bind(performance), date = Date.now.bind(Date);
+		let k = 1, from = 0, at = 0, shift = 0;
+		performance.now = () => at + (tick() - from) * k;
+		window.__speed = (next) => { const t = performance.now(); from = tick(); at = t; k = next; };
+		Date.now = () => date() + shift;
+		window.__shift = (ms) => { shift = ms; };
+	});
 	for (const [fn, arg] of opts.init || []) await page.addInitScript(fn, arg);
 	const errors = [];
 	page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
@@ -67,6 +107,7 @@ async function session(browser, port, out, name, opts = {}) {
 		await page.waitForSelector("#boot", { timeout: 90000, state: "detached" });
 		await page.waitForFunction(() => window.__quack, null, { timeout: 10000 });
 	};
+	if (opts.files) { await page.goto(`http://127.0.0.1:${port}/NOTICES.txt`); await page.evaluate(putFiles, opts.files); }
 	if (opts.before) await opts.before(page, context);
 	await page.goto(`http://127.0.0.1:${port}/${opts.query || ""}`);
 	if (!opts.unready) await ready();
@@ -75,6 +116,8 @@ async function session(browser, port, out, name, opts = {}) {
 	const s = {
 		page, context, dir, cdp, errors, ready, name, port, browser: BROWSER,
 		state: () => page.evaluate(() => window.__quack),
+		speed: (k) => page.evaluate((x) => window.__speed(x), k),
+		files: () => page.evaluate(readFiles),
 		record: (yes) => page.evaluate((y) => window.__rec(y), yes),
 		frames: () => page.evaluate(() => window.__frames()),
 		async shot(label) { shots += 1; await page.screenshot({ path: path.join(dir, `${String(shots).padStart(2, "0")}-${label}.png`) }); },
