@@ -158,8 +158,8 @@ Elena asked for the game to be checked as thoroughly as possible and made ready 
 
 Elena asked for a thorough test of how the game plays and of every user flow. Results, open decisions and commands: **`docs/qa-2026-12-23.md`**.
 
-- **Not on the live site yet:** two loading-screen fixes (`1512ed1`, `d57b707`) and one for overlapping words (`0282621`). They need `tools/publish_web.sh`.
-- Game code changed, so run the "Stand-ins" workflow again after the next push.
+- **Live since the morning of 23 Dec:** `3557526`, after a clean "Stand-ins" run (51286284345).
+- Published from a fresh clone (`SITE_REPO=<quack-web> tools/publish_web.sh`), so the build is a pushed commit. The first `godot --import` in a fresh clone crashed once; the second was clean.
 - `Main.qa_state()` now reports everything on screen, only with `--qa`.
 - New tools: `tools/web_player.cjs` (players with human limits, and a referee that judges every step), `tools/web_runs.cjs` (whole runs), `tools/web_flows.cjs` (visitor flows), `tools/persona_stats.gd` with `scripts/dev/persona_bot.gd` (simulated runs; `--set=` tries a balance value without touching `data/tuning.tres`).
 - `tools/web_play.cjs` without scenario names now plays the flows too, so it takes several minutes.
