@@ -13,3 +13,4 @@ quack_radius_max = 64.0
 quack_charge_time = 1.0
 quack_overhold = 0.6
 quack_cooldown = 0.25
+combo_min = 2

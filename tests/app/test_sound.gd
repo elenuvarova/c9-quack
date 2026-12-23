@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 const DT := 1.0 / 60.0
 const NAMES := [&"quack_small", &"quack_big", &"squeak", &"knock", &"eat", &"feature", &"hurt",
 	&"build_passed", &"build_failed", &"workday_over", &"blip", &"confirm", &"warning",
-	&"notification", &"charge"]
+	&"notification", &"charge", &"combo"]
 
 
 func _arena_with_sound() -> Array:
@@ -36,10 +36,11 @@ func test_events_play_their_sounds() -> void:
 	arena.run.life_lost.emit(&"cursor")
 	arena.run.life_lost.emit(&"build_failed")
 	arena.run.level_up.emit(2)
+	arena.run.combo.emit(2)
 	arena.run.bounced.emit()
 	arena.run.finished.emit(10, &"workday_over")
 	assert_array(sound.played).contains_exactly([&"quack_small", &"quack_big", &"knock", &"eat", &"feature",
-		&"hurt", &"build_failed", &"build_passed", &"notification", &"workday_over"])
+		&"hurt", &"build_failed", &"build_passed", &"combo", &"notification", &"workday_over"])
 
 
 func test_overheld_charge_squeaks_instead_of_quacking() -> void:
@@ -90,7 +91,7 @@ func test_a_big_combo_does_not_overload_the_speakers() -> void:
 	capture.buffer_length = 1.0
 	AudioServer.add_bus_effect(0, capture)
 	s.music(true)
-	for sfx: StringName in [&"quack_big", &"eat", &"eat", &"eat", &"build_passed"]:
+	for sfx: StringName in [&"quack_big", &"eat", &"eat", &"eat", &"combo", &"build_passed"]:
 		s.play(sfx)
 	await get_tree().create_timer(0.5).timeout
 	var peak := 0.0

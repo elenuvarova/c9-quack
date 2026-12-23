@@ -13,7 +13,7 @@ const D = {
 	openingTime: 8, openingSpeed: 0.6, speedupFrom: 5, speedupPer: 0.06, jitterDeg: 18,
 	quackMin: 22, quackMax: 64, chargeTime: 1.0, overhold: 0.6, cooldown: 0.25, stun: 2.5,
 	goalBase: 12, goalStep: 4, featurePenalty: 3, lives: 3, grace: 1.5, bumpTime: 0.5, bumpSpeed: 120,
-	foodScale: 1.2, hazardScale: 0.8, comboMin: 3, cursorWarn: 0.6, despawn: 24,
+	foodScale: 1.2, hazardScale: 0.8, comboMin: 2, cursorWarn: 0.6, despawn: 24,
 	fromLevel: { bug: 1, feature: 2, cursor: 3, notification: 4 },
 };
 const TICK = 1 / 60;
@@ -149,14 +149,14 @@ class Referee {
 			else this.bad("harm", `a ${d.kind} overlaps the duck's core (${far.toFixed(2)} px) and did nothing`, c);
 		}
 
-		// ---- combos: three or more from one quack, all eaten before any wakes
+		// ---- combos: two or more from one quack, all eaten before any wakes
 		let bonus = 0;
 		for (const g of [...this.groups]) {
 			for (const d of eaten) if (g.ids.has(d.id)) g.eaten += 1;
 			if (g.eaten === g.size) {
 				bonus += g.size; this.groups.splice(this.groups.indexOf(g), 1);
 				this.count("combo"); this.event(c, "combo", { bugs: g.size });
-				const word = g.size === 3 ? "TRIPLE FIX" : `${g.size}x FIX`;
+				const word = g.size === 2 ? "DOUBLE FIX" : g.size === 3 ? "TRIPLE FIX" : `${g.size}x FIX`;
 				if (!c.popups.some((w) => w.text === word)) this.bad("words", `a combo of ${g.size} without "${word}" on screen`, c, { popups: c.popups.map((w) => w.text) });
 			} else if ([...g.ids].some((id) => has.has(id) && !(has.get(id).stun > 0))) {
 				this.groups.splice(this.groups.indexOf(g), 1); this.count("combo lost: a bug woke"); this.event(c, "combo lost", { bugs: g.size, eaten: g.eaten });

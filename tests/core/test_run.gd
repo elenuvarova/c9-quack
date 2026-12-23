@@ -270,14 +270,24 @@ func test_three_bugs_from_one_quack_make_a_combo() -> void:
 	assert_int(r.score).is_equal(6)
 
 
-func test_two_bugs_are_not_a_combo() -> void:
+func test_two_bugs_from_one_quack_make_a_combo() -> void:
 	var r := _run()
 	var combos := []
 	r.combo.connect(func(n: int) -> void: combos.append(n))
 	_knock_group(r, 2)
 	_wait(r, 0.4, Vector2.RIGHT)
+	assert_array(combos).is_equal([2])
+	assert_int(r.score).is_equal(4)
+
+
+func test_one_bug_is_not_a_combo() -> void:
+	var r := _run()
+	var combos := []
+	r.combo.connect(func(n: int) -> void: combos.append(n))
+	_knock_group(r, 1)
+	_wait(r, 0.4, Vector2.RIGHT)
 	assert_array(combos).is_empty()
-	assert_int(r.score).is_equal(2)
+	assert_int(r.score).is_equal(1)
 
 
 func test_combo_breaks_if_one_bug_wakes_first() -> void:

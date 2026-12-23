@@ -83,10 +83,16 @@ func start(tuning: Tuning, seed_value: int) -> void:
 		_eat_streak_left = 1.0
 		_sfx(&"eat", 1.0 + 0.07 * mini(_eat_streak, 8)))
 	run.feature_eaten.connect(func(d: DrifterState) -> void:
+		# Heard before the bar drops, so its points are what there is to lose.
+		var cost := mini(run.gauge.points, tuning.feature_penalty)
+		if cost > 0:
+			_popup(above_duck(run, 12.0), "BUILD -%d" % cost)
 		_popup(above_duck(run, 12.0), "THAT WAS A FEATURE")
 		_eat_pose_left = EAT_POSE_TIME
 		_sfx(&"feature"))
-	run.combo.connect(func(n: int) -> void: _popup(above_duck(run, 12.0), "TRIPLE FIX" if n == 3 else "%dx FIX" % n))
+	run.combo.connect(func(n: int) -> void:
+		_popup(above_duck(run, 12.0), {2: "DOUBLE FIX", 3: "TRIPLE FIX"}.get(n, "%dx FIX" % n))
+		_sfx(&"combo"))
 	run.level_up.connect(func(_l: int) -> void: _sfx(&"build_passed"))
 	run.bounced.connect(func() -> void: _sfx(&"notification"))
 	run.finished.connect(func(_s: int, cause: StringName) -> void:
@@ -722,6 +728,6 @@ func _draw_popup(p: Dictionary) -> void:
 	var t: float = p["age"] / POPUP_TIME
 	var at := Vector2(p["pos"].x, _popup_y(p))
 	var text: String = p["text"]
-	var bad := text in ["BUILD FAILED", "POP!", "THAT WAS A FEATURE"]
+	var bad := text in ["BUILD FAILED", "POP!", "THAT WAS A FEATURE"] or text.begins_with("BUILD -")
 	var color := Style.DANGER if bad else (Style.GOOD if text.begins_with("+") else Style.WHITE)
 	_draw_word(text, at, 16, color, Juice.pop(minf(1.0, t * 4.0)), 1.0 - pow(t, 4.0), Style.BODY)

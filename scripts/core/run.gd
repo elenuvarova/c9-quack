@@ -126,7 +126,7 @@ func _handle_quack(dt: float, held: bool) -> void:
 func _quack(radius: float) -> void:
 	var knocked := 0
 	var bugs: Array[DrifterState] = []
-	# Only bugs fall: they lie still and three eaten together make a combo.
+	# Only bugs fall: they lie still and two or more eaten together make a combo.
 	# Hazards ignore the quack, so it never makes a run last longer.
 	for d in drifters:
 		if d.kind == DrifterState.Kind.BUG and d.is_airborne() and duck_pos.distance_to(d.pos) <= radius + d.radius:

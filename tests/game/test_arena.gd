@@ -247,3 +247,23 @@ func test_mashing_never_gives_more_than_three_bright_rings_a_second() -> void:
 			var rings: Array = arena.get("_rings")
 			bright += int(rings[-1]["glow"] == 1.0)
 	assert_int(bright).is_between(5, 15)
+
+
+func _words(arena: Arena) -> Array:
+	return arena.qa_popups().map(func(w: Dictionary) -> String: return w["text"])
+
+
+func test_a_combo_says_how_many() -> void:
+	for pair: Array in [[2, "DOUBLE FIX"], [3, "TRIPLE FIX"], [4, "4x FIX"]]:
+		var arena := _arena()
+		arena.run.combo.emit(pair[0])
+		assert_array(_words(arena)).contains_exactly([pair[1]])
+
+
+## The mistake and its price: the bar drops, and by how much.
+func test_a_feature_says_what_it_cost_the_build() -> void:
+	for pair: Array in [[8, ["BUILD -3", "THAT WAS A FEATURE"]], [2, ["BUILD -2", "THAT WAS A FEATURE"]], [0, ["THAT WAS A FEATURE"]]]:
+		var arena := _arena()
+		arena.run.gauge.points = pair[0]
+		arena.run.feature_eaten.emit(DrifterState.new())
+		assert_array(_words(arena)).contains_exactly(pair[1])
