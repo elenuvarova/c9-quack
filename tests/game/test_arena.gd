@@ -179,7 +179,7 @@ func test_words_popping_together_never_overlap() -> void:
 ## Stacking must finish wherever the words are. Near or above the top edge,
 ## `py - POPUP_LINE` rounds, so "still within a line" stayed true for a word
 ## already moved there and the loop never ended: the game froze (a soak found
-## it). Sweep heights and ages there; each new word must land one line up.
+## it). Sweep heights and ages there; the words must end up a line apart.
 func test_stacking_a_word_near_the_top_edge_always_finishes() -> void:
 	var arena := _arena()
 	for i in 60:
@@ -191,7 +191,37 @@ func test_stacking_a_word_near_the_top_edge_always_finishes() -> void:
 			arena._popup(Vector2(100, first), "+2")
 			var boxes := arena.popup_boxes()
 			assert_int(boxes.size()).is_equal(2)
-			assert_float(boxes[0].position.y - boxes[1].position.y).override_failure_message("word at %f" % first).is_equal_approx(Arena.POPUP_LINE, 0.001)
+			assert_float(absf(boxes[0].position.y - boxes[1].position.y)).override_failure_message("word at %f" % first).is_greater_equal(Arena.POPUP_LINE - 0.001)
+
+
+## Near an edge words are drawn pushed back onto the field. They must be stacked
+## where they are drawn: "THAT WAS A FEATURE" and "BUILD FAILED" used to land on
+## one line there, just when a player needs to read why a life was lost.
+func test_words_never_overlap_or_leave_the_field_wherever_the_duck_is() -> void:
+	for at: Vector2 in [Vector2(160, 34.5), Vector2(160, 45), Vector2(160, 60), Vector2(18, 34.5), Vector2(302, 34.5), Vector2(302, 70), Vector2(302, 157)]:
+		for wait in [0, 1, 6, 20]:
+			var arena := _arena()
+			var r := arena.run
+			r.spawning = false
+			r.duck_size = 3
+			r.duck_pos = at
+			var f := DrifterState.new()
+			f.kind = DrifterState.Kind.FEATURE
+			f.pos = at
+			var words := [func() -> void: r.combo.emit(3), func() -> void: r.level_up.emit(4),
+				func() -> void: r.feature_eaten.emit(f), func() -> void: r.life_lost.emit(&"build_failed")]
+			for frame in 100:
+				if not words.is_empty() and (wait == 0 or frame % wait == 0):
+					words.pop_front().call()
+				if wait > 0 or words.is_empty():
+					var boxes := arena.popup_boxes()
+					for i in boxes.size():
+						var where := "duck at %s, a word every %d frames, frame %d: %s" % [at, wait, frame, boxes]
+						assert_bool(r.tuning.field.encloses(boxes[i])).override_failure_message("off the field: " + where).is_true()
+						for j in range(i + 1, boxes.size()):
+							assert_bool(boxes[i].grow(-0.01).intersects(boxes[j].grow(-0.01))).override_failure_message("overlap: " + where).is_false()
+				if wait > 0 or words.is_empty():
+					arena._physics_process(DT)
 
 
 ## Bad news floats over the duck's head too, not across its body.

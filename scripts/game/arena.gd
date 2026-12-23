@@ -223,30 +223,48 @@ const POPUP_LINE := 13.0
 const POPUP_RISE := 14.0
 
 
-## Adds a floating word. A word that would land on one still showing goes
-## above it instead: older words float up more slowly than new ones (the rise
-## eases out), so a gap set now never closes. A word only ever moves up, and
-## only counts as moved when it really went higher: `py - POPUP_LINE` can
-## round to a hair below the line, and re-moving to the same height forever
-## froze the game when words stacked near the top edge.
+## Centre of the highest line a word may float on, below the field's top edge.
+const POPUP_TOP := 11.6
+const POPUP_MARGIN := 2.0
+
+
+## Adds a floating word, kept on the field. Words that would meet are stacked
+## where they are drawn: the new one goes above the others, or below them when
+## there is no room left under the top edge. Older words are further along
+## their rise, which eases out, so an order set now holds until they fade.
 func _popup(pos: Vector2, text: String) -> void:
+	var f := run.tuning.field
+	var top := f.position.y + POPUP_TOP
 	var w := Style.BODY.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-	var y := pos.y
-	var moved := true
-	while moved:
-		moved = false
-		for p in _popups:
-			var py: float = _popup_y(p)
-			if absf(p["pos"].x - pos.x) < (w + float(p["w"])) * 0.5 and absf(py - y) < POPUP_LINE:
-				var above := py - POPUP_LINE
-				if above < y:
-					y = above
-					moved = true
-	_popups.append({"pos": Vector2(pos.x, y), "text": text, "age": 0.0, "w": w})
+	var x := clampf(pos.x, f.position.x + w * 0.5 + POPUP_MARGIN, f.end.x - w * 0.5 - POPUP_MARGIN)
+	var y := clampf(pos.y, top, f.end.y - POPUP_LINE)
+	var to := maxf(y - POPUP_RISE, top)
+	var near := _popups.filter(func(p: Dictionary) -> bool: return absf(p["pos"].x - x) < (w + float(p["w"])) * 0.5)
+	if not near.all(func(p: Dictionary) -> bool: return _keeps_clear(p, y, to)):
+		var highest := INF
+		var lowest := -INF
+		var lowest_to := -INF
+		for p in near:
+			highest = minf(highest, _popup_y(p))
+			lowest = maxf(lowest, _popup_y(p))
+			lowest_to = maxf(lowest_to, p["to"])
+		y = highest - POPUP_LINE
+		to = y - POPUP_RISE
+		if to < top:
+			y = lowest + POPUP_LINE
+			to = maxf(y - POPUP_RISE, lowest_to + POPUP_LINE)
+	_popups.append({"pos": Vector2(x, y), "to": to, "text": text, "age": 0.0, "w": w})
+
+
+## Whether a new word rising from `y` to `to` stays a line away from `p`.
+func _keeps_clear(p: Dictionary, y: float, to: float) -> bool:
+	var above: bool = _popup_y(p) <= y - POPUP_LINE and p["to"] <= to - POPUP_LINE
+	var below: bool = _popup_y(p) >= y + POPUP_LINE and p["to"] >= to + POPUP_LINE and to <= y - POPUP_RISE
+	return above or below
 
 
 func _popup_y(p: Dictionary) -> float:
-	return p["pos"].y - POPUP_RISE * Juice.ease_out(float(p["age"]) / POPUP_TIME)
+	return lerpf(p["pos"].y, p["to"], Juice.ease_out(float(p["age"]) / POPUP_TIME))
 
 
 ## The words floating on screen now and where (Main.qa_state).
