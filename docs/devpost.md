@@ -40,7 +40,7 @@ The booth brief asked for something a fan can understand in seconds and finish i
 ## What it does
 
 - **Walk into bugs to fix them.** Arrow keys (or a stick) walk the duck over the code. Each bug you touch fills the BUILD bar; a full bar means BUILD PASSED and the duck grows a size.
-- **One button: QUACK.** Hold it to charge, let go to knock every bug in the wave onto its back. Eat three knocked bugs before they wake: TRIPLE FIX.
+- **One button: QUACK.** Hold it to charge, let go to knock every bug in the wave onto its back. Eat them all before they wake for a combo: DOUBLE FIX, TRIPLE FIX.
 - **Things to avoid.** Feature butterflies drain the build ("THAT WAS A FEATURE"; on an empty bar, BUILD FAILED). Mouse cursors pop the duck. "Got a min?" notifications shove it around. New hazards arrive one level at a time, so the game teaches itself.
 - **A workday, not an endless run.** The clock in the corner runs from 09:00 to 18:00 over 90 seconds. At 18:00 the run ends and every bug you ate is taped into a build log.
 - **Made for a booth.** Three letters for the top ten ("sign the commit"), today's leaderboard, then back to the attract screen, where a bot demonstrates the game. Nothing needs resetting between players. With a second monitor plugged in, the leaderboard opens on it by itself and shows the score of the run in progress, so the queue watches along. Scores live in a local file, so it all works with Wi-Fi off.
@@ -51,7 +51,7 @@ The booth brief asked for something a fan can understand in seconds and finish i
 
 Godot 4.7 and GDScript in **JetBrains Rider**, with **JetBrains Air** running Claude as the main agent and **Junie** taking whole tasks from the written plan.
 
-The whole game is one plain class, `Run.step(dt, move, quack_held)`, with no scene nodes. Scenes only draw its state. The same class is driven by the player, by 304 automated tests, by the attract-screen bot and by a soak harness that plays 1000 full booth cycles in a row and checks that nothing leaks.
+The whole game is one plain class, `Run.step(dt, move, quack_held)`, with no scene nodes. Scenes only draw its state. The same class is driven by the player, by 321 automated tests, by the attract-screen bot and by a soak harness that plays 1000 full booth cycles in a row and checks that nothing leaks.
 
 Elena made every product decision: the ConSumo structure, the cast, pixel art over stickers, which sprites were final, the 90-second default. The agents wrote the code, the tests and the tools, and generated the art and sound with PixelLab from Higgsfield concepts. Every asset is listed with its source in `assets/ASSETS.md`. The full log of who did and decided what is `AI_SHOWCASE.md`.
 
@@ -64,7 +64,7 @@ Elena made every product decision: the ConSumo structure, the cast, pixel art ov
 ## Accomplishments that we're proud of
 
 - A complete booth loop from attract screen to leaderboard and back, with no reset needed between players.
-- 304 automated tests, all green; 1000 booth cycles in a row with no leaked nodes.
+- 321 automated tests, all green; 1000 booth cycles in a row with no leaked nodes.
 - A freeze found by the soak harness before any player could hit it at a booth.
 - A second-monitor leaderboard built to open and close itself when a monitor is plugged in or out (not yet tried on a real second monitor).
 - A custom web loading screen: the duck walks the real download progress and quacks the game open.

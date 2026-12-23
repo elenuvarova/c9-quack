@@ -36,7 +36,7 @@ Until 9 Dec bugs could only be eaten after a quack knocked them down. A tester s
 - Hold 0.6 s past full: a sad squeak, radius 22 px.
 - 0.25 s cooldown between quacks.
 
-**Combo:** knock 3 or more bugs with one quack and eat all of them before they wake: bonus equal to their number, "TRIPLE FIX".
+**Combo:** knock 2 or more bugs with one quack and eat all of them before they wake: bonus equal to their number, "DOUBLE FIX", "TRIPLE FIX", "4x FIX". It took 3 until 23 Dec: scripted players then made about one combo a run and scored the same without quacking (`docs/qa-2026-12-23.md`).
 
 ## Growth and difficulty
 

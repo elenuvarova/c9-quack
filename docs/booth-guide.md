@@ -2,7 +2,7 @@
 
 For whoever runs the booth. Read "Before the event" at home; the rest fits on one page.
 
-**The game in three lines, for visitors:** walk into bugs to eat them. Keep away from butterflies (they are features), angry cursors and "Got a min?". Hold the button and let go: the quack knocks a swarm down, and eating three or more from one quack is a combo. You have three lives and a minute and a half.
+**The game in three lines, for visitors:** walk into bugs to eat them. Keep away from butterflies (they are features), angry cursors and "Got a min?". Hold the button and let go: the quack knocks a swarm down, and eating two or more from one quack is a combo. You have three lives and a minute and a half.
 
 ## Before the event
 

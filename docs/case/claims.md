@@ -60,7 +60,7 @@ Not claimed: any player numbers, fun, or retention; nothing has been measured wi
 
 ## Re-check 13 Dec 2026 (ontwrpn.com case, three-game version)
 
-At `fc5e58e` (23 Dec): 313 test cases, 0 failures, on Elena's Mac only (`docs/qa-2026-12-23.md`).
+On 23 Dec: 321 test cases, 0 failures, on Elena's Mac only (`docs/qa-2026-12-23.md`).
 
 At `4f8d421` (22 Dec): 304 test cases, 0 failures, three runs on a fresh clone; the same tests pass on Windows.
 

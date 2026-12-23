@@ -163,4 +163,5 @@ Elena asked for a thorough test of how the game plays and of every user flow. Re
 - `Main.qa_state()` now reports everything on screen, only with `--qa`.
 - New tools: `tools/web_player.cjs` (players with human limits, and a referee that judges every step), `tools/web_runs.cjs` (whole runs), `tools/web_flows.cjs` (visitor flows), `tools/persona_stats.gd` with `scripts/dev/persona_bot.gd` (simulated runs; `--set=` tries a balance value without touching `data/tuning.tres`).
 - `tools/web_play.cjs` without scenario names now plays the flows too, so it takes several minutes.
-- `docs/devpost.md` still says 304 tests; there are 313.
+- Then Elena asked for everything in the report to be fixed. The rule change: **a combo starts at 2 bugs** (`combo_min` in `data/tuning.tres`). Seeded video takes recorded again now score differently, with DOUBLE FIX in them.
+- The page and the game talk both ways: the game sets `window.quackScreen`, the page sets `window.quackPad` when its touch controls show.

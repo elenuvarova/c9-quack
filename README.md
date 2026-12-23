@@ -16,7 +16,7 @@ Quack is a one-button arcade game for event booths, made for the Cloud9 × JetBr
 | **Quack** | One button: Space, Enter, Z, gamepad A, or QUACK on a phone. Hold to charge, let go |
 
 - Walk into **bugs** to fix them. Each fills the BUILD bar; a full bar is BUILD PASSED and the duck grows.
-- **Quack** knocks the bugs in its wave onto their backs. Eat three before they wake: TRIPLE FIX.
+- **Quack** knocks the bugs in its wave onto their backs. Eat them all before they wake for a combo: DOUBLE FIX, TRIPLE FIX.
 - Avoid **feature butterflies** (they drain the build), **mouse cursors** (they pop the duck) and **"Got a min?"** notifications (they shove it around). Three lives.
 - At **18:00** the workday is over: every bug you ate is taped into the build log, and a top-ten score gets three letters.
 
@@ -65,7 +65,7 @@ Or open the folder in Godot, or in Rider with Godot support.
 tools/test.sh
 ```
 
-Runs every [GdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) suite under `tests/` headless and exits non-zero on failure. Set `GODOT_BIN` if `godot` is not on your `PATH`. On 23 Dec 2026: 313 test cases, 0 failures (304 on 22 Dec, three times in a row on a fresh clone). GitHub Actions runs them on Windows too, with a short soak (`.github/workflows/windows-tests.yml`).
+Runs every [GdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) suite under `tests/` headless and exits non-zero on failure. Set `GODOT_BIN` if `godot` is not on your `PATH`. On 23 Dec 2026: 321 test cases, 0 failures (304 on 22 Dec, three times in a row on a fresh clone). GitHub Actions runs them on Windows too, with a short soak (`.github/workflows/windows-tests.yml`).
 
 ## Soak
 
