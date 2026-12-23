@@ -153,3 +153,14 @@ Elena asked for the game to be checked as thoroughly as possible and made ready 
 - Builds carry `NOTICES.txt` and the commit they were made from (operator menu, bottom line). `Quack-windows.zip` is the file to hand out for Windows.
 - Scores now have a `.bak` beside them. Anything that wipes a score file for a clean start must remove `.bak` and `.tmp` too.
 - Command-line flags of an exported build go after `--`, and only `--board-window`, `--no-music` and `--qa` work there.
+
+## Play, flows and UX check, 23 Dec 2026 (Claude)
+
+Elena asked for a thorough test of how the game plays and of every user flow. Results, open decisions and commands: **`docs/qa-2026-12-23.md`**.
+
+- **Not on the live site yet:** two loading-screen fixes (`1512ed1`, `d57b707`) and one for overlapping words (`0282621`). They need `tools/publish_web.sh`.
+- Game code changed, so run the "Stand-ins" workflow again after the next push.
+- `Main.qa_state()` now reports everything on screen, only with `--qa`.
+- New tools: `tools/web_player.cjs` (players with human limits, and a referee that judges every step), `tools/web_runs.cjs` (whole runs), `tools/web_flows.cjs` (visitor flows), `tools/persona_stats.gd` with `scripts/dev/persona_bot.gd` (simulated runs; `--set=` tries a balance value without touching `data/tuning.tres`).
+- `tools/web_play.cjs` without scenario names now plays the flows too, so it takes several minutes.
+- `docs/devpost.md` still says 304 tests; there are 313.

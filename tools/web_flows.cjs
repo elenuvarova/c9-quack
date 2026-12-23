@@ -88,7 +88,7 @@ async function failures(open, labels) {
 	for (const [label, opts] of cases.filter(([l]) => labels.includes(l))) {
 		const s = await open({ ...opts, unready: true });
 		const failed = await s.page.waitForSelector("#boot.failed", { timeout: 15000 }).then(() => true, () => false);
-		await sleep(900);
+		await sleep(2500); // the page is still drawing itself in when a quick failure comes
 		const text = await s.page.evaluate(() => { const b = document.getElementById("boot"); return b ? [document.getElementById("phase").textContent, ...[...document.querySelectorAll("#log div")].map((d) => d.textContent)] : ["(no loading screen)"]; });
 		s.check(failed, `${label}: the page says it failed`, text);
 		s.check(text.some((t) => t.includes(label === "no WebGL 2" ? "try Chrome" : "reload the page")), `${label}: and what to do about it`);
@@ -135,19 +135,20 @@ Object.assign(SCENARIOS, {
 		]) {
 			const s = await open({ files });
 			await s.speed(4);
-			const ends = {}; let last = "title", at = 0; const t0 = Date.now();
+			// A part ends somewhere between the last look at it and the first look at the next one.
+			const ends = {}, unseen = {}; let last = "title", at = 0, looked = Date.now(); const t0 = Date.now();
 			while (Date.now() - t0 < 12000) {
-				const st = await s.state();
+				const asked = Date.now(), st = await s.state();
 				if (st.phase !== last) {
 					if (ends[last] !== undefined) break; // one whole cycle seen
-					ends[last] = +at.toFixed(1); last = st.phase;
+					ends[last] = +at.toFixed(1); unseen[last] = (Date.now() - looked) / 1000 * 4; last = st.phase;
 					await s.speed(1); await sleep(250); await s.shot(`${label.replace(/\W+/g, "-")}-${last}`); await s.speed(4);
 				}
-				at = st.screen_time; await sleep(15);
+				at = st.screen_time; looked = asked; await sleep(15);
 			}
 			const names = Object.keys(ends);
 			s.check(JSON.stringify(names) === JSON.stringify(Object.keys(want)), `${label}: the title shows ${Object.keys(want).join(", ")}`, ends);
-			s.check(names.every((n) => Math.abs(ends[n] - want[n]) < 0.35), `${label}: each part lasts as designed`, ends);
+			s.check(names.every((n) => ends[n] <= want[n] + 0.1 && ends[n] + unseen[n] >= want[n] - 0.1), `${label}: each part lasts as designed`, ends);
 			await s.close();
 		}
 	},
