@@ -24,14 +24,18 @@ const STRIP_DOWN_ABOVE := 75.0
 
 
 ## Caption for the demo strip: what the bot is doing right now.
-static func demo_caption(charging: bool, since_release: float) -> String:
+static func demo_caption(charging: bool, since_release: float, touch := false) -> String:
 	if charging:
 		return "hold the button: the quack grows"
 	if since_release < 1.0:
 		return "let go: QUACK! the bugs freeze"
 	if since_release < 3.0:
 		return "grab them all: COMBO"
-	return "arrows walk, the button quacks"
+	return "stick walks, the button quacks" if touch else "arrows walk, the button quacks"
+
+
+static func walk_line(touch: bool) -> String:
+	return "stick: walk into bugs" if touch else "arrows: walk into bugs"
 
 
 ## Follows the bot's charge on the run's own clock.
@@ -68,7 +72,7 @@ static func title_layout(word_width: float) -> Vector2:
 
 
 func caption() -> String:
-	return demo_caption(_charging, _since_release)
+	return demo_caption(_charging, _since_release, Controls.touch)
 
 
 func _draw() -> void:
@@ -118,6 +122,6 @@ func _draw_title() -> void:
 	ScreenKit.sprite(self, &"bubble", body.get_center() + Arena.NOTIFICATION_SPRITE_OFFSET, 1.0, 0)
 	Arena.draw_notification_text(self, body, ScreenKit.screen_scale(self))
 	# Controls, then the prompt.
-	ScreenKit.text(self, "arrows: walk into bugs", Vector2(0, 126), 16, Style.MUTED, ScreenKit.W)
+	ScreenKit.text(self, walk_line(Controls.touch), Vector2(0, 126), 16, Style.MUTED, ScreenKit.W)
 	ScreenKit.text(self, "button: quack a swarm, combo", Vector2(0, 139), 16, Style.MUTED, ScreenKit.W)
 	ScreenKit.prompt(self, "PRESS", "TO START", 157)

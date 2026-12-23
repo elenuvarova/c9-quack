@@ -24,10 +24,31 @@ var last_rank := 0
 var footer := Footer.NONE
 ## Score of the run being played, or -1 when nobody is playing.
 var live_score := -1
+## Score of the player who just finished, or -1; shown under the ten when it
+## did not make them.
+var own_score := -1
 
 
 func _draw() -> void:
 	paint(self, table, today_start, last_rank, footer, live_score)
+	if shows_own_row(last_rank, own_score):
+		_draw_own_row()
+
+
+static func shows_own_row(rank: int, own: int) -> bool:
+	return rank <= 0 and own >= 0
+
+
+## A player outside the ten still finds their score, lit like a ranked row.
+func _draw_own_row() -> void:
+	var y := 148.5
+	draw_rect(Rect2(44, y - 7.5, 232, 9.5), Color(Style.GOOD, 0.16))
+	draw_rect(Rect2(44, y - 7.5, 1.5, 9.5), Style.GOOD)
+	ScreenKit.text(self, "YOU", Vector2(96, y), 16, Style.TEXT)
+	draw_string(Style.BODY, Vector2(150, y), str(own_score), HORIZONTAL_ALIGNMENT_RIGHT, 106, 16, Style.DUCK)
+	var dots_to := 256.0 - Style.BODY.get_string_size(str(own_score), HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x - 5.0
+	for x in leader_dots(122.0, dots_to):
+		draw_rect(Rect2(x, y - 2.0, 1.0, 1.0), Color(Style.LINE_NO, 0.9))
 
 
 static func paint(ci: CanvasItem, table: ScoreTable, today_start: int, last_rank := 0, footer := Footer.NONE, live_score := -1, backdrop := 1.0) -> void:

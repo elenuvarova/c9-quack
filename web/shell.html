@@ -329,6 +329,7 @@ kbd.btn { color: var(--ink); background: var(--quack); border-color: #c97f00; bo
 	text-align: center; font-family: monogram, monospace; font-size: 24px; color: rgba(232, 236, 248, .6);
 	pointer-events: none; transition: opacity .6s;
 }
+@media (min-width: 600px) { .pad-hint { font-size: 32px; } }
 @media (orientation: landscape) { .pad-hint.portrait-only { display: none; } }
 
 /* Effects above the mask, so they stay visible while the game opens. */
@@ -411,7 +412,7 @@ $GODOT_HEAD_INCLUDE
 	<div class="zone act" id="pad-act"></div>
 	<div class="stick" id="stick"><i></i><i></i><i></i><i></i><div class="knob" id="knob"></div></div>
 	<div class="qbtn" id="qbtn">QUACK</div>
-	<div class="pad-hint portrait-only" id="pad-hint">turn your phone sideways for a&nbsp;bigger duck</div>
+	<div class="pad-hint portrait-only" id="pad-hint">turn it sideways for a&nbsp;bigger duck</div>
 </div>
 
 <script src="$GODOT_URL"></script>
@@ -458,6 +459,8 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 
 	// ---------- layout: whole-pixel scale ----------
 	let s = 2, W = 600;
+	// Whether the touch controls are drawn: they take room from the field (fieldRect).
+	let padOn = boot.classList.contains("touch") || params.has("pad");
 	function layout() {
 		s = Math.max(1, Math.min(6, Math.floor(Math.min(innerWidth / 560, innerHeight / 340))));
 		root.style.setProperty("--s", s);
@@ -543,7 +546,7 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	}, reduced ? 0 : 760);
 
 	addLog("$ godot --export web quack");
-	setTimeout(() => addLog("› fetching engine, 10\u00a0MB"), reduced ? 0 : 1300);
+	setTimeout(() => { if (!st.failed) addLog("› fetching engine, 10\u00a0MB"); }, reduced ? 0 : 1300);
 
 	// ---------- the loop ----------
 	let last = performance.now();
@@ -732,11 +735,20 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	// ---------- the game's canvas ----------
 	// Godot draws in device pixels and scales the 320×180 field by a whole number; the canvas is
 	// sized to exactly that, centred, so nothing around the field is engine black.
+	const BAND = 112, SIDE = 84; // room the touch controls need under the field, or on each side of it
+	function padRoom(f) { return (innerHeight - f.h) / 2 >= BAND ? "under" : (innerWidth - f.w) / 2 >= SIDE ? "beside" : ""; }
 	function fieldRect() {
 		const dpr = window.devicePixelRatio || 1;
 		const k = Math.max(1, Math.floor(Math.min(innerWidth * dpr / 320, innerHeight * dpr / 180)));
 		const fw = 320 * k / dpr, fh = 180 * k / dpr;
-		return { k: k, w: fw, h: fh, x: Math.round((innerWidth - fw) / 2), y: Math.round((innerHeight - fh) / 2) };
+		const f = { k: k, w: fw, h: fh, x: Math.round((innerWidth - fw) / 2), y: Math.round((innerHeight - fh) / 2) };
+		if (!padOn || padRoom(f)) return f;
+		// The controls would lie on the field. Move it up if that frees a band under it (tablets) ...
+		if (innerHeight - fh >= BAND) return { ...f, y: Math.min(24, Math.floor(innerHeight - fh - BAND)) };
+		// ... or draw it one step smaller if that frees the sides and costs at most a quarter (small phones).
+		const w = 320 * (k - 1) / dpr, h = 180 * (k - 1) / dpr;
+		const less = { k: k - 1, w: w, h: h, x: Math.round((innerWidth - w) / 2), y: Math.round((innerHeight - h) / 2) };
+		return k >= 4 && padRoom(less) ? less : f;
 	}
 	function fitCanvas() {
 		const f = fieldRect();
@@ -770,11 +782,11 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		// under it on a tablet or a phone held upright, beside it on a wide phone. If the pad
 		// fits in a band, it goes there instead of over the field's corners.
 		const field = fieldRect();
-		const band = (h - field.h) / 2, side = (w - field.w) / 2;
-		const inBand = band >= 112;
-		const inSide = !inBand && side >= 88;
+		const band = h - field.y - field.h, side = (w - field.w) / 2;
+		const inBand = band >= BAND;
+		const inSide = !inBand && side >= SIDE;
 		if (inBand) r = Math.min(r, Math.floor((band - 16) / 2));
-		if (inSide) { r = Math.max(40, Math.min(r, Math.floor(side / 2) - 4)); q = Math.min(q, Math.floor(side) - 10); }
+		if (inSide) { r = Math.max(38, Math.min(r, Math.floor(side / 2) - 4)); q = Math.min(q, Math.floor(side) - 10); }
 		stick.style.setProperty("--r", r + "px");
 		qbtn.style.setProperty("--q", q + "px");
 		const gap = Math.max(24, r * 0.5);
@@ -805,7 +817,8 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	function onStart(e) {
 		e.preventDefault();
 		for (const t of e.changedTouches) {
-			const walk = t.clientX < innerWidth * 0.55;
+			// On the title a tap anywhere presses the button; the game says which screen is up.
+			const walk = t.clientX < innerWidth * 0.55 && window.quackScreen !== "attract";
 			if (walk && stickTouch === null) {
 				stickTouch = t.identifier;
 				origin = { x: t.clientX, y: t.clientY };
@@ -838,10 +851,12 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	function showPad() {
 		if (pad.classList.contains("on")) return;
 		pad.classList.add("on");
+		padOn = window.quackPad = true;
+		fitCanvas();
 		placePad();
 	}
 	// Phones and tablets get the pad as soon as the game shows; any touch on a laptop with a touch screen shows it too.
-	const wantsPad = boot.classList.contains("touch") || params.has("pad");
+	const wantsPad = padOn;
 	// Keep listening until the pad is up: a touch during loading must not use the listener up.
 	const onTouch = () => { if (!st.gone) return; showPad(); removeEventListener("touchstart", onTouch); };
 	addEventListener("touchstart", onTouch, { passive: true });

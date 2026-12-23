@@ -24,3 +24,11 @@ func test_leader_dots_end_for_any_width() -> void:
 	assert_int(Leaderboard.leader_dots(0.0, 320.0).size()).is_equal(80)
 	assert_array(Leaderboard.leader_dots(50.0, 50.0)).is_empty()
 	assert_array(Leaderboard.leader_dots(90.0, 10.0)).is_empty()
+
+
+## Someone below ten strangers still finds their score; a ranked player has
+## the lit row, and the title's board belongs to nobody.
+func test_only_an_unranked_player_gets_a_row_of_their_own() -> void:
+	assert_bool(Leaderboard.shows_own_row(0, 34)).is_true()
+	assert_bool(Leaderboard.shows_own_row(7, 34)).is_false()
+	assert_bool(Leaderboard.shows_own_row(0, -1)).is_false()

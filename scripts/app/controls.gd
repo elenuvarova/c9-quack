@@ -36,6 +36,11 @@ const PAD_AXES := {
 
 
 ## Safe to call more than once: rebuilds each action from scratch.
+## True on a phone or tablet, where web/shell.src.html draws a stick on the
+## glass: the screens then say "stick" instead of "arrows".
+static var touch := false
+
+
 static func ensure() -> void:
 	for action: StringName in KEYS:
 		if InputMap.has_action(action):

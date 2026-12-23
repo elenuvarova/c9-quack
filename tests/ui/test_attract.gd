@@ -10,6 +10,13 @@ func test_demo_caption_follows_the_quack() -> void:
 	assert_str(Attract.demo_caption(false, 5.0)).contains("arrows")
 
 
+## A phone has a stick on the glass, not arrow keys.
+func test_the_words_name_the_controls_the_player_has() -> void:
+	assert_str(Attract.walk_line(false)).is_equal("arrows: walk into bugs")
+	assert_str(Attract.walk_line(true)).is_equal("stick: walk into bugs")
+	assert_str(Attract.demo_caption(false, 5.0, true)).is_equal("stick walks, the button quacks")
+
+
 func test_demo_caption_times_the_quack_by_the_run_clock() -> void:
 	var a := Attract.new()
 	var r := Run.new(Tuning.new(), 1)

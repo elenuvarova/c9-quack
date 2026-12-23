@@ -603,3 +603,18 @@ func test_qa_windows_is_plain_json_without_a_board_window() -> void:
 	assert_array(state["board"]).is_empty()
 	assert_int(int(state["board_screen"])).is_equal(-1)
 	assert_int((state["window"] as Array).size()).is_equal(4)
+
+
+func test_the_name_screen_and_the_board_know_the_place_and_the_score() -> void:
+	var m := _main()
+	var flow := _flow(m)
+	for i in 10:
+		m.scores.table.submit("ANN", 100 + i, int(Time.get_unix_time_from_system()))
+	flow.run_finished(105, &"no_lives", m.scores.today_start())
+	flow.tick(6.1, {"move": Vector2.ZERO, "quack": false})
+	assert_int((m.get("_view") as NameEntry).place).is_equal(6)
+	flow.to_attract()
+	flow.run_finished(34, &"no_lives", m.scores.today_start())
+	flow.tick(6.1, {"move": Vector2.ZERO, "quack": false})
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.BOARD)
+	assert_int((m.get("_view") as Leaderboard).own_score).is_equal(34)

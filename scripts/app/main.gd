@@ -44,6 +44,7 @@ var _lives_lost: Array[StringName] = []
 var _qa := false
 var _qa_file: FileAccess
 var _qa_wait := 0.0
+var _page_wait := 0.0
 ## Quacks in the player's current run, for qa_state().
 var _quacks := 0
 var booth: BoothConfig
@@ -255,6 +256,9 @@ func _process(delta: float) -> void:
 		if now != _last_name:
 			_sound.play(&"blip")
 			_last_name = now
+	_page_wait -= delta
+	if _page_wait <= 0.0 and flow.screen == BoothFlow.Screen.ATTRACT:
+		_talk_to_page()
 	if is_instance_valid(_view):
 		_view.queue_redraw()
 	var playing := flow.screen == BoothFlow.Screen.PLAY and is_instance_valid(arena) and arena.run != null
@@ -262,6 +266,16 @@ func _process(delta: float) -> void:
 	# Highlight the new name only while it is news, not beside the next player's score.
 	var naming := flow.screen == BoothFlow.Screen.NAME or flow.screen == BoothFlow.Screen.BOARD
 	board.last_rank = flow.last_rank if naming else 0
+
+
+## The web page draws the touch controls (web/shell.src.html). It is told which
+## screen is up, so a tap anywhere on the title starts a run, and says whether
+## its controls are showing, so the title can name them.
+func _talk_to_page() -> void:
+	_page_wait = 0.5
+	if OS.has_feature("web"):
+		var up := String(BoothFlow.Screen.keys()[flow.screen]).to_lower()
+		Controls.touch = bool(JavaScriptBridge.eval("window.quackScreen='%s';!!window.quackPad" % up, true))
 
 
 func _report_qa(delta: float) -> void:
@@ -461,6 +475,7 @@ func _on_screen_changed(next: BoothFlow.Screen) -> void:
 
 func _show_screen(next: BoothFlow.Screen) -> void:
 	_clear_view()
+	_talk_to_page()
 	# Music only while playing: an attract screen that plays music all day wears a booth down.
 	_sound.music(next == BoothFlow.Screen.PLAY)
 	match next:
@@ -498,6 +513,7 @@ func _show_screen(next: BoothFlow.Screen) -> void:
 			var name_entry := NameEntry.new()
 			name_entry.picker = flow.picker
 			name_entry.flow = flow
+			name_entry.place = scores.table.place_of(flow.last_score, scores.today_start())
 			_last_name = flow.picker.name() + str(flow.picker.slot)
 			_set_view(name_entry)
 		BoothFlow.Screen.BOARD:
@@ -506,6 +522,7 @@ func _show_screen(next: BoothFlow.Screen) -> void:
 			page.table = scores.table
 			page.today_start = scores.today_start()
 			page.last_rank = flow.last_rank
+			page.own_score = flow.last_score
 			_set_view(page)
 
 

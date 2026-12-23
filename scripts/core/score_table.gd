@@ -56,6 +56,16 @@ func qualifies(score: int, n: int = 10, since_unix: int = 0) -> bool:
 	return score > int(current[-1]["score"])
 
 
+## The place `score` would take among the scores since `since_unix`; a tie goes
+## below the earlier one, as in submit().
+func place_of(score: int, since_unix := 0) -> int:
+	var place := 1
+	for entry in _entries:
+		if int(entry["time"]) >= since_unix and int(entry["score"]) >= score:
+			place += 1
+	return place
+
+
 func clear() -> void:
 	_entries.clear()
 

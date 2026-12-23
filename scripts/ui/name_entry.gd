@@ -5,6 +5,8 @@ extends Node2D
 var picker: NamePicker
 ## For the countdown to the automatic save.
 var flow: BoothFlow
+## The place the score takes on today's board.
+var place := 1
 ## The countdown shows for the last this many seconds.
 const COUNTDOWN_FROM := 5
 
@@ -12,11 +14,16 @@ const SLOT := Vector2(24, 30)
 const GAP := 8.0
 
 
+## Only the best of the day is a high score; the rest of the ten hear their place.
+static func heading(at: int) -> String:
+	return "NEW HIGH SCORE" if at <= 1 else "#%d TODAY" % at
+
+
 func _draw() -> void:
 	ScreenKit.backdrop(self)
 	var box := Rect2(56, 20, 208, 140)
 	ScreenKit.panel(self, box, "git commit -m")
-	ScreenKit.title(self, "NEW HIGH SCORE", 46, 8, Style.GOOD)
+	ScreenKit.title(self, heading(place), 46, 8, Style.GOOD)
 	if picker != null:
 		var left := (ScreenKit.W - (SLOT.x * 3 + GAP * 2)) * 0.5
 		for i in 3:

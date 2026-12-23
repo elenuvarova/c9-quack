@@ -461,8 +461,7 @@ Object.assign(SCENARIOS, {
 		await sleep(600); await s.shot("title");
 		const starts = {};
 		for (const x of [200, 422, 460, 700]) { await sleep(500); await tapAt({ x, y: 200, id: 5 }); starts[x] = (await s.state()).screen === "play"; if (starts[x]) { await s.speed(FAST); await s.until((y) => y.screen === "attract", 8, "the title"); await s.speed(1); } }
-		console.log(`info ${s.name}: a tap on the title starts a run at x of 844 px: ${JSON.stringify(starts)}`);
-		s.check(starts[700], "a tap on the right starts a run");
+		s.check(Object.values(starts).every(Boolean), "a tap anywhere on the title starts a run", starts);
 		await sleep(600); await tapAt(R); await s.until((x) => x.screen === "play", 2, "a run");
 		await s.touches("touchStart", [L]); await s.touches("touchMove", [{ ...L, x: L.x + 50, y: L.y - 50 }]); await sleep(250);
 		let st = await s.state(); s.check(st.move_x > 0 && st.move_y < 0, "the thumb walks on the diagonal", [st.move_x, st.move_y]);
@@ -486,11 +485,13 @@ Object.assign(SCENARIOS, {
 
 	// The title and a run on other phones and a tablet, to look at; and how big the controls are.
 	async touch_sizes(open) {
-		for (const size of ["667x375", "390x844", "932x430", "1180x820", "820x1180"]) {
-			const s = await open({ size, touch: true });
+		for (const size of ["667x375", "736x414", "812x375", "390x844", "932x430", "1180x820", "820x1180"]) {
+			// The iPhone SE has two device pixels to a CSS pixel, and so do the tablets; the other phones three.
+			const s = await open({ size, touch: true, dpr: ["667x375", "1180x820", "820x1180"].includes(size) ? 2 : 3 });
 			await sleep(400); await s.shot(size + "-title");
 			const c = await s.page.evaluate(() => { const q = document.getElementById("qbtn").getBoundingClientRect(), k = document.getElementById("stick").getBoundingClientRect(), f = document.getElementById("canvas").getBoundingClientRect(); const over = (a) => Math.max(0, Math.min(a.right, f.right) - Math.max(a.left, f.left)) * Math.max(0, Math.min(a.bottom, f.bottom) - Math.max(a.top, f.top)) / (a.width * a.height); return { button: Math.round(q.width), stick: Math.round(k.width), button_over_field: +over(q).toFixed(2), stick_over_field: +over(k).toFixed(2), on_screen: [q, k].every((a) => a.left >= 0 && a.top >= 0 && a.right <= innerWidth && a.bottom <= innerHeight), unit: +(f.width / 320).toFixed(2) }; });
 			s.check(c.on_screen && c.button >= 44 && c.stick >= 44, `${size}: stick and button are on the screen and big enough`, c);
+			s.check(c.button_over_field === 0 && c.stick_over_field === 0, `${size}: and leave the field free`, [c.stick_over_field, c.button_over_field]);
 			if (s.cdp) { const [w, h] = size.split("x").map(Number); await s.touches("touchStart", [{ x: w * 0.85, y: h * 0.8, id: 1 }]); await sleep(100); await s.touches("touchEnd", []); await sleep(2500); await s.shot(size + "-play"); }
 			await s.close();
 		}

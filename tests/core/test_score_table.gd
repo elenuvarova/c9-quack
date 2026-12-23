@@ -132,3 +132,16 @@ func test_the_all_time_best_survives_a_day_that_fills_the_table() -> void:
 	for i in ScoreTable.MAX_ENTRIES + 5:
 		table.submit("NEW", 10 + i, 1000 + i, 1000)
 	assert_str(table.top(1)[0]["name"]).is_equal("TOP")
+
+
+## The place a score would take today, before it has a name.
+func test_place_of_counts_today_only_and_puts_a_tie_below() -> void:
+	var table := ScoreTable.new()
+	assert_int(table.place_of(5, 100)).is_equal(1)
+	table.submit("OLD", 90, 50)
+	table.submit("ANN", 30, 110)
+	table.submit("BOB", 20, 120)
+	assert_int(table.place_of(40, 100)).is_equal(1)
+	assert_int(table.place_of(30, 100)).is_equal(2)
+	assert_int(table.place_of(25, 100)).is_equal(2)
+	assert_int(table.place_of(1, 100)).is_equal(3)

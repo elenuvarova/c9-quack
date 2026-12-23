@@ -71,7 +71,7 @@ async function session(browser, port, out, name, opts = {}) {
 	const [w, h] = (opts.size || "1280x720").split("x").map(Number);
 	const touch = !!opts.touch;
 	const context = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch,
-		...(BROWSER === "firefox" ? {} : { isMobile: touch }), deviceScaleFactor: opts.dpr || (touch ? 3 : 1),
+		...(BROWSER === "firefox" ? {} : { isMobile: touch }), deviceScaleFactor: opts.dpr || (opts.dpr || (touch ? 3 : 1)),
 		...(opts.video ? { recordVideo: { dir, size: { width: w, height: h } } } : {}), ...(opts.context || {}) });
 	const page = await context.newPage();
 	// Lets a scenario ask what every AudioContext is doing.
