@@ -717,14 +717,15 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		canvas.focus();
 	}
 
-	function fail(err) {
+	function fail(err, advice) {
+		if (st.failed) return;
 		console.error(err);
 		st.failed = true;
 		boot.classList.add("failed");
 		setPhase("build failed");
 		const msg = err instanceof Error ? err.message : String(err || "unknown error");
 		addLog("✗ " + msg, "bad");
-		addLog("› try Chrome, Edge, Firefox or Safari on a\u00a0computer");
+		addLog("› " + (advice || "reload the page to try again"));
 	}
 
 	// ---------- the game's canvas ----------
@@ -925,9 +926,12 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	const engine = new Engine(GODOT_CONFIG);
 	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
 	if (missing.length !== 0) {
-		fail(new Error("this browser lacks " + missing.join(", ")));
+		fail(new Error("this browser lacks " + missing.join(", ")), "try Chrome, Edge, Firefox or Safari on a\u00a0computer");
 		return;
 	}
+	// The engine loses some download errors: startGame() never settles when index.wasm does not
+	// arrive or any file breaks off half-way. They still surface as unhandled rejections.
+	addEventListener("unhandledrejection", (e) => { if (!st.resolved) fail(e.reason); });
 	engine.startGame({
 		onProgress: function (current, total) {
 			if (current > 0 && total > 0) st.real = Math.min(1, current / total);
@@ -935,7 +939,7 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	}).then(() => {
 		st.real = 1;
 		st.resolved = true;
-	}, fail);
+	}, (err) => fail(err));
 }());
 </script>
 </body>
