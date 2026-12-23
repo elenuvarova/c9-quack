@@ -91,9 +91,9 @@ The takes of cut v0.2 (`~/Movies/Quack video/footage-v2/`, build `cca0376`; boot
 
 **Voice:** recommended for the final cut, not v0. The cut works silently, but a short dry voice-over helps most in "how it was made", which judges score twice (Presentation, and Technological Implementation for the JetBrains tools). Record the script below in January on the final cut; render both versions and pick by ear.
 
-**Still to do for the final cut (8–11 Jan; superseded by cut v1.0 below):** reshoot the takes on the final build; replace the Junie and Air stand-ins with real screen recordings (Junie solving a task in Rider; Claude in Air sending a sprite from PixelLab into the project); film the real booth with two monitors and a player's hands; optional voice-over (script below); burn the captions into the YouTube upload as they are.
+**Still to do for the final cut (8–11 Jan; superseded by cuts v1.0 and v2.0 below):** reshoot the takes on the final build; replace the Junie and Air stand-ins with real screen recordings (Junie solving a task in Rider; Claude in Air sending a sprite from PixelLab into the project); film the real booth with two monitors and a player's hands; optional voice-over (script below); burn the captions into the YouTube upload as they are.
 
-## Cut v1.0 (12 Dec 2026): the submission cut
+## Cut v1.0 (12 Dec 2026)
 
 File: `renders/quack-v1.0.mp4`, 2:10, 3840×2160, 60 fps, −14 LUFS. Same takes as v0.2 (the game's look did not change after them). v0.2 is kept as `quack-video v0.2.aep` and `Atom/*.v0.2.jsx`. `Atom/run_v1.jsx` rebuilds "how it was made" and the master in an open After Effects and saves; render as before with `aerender`, then two-pass `loudnorm`.
 
@@ -107,16 +107,63 @@ What changed against v0.2, and why:
 
 Not in this cut: a voice-over (script below; Elena's call) and footage of a real booth (no second monitor yet). The game's freeze fix (`9115627`) does not change any take: every take ran to its end.
 
-## Voice-over script (optional, about 2 minutes)
+## Cut v2.0 (23 Dec 2026): the submission cut
 
-Written for the v0 cut and updated for v0.2's rules; each line fits its part. Read it calmly, a little dry; the jokes are in the picture.
+File: `renders/quack-v2.0.mp4`, 1:42, 3840×2160, 60 fps, −14 LUFS. v1.0 is kept as `quack-video v1.0.aep`, `Atom/*.v1.0.jsx` and `renders/quack-v1.0.mp4`. Rebuilt from scratch on the same kit because v1.0 showed a game that no longer exists (takes from `cca0376`, a combo rule since changed, numbers of 12 Dec, a player whose score changed from screen to screen) and stood still for half its length.
 
-- **0:03–0:10 (title):** "This is Quack: a rubber duck that finally fixes the bugs itself."
-- **0:09–0:31 (how to play):** "Arrows to walk. Walk into a bug and it's fixed. Every bug fills the build bar, and when it's full, the build passes and the duck grows. Hold the button and let go: the quack freezes a swarm, and three frozen bugs make a triple fix."
-- **0:30–0:49 (the rush):** "Then it gets busy. Don't eat the features. Mouse cursors pop ducks. And 'got a minute?' always comes at the worst time."
-- **0:49–1:11 (the booth):** "It's made for an event booth. One button, a minute and a half, then your bugs are taped into the build log and you sign the commit. A second screen shows today's leaderboard, so the queue plays along. No Wi-Fi needed."
-- **1:11–2:05 (how it was made):** "I built it in JetBrains Rider with Godot. The whole game is one class, so it's tested without a screen. Junie took whole tasks from my plan: the leaderboard, the playtest report. Claude, inside JetBrains Air, drew and animated the cast in PixelLab, and I picked every one. Two hundred tests and a thousand-run soak keep the booth alive all day."
-- **2:05–2:29 (end):** "Quack. Play it now at quack dot ontwrpn dot com."
+| Time | Part | On screen |
+|---|---|---|
+| 0:00–0:03 | Cold open | A level-5 duck in a crowd; time slows down before the quack; four bugs fall and the music starts on the hit |
+| 0:03–0:08 | Title | As before, shorter |
+| 0:08–0:21 | How to play | All close up: walk into a bug, QUACK, TRIPLE FIX, BUILD PASSED, with the BUILD bar as an inset; then the same duck cut in place at levels 1, 3 and 6 |
+| 0:21–0:36 | The rush | Six cuts of one bar, four of half a bar; every event lands on a beat |
+| 0:36–0:38 | The stop | BUILD FAILED: the music dies with the build and time crawls |
+| 0:38–0:53 | The booth | Who it is for, in three lines; both monitors side by side for the last five seconds of one real run, 151 to beat, beaten on BUILD PASSED; then the log, the name and the board in one take. One player, one score (153) on every screen |
+| 0:53–1:24 | How it was made | `Run.step()` in Rider; the game, the tests, the demo bot and the soak around it, all moving; run from the IDE; Junie's commits and what three of them made; 8 Dec wiped away by today; sixteen sketches and the duck that was kept; one run pulling back to thirty-six; the counts |
+| 1:24–1:34 | Finale | Six best moments, then the whole field |
+| 1:34–1:42 | End card | The address, the tools, 18:00 |
+
+**Rebuild:** `Atom/make_music.py` edits the game's loop into the score (`audio/music-v2.wav`), then `Atom/run_v2.jsx` rebuilds the title, the end card, "how it was made" and the master and saves. Close After Effects, then `Atom/render_parts.sh 6144 <out.mp4>` renders in six checked parts and joins them (one long `aerender` was cut off twice on 23 Dec; cause not found). `Atom/master_sound.py <mix.aif> <raw.mp4> <out.mp4>` evens out the sections, limits peaks and sets −14 LUFS; the mix is the master's audio exported alone ("AIFF 48kHz").
+
+**Camera:** whole-pixel zooms only (1, 1.5, 2, 3), so game pixels stay square. `shot(..., opt)` can look above the duck (`lift`) or at a fixed point (`fix`), so words that pop up high stay whole.
+
+**Two more filming tools.** `tools/film_booth.gd` plays a seeded run to 18:00, presses through the log, the name and the board with a scripted hand, and films the second monitor's board frame for frame beside it. The other names on the board are invented; their scores are real results of other seeded runs. `tools/film_wall.gd` steps 36 real runs at once in one 3840×2160 picture.
+
+The takes of cut v2.0 (`~/Movies/Quack video/footage-v3/`, build `4ee1c6e`):
+
+| Take | Seed | First frame | Frames | Moments (frames into the take) |
+|---|---|---|---|---|
+| 01-open | 499 | 4054 | 400 | big quack knocks 4 at 240 |
+| 02-learn | 62 | 200 | 620 | big quack 386, TRIPLE FIX and level 2 at 475 |
+| 03-grow | 61 | 860 | 260 | TRIPLE FIX and level 3 at 134 |
+| 04-feature | 361 | 4911 | 240 | a feature at 120 |
+| 05-pop | 5 | 4918 | 240 | a cursor pops the duck at 120 |
+| 06-bump | 236 | 3688 | 240 | "Got a min?" at 120 |
+| 07-buildfail | 474 | 3725 | 330 | BUILD FAILED at 180 |
+| 08-combo | 198 | 5184 | 270 | TRIPLE FIX at 180, level 6 |
+| 09-swarm | 489 | 4848 | 330 | big quack 160, combo 282 |
+| 10-big | 778 | 4674 | 300 | big quack 120, level 6 at 160 |
+| 11-triple | 271 | 3501 | 240 | TRIPLE FIX at 140 |
+| 12-late | 284 | 4831 | 240 | big quack 120 |
+| 13-feature2 | 398 | 3260 | 240 | a feature 120, big quack 170 |
+| 20-booth | 105 | 4900 | 1180 | 152 passes 151 at 476, 18:00 at 557, name 715, board 848 |
+| 21-wall | 489 + 35 others | 4848 | 480 | 36 runs at once |
+
+**Facts on screen, checked on 23 Dec at `4ee1c6e`:** 121 commits; 321 of 321 tests pass; 4990 lines in `scripts/`; 16 sound effects, 1 music loop and 21 sprites make 38; `tools/soak.sh 1000` ends in `RESULT clean after 1000 runs`; nine commits carry Junie as co-author. If a number changes, edit `Atom/build_made.jsx` and render again.
+
+**Not in this cut:** a voice and a real booth. Real footage of a booth would go in after the three lines at 0:38, before the two monitors.
+
+## Voice-over script (optional, about a minute)
+
+The rules as saved on 7–11 Dec ask for a public YouTube video of up to three minutes and say nothing about a voice. The cut works in silence; this script is timed to v2.0. Read it calmly, a little dry; the jokes are in the picture.
+
+- **0:03–0:08 (title):** "This is Quack: a rubber duck that finally fixes the bugs itself."
+- **0:08–0:21 (how to play):** "Walk into a bug and it's fixed. Hold the button, let go, and the quack knocks out a crowd. Fill the build bar, and the duck grows."
+- **0:22–0:34 (the rush):** "Then the day gets busy. Don't touch the features. Cursors pop ducks. And 'got a minute?' always comes at the worst time."
+- **0:36–0:38 (the stop):** silence.
+- **0:38–0:52 (the booth):** "It's made for a booth with a queue. Ninety seconds a player. The second screen shows the score live, so everyone waiting sees a record fall."
+- **0:53–1:22 (how it was made):** "I built it in JetBrains Rider with Godot. The whole game is one class, and the tests and the bots drive that same class. Junie took tasks from my plan. Claude, in JetBrains Air, drew the cast, and I picked. Then we let it play itself, a thousand runs in a row."
+- **1:24–1:38 (end):** "One button, ninety seconds, one very big duck. Play it now at quack dot ontwrpn dot com."
 
 ## Record as you go
 

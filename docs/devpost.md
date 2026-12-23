@@ -8,7 +8,7 @@ Every number below comes from the repository and is listed with its source in [c
 |---|---|
 | Working project (judge-accessible build) | <https://quack.ontwrpn.com> in any browser; macOS and Windows builds will be attached to the v1.0 GitHub Release |
 | Code repository (public, open-source licence) | <https://github.com/elenuvarova/c9-quack>, MIT, `.idea` and `.junie` committed |
-| Demo video (public, YouTube, under 3 min) | `~/Movies/Quack video/renders/quack-v1.0.mp4`, 2:10; upload text below |
+| Demo video (public, YouTube, under 3 min) | `~/Movies/Quack video/renders/quack-v2.0.mp4`, 1:42; upload text below |
 | Methodology write-up | Section "Methodology" below |
 | Tooling explanation | Section "JetBrains tools" below |
 | Bonus: Best AI-Powered Workflow Story | [AI_SHOWCASE.md](../AI_SHOWCASE.md) (direct link below) |
@@ -147,7 +147,7 @@ Upload in this order. All are real frames from seeded runs of the shipped build,
 
 ## YouTube upload
 
-- **File:** `~/Movies/Quack video/renders/quack-v1.0.mp4` (2:10, 3840×2160, 60 fps, −14 LUFS).
+- **File:** `~/Movies/Quack video/renders/quack-v2.0.mp4` (1:42, 3840×2160, 60 fps, −14 LUFS).
 - **Visibility:** Public. Not "made for kids".
 - **Title:** `Quack: a booth game where a rubber duck fixes the bugs (Cloud9 × JetBrains hackathon)`
 - **Thumbnail:** `img/devpost/1-build-passed.png` cropped to 16:9, or the end card frame.
@@ -163,12 +163,11 @@ How AI and JetBrains tools built it: https://github.com/elenuvarova/c9-quack/blo
 Built with Godot 4.7 in JetBrains Rider, with JetBrains Air (Claude) and Junie. Pixel art and sound made in PixelLab.
 Entry for the Cloud9 × JetBrains "Sky's The Limit" hackathon 2026, Category 3: Event Mini Game.
 
-0:00 The quack
-0:09 How to play
-0:31 The rush
-0:45 The booth: build log, leaderboard, second screen
-1:06 How it was made
-1:56 Play it
+0:00 The quack and how to play
+0:21 The rush
+0:37 The booth: two screens, build log, leaderboard
+0:52 How it was made
+1:24 Play it
 ```
 
 - **Tags:** `godot, indie game, pixel art, booth game, arcade, jetbrains, rider, junie, ai agents, hackathon`
