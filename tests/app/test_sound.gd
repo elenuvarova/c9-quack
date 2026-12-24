@@ -136,3 +136,47 @@ func test_letting_go_stops_the_charge_sound() -> void:
 	arena._physics_process(DT)
 	await _wait(0.3) # the fade is short; the file would run for another 0.5 s
 	assert_bool(charge.playing).is_false()
+
+
+## The samples of a sound file, -1 to 1 (all effects are 16-bit mono).
+func _samples(sfx: String) -> PackedFloat32Array:
+	var bytes := FileAccess.get_file_as_bytes(Sound.SFX_DIR + sfx + ".wav")
+	var at := 12
+	while bytes.slice(at, at + 4).get_string_from_ascii() != "data":
+		at += 8 + bytes.decode_u32(at + 4)
+	var out := PackedFloat32Array()
+	for i in range(at + 8, at + 8 + bytes.decode_u32(at + 4), 2):
+		out.append(bytes.decode_s16(i) / 32768.0)
+	return out
+
+
+## Milliseconds before a sound gets within 30 dB of its peak.
+func _late_ms(sfx: String) -> float:
+	var a := _samples(sfx)
+	var peak := 0.0
+	for v in a:
+		peak = maxf(peak, absf(v))
+	for i in a.size():
+		if absf(a[i]) > peak * 0.0316:
+			return i / 22.05
+	return 1000.0
+
+
+func test_sounds_of_a_press_start_at_once() -> void:
+	for sfx: String in ["quack_small", "hurt", "squeak", "charge"]:
+		assert_float(_late_ms(sfx)).override_failure_message(sfx + " starts late").is_less(8.0)
+
+
+func test_charge_has_no_offset_and_build_failed_fades_out() -> void:
+	var charge := _samples("charge")
+	var sum := 0.0
+	for v in charge:
+		sum += v
+	assert_float(absf(sum / charge.size())).is_less(0.005)
+	assert_float(absf(_samples("build_failed")[-1])).is_less(0.005)
+
+
+func test_the_imported_sounds_match_the_files() -> void:
+	for n in NAMES:
+		var stream: AudioStream = load(Sound.SFX_DIR + String(n) + ".wav")
+		assert_float(stream.get_length()).is_equal_approx(_samples(String(n)).size() / 22050.0, 0.002)
