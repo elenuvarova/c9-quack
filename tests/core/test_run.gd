@@ -586,3 +586,25 @@ func test_growing_does_not_protect_the_body_the_duck_already_had() -> void:
 	_add(r, DrifterState.Kind.CURSOR, r.duck_pos)
 	r.step(DT, Vector2.ZERO, false)
 	assert_int(r.lives).is_equal(r.tuning.lives - 1)
+
+
+## A good player used to clear the screen and then wait: in one run in twenty
+## nothing to eat came for five seconds or more (eleven at worst).
+func test_with_no_bug_on_the_field_the_next_arrival_is_a_bug() -> void:
+	for seed_value in 5:
+		var r := Run.new(Tuning.new(), seed_value + 1)
+		r.gauge.level = 5
+		for i in 1800:
+			r.duck_pos = Vector2(-500, -500) # out of everybody's way
+			r.lives = 3
+			var empty := r.drifters.all(func(d: DrifterState) -> bool:
+				return d.kind != DrifterState.Kind.BUG or not r.tuning.field.has_point(d.pos))
+			var before := r.drifters.duplicate()
+			r.step(DT, Vector2.ZERO, i % 2 == 0)
+			for d in r.drifters:
+				if empty and not before.has(d):
+					assert_int(d.kind).is_equal(DrifterState.Kind.BUG)
+			# Eaten the moment it is on the field, as by a very good player.
+			for d: DrifterState in r.drifters.duplicate():
+				if d.kind == DrifterState.Kind.BUG and r.tuning.field.has_point(d.pos):
+					r.drifters.erase(d)

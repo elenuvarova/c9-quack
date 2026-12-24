@@ -87,7 +87,7 @@ func step(dt: float, move: Vector2, quack_held: bool) -> void:
 	_handle_quack(dt, quack_held)
 	_move_duck(dt, move)
 	if spawning:
-		drifters.append_array(_spawner.tick(dt, gauge.level, elapsed))
+		drifters.append_array(_spawner.tick(dt, gauge.level, elapsed, not _bug_on_field()))
 	for d in drifters:
 		d.advance(dt)
 	_drop_woken_groups()
@@ -99,6 +99,13 @@ func step(dt: float, move: Vector2, quack_held: bool) -> void:
 		_finish(&"workday_over")
 	elif _idle >= tuning.idle_limit:
 		_finish(&"idle")
+
+
+func _bug_on_field() -> bool:
+	for d in drifters:
+		if d.kind == DrifterState.Kind.BUG and tuning.field.has_point(d.pos):
+			return true
+	return false
 
 
 func _track_idle(dt: float, move: Vector2, quack_held: bool) -> void:

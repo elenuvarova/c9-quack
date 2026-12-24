@@ -18,12 +18,14 @@ func _init(tuning: Tuning, seed_value: int) -> void:
 	_look_rng.seed = seed_value
 
 
-## Advances time and returns whatever arrives during it.
-func tick(dt: float, level: int, elapsed: float) -> Array[DrifterState]:
+## Advances time and returns whatever arrives during it. `hungry` says there is
+## no bug on the field: then the next arrival is one, so nobody waits for food.
+func tick(dt: float, level: int, elapsed: float, hungry := false) -> Array[DrifterState]:
 	var out: Array[DrifterState] = []
 	_timer -= dt
 	while _timer <= 0.0:
-		out.append(_spawn(level, elapsed))
+		out.append(_spawn(level, elapsed, hungry))
+		hungry = false
 		_timer += _interval(level)
 	return out
 
@@ -40,7 +42,7 @@ func _speed_factor(level: int, elapsed: float) -> float:
 	return f
 
 
-func _spawn(level: int, elapsed: float) -> DrifterState:
+func _spawn(level: int, elapsed: float, hungry := false) -> DrifterState:
 	var d := DrifterState.new()
 	var opening := elapsed < _tuning.opening_time
 	if not _first_done:
@@ -50,6 +52,8 @@ func _spawn(level: int, elapsed: float) -> DrifterState:
 		return d
 	var row := _tuning.kind_weights[clampi(level, 1, _tuning.kind_weights.size()) - 1]
 	d.kind = _pick(row) as DrifterState.Kind
+	if hungry:
+		d.kind = DrifterState.Kind.BUG
 	match d.kind:
 		DrifterState.Kind.BUG:
 			var size := _pick(_tuning.bug_size_weights)

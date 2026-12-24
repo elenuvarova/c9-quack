@@ -45,6 +45,7 @@ func decide(run: Run, dt := 1.0 / 60.0) -> Dictionary:
 func _airborne_bugs_within(run: Run, radius: float) -> int:
 	var n := 0
 	for d: DrifterState in run.drifters:
-		if d.kind == DrifterState.Kind.BUG and d.is_airborne() and run.duck_pos.distance_to(d.pos) <= radius + d.radius:
+		if d.kind == DrifterState.Kind.BUG and d.is_airborne() and run.tuning.field.has_point(d.pos) \
+				and run.duck_pos.distance_to(d.pos) <= radius + d.radius:
 			n += 1
 	return n
