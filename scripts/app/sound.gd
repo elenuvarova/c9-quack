@@ -18,6 +18,10 @@ const SFX_DB := -4.0
 const MUSIC_DB := -12.0
 ## How long the charge sound takes to die away once the charge is over.
 const CHARGE_FADE := 0.06
+## In the browser the music position reads this much low: Godot starts counting a
+## second after the sound starts, and until then it has nothing to say.
+const WEB_LAG := 1.0
+const WEB_SETTLE := 1.25
 
 var _players: Array[AudioStreamPlayer] = []
 var _next := 0
@@ -26,6 +30,12 @@ var _charge: AudioStreamPlayer
 var _charge_fade := 0.0
 var _music: AudioStreamPlayer
 var _want_music := false
+## Where the music stood when the menu took it; negative while nothing is held.
+var _held := -1.0
+## Where the music player last started, and when.
+var _from := 0.0
+var _started_ms := 0
+var _web := OS.has_feature("web")
 ## Names actually played, newest last; tests read it.
 var played: Array[StringName] = []
 ## How many effects were asked for since the start (`played` keeps the last 32).
@@ -37,12 +47,27 @@ var log_events := false
 ## The frame number written into event_log; Main sets it for takes.
 var clock: Callable = Engine.get_process_frames
 ## True while the operator menu is open: the music holds where it is (the
-## menu's own blips still play).
+## menu's own blips still play). In the browser it is stopped and started again,
+## not paused: a paused stream comes back there at the wrong place.
 var hushed := false:
 	set(value):
+		if value == hushed:
+			return
 		hushed = value
-		if _music != null:
-			_music.stream_paused = value
+		if _music == null:
+			return
+		if value:
+			if _music.playing:
+				_held = _position()
+				if _web:
+					_music.stop()
+				else:
+					_music.stream_paused = true
+		elif _music.stream_paused:
+			_music.stream_paused = false
+			_held = -1.0
+		elif _want_music:
+			music(true)
 ## Set from the operator menu; music() stays silent while it is off. Turned
 ## back on during a run, the run gets its music back.
 var music_enabled := true:
@@ -67,12 +92,12 @@ func _ready() -> void:
 	# The file does not loop by itself: if a hitch lets it run past the loop
 	# end (a frame longer than the tail), pick the loop up again.
 	_music.finished.connect(func() -> void:
-		if _want_music and music_enabled:
-			_music.play(LOOP_START))
+		if _want_music and music_enabled and not hushed:
+			_start(LOOP_START))
 	add_child(_music)
 	# The browser decodes the whole track before it can play it, which takes over
 	# half a second: do that while loading, not on the first press.
-	if OS.has_feature("web") and _load_music():
+	if _web and _load_music():
 		AudioServer.register_stream_as_sample(_music.stream)
 
 
@@ -81,6 +106,12 @@ func _effect_player() -> AudioStreamPlayer:
 	p.volume_db = SFX_DB
 	add_child(p)
 	return p
+
+
+func _load_music() -> bool:
+	if _music.stream == null and ResourceLoader.exists(MUSIC_PATH):
+		_music.stream = load(MUSIC_PATH)
+	return _music.stream != null
 
 
 ## Without it a big combo with music crackles on loud speakers. Effects do not
@@ -132,29 +163,51 @@ func stop_charge() -> void:
 		_charge_fade = CHARGE_FADE
 
 
-func _load_music() -> bool:
-	if _music.stream == null and ResourceLoader.exists(MUSIC_PATH):
-		_music.stream = load(MUSIC_PATH)
-	return _music.stream != null
-
-
 func music(on: bool) -> void:
 	if _music == null:
 		return
 	_want_music = on
+	if not on:
+		_held = -1.0
 	if not on or not music_enabled:
 		_music.stop()
 		return
-	if _music.playing:
+	# Behind the operator menu it waits; closing the menu starts it.
+	if hushed or _music.playing or not _load_music():
 		return
-	if _load_music():
-		_music.play()
-		_music.stream_paused = hushed
+	var from := _held
+	if from < 0.0:
+		from = 0.0
+	_held = -1.0
+	_start(from)
 
 
 ## True while the music player is really running, not stopped or held.
 func music_playing() -> bool:
 	return _music != null and _music.playing and not _music.stream_paused
+
+
+func _start(from: float) -> void:
+	_from = from
+	_started_ms = Time.get_ticks_msec()
+	_music.play(from)
+
+
+## Where in the track the music is now.
+func _position() -> float:
+	var since := (Time.get_ticks_msec() - _started_ms) / 1000.0
+	return heard_position(_music.get_playback_position(), _from, since, _web)
+
+
+## The position from what the player reports, `since` seconds after it started at
+## `from`. In the browser the report is WEB_LAG low, and for the first moment it
+## says `from` (or, left over, where the sound before this one ended).
+static func heard_position(raw: float, from: float, since: float, web: bool) -> float:
+	if not web:
+		return raw
+	if since < WEB_SETTLE:
+		return from + since
+	return maxf(raw, from) + WEB_LAG
 
 
 func _process(delta: float) -> void:
@@ -165,9 +218,9 @@ func _process(delta: float) -> void:
 		else:
 			_charge.volume_db = SFX_DB + linear_to_db(_charge_fade / CHARGE_FADE)
 	if _music != null and _music.playing:
-		var pos := _music.get_playback_position()
+		var pos := _position()
 		if pos >= LOOP_END:
-			_music.seek(LOOP_START + (pos - LOOP_END))
+			_start(LOOP_START + (pos - LOOP_END))
 
 
 func _stream(sfx: StringName) -> AudioStream:

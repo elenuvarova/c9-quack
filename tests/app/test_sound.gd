@@ -204,3 +204,55 @@ func test_the_music_file_ends_soon_after_the_loop() -> void:
 	# The browser holds the whole track in memory, and the rest is almost never heard.
 	var stream: AudioStream = load(Sound.MUSIC_PATH)
 	assert_float(stream.get_length()).is_between(Sound.LOOP_END + 0.3, Sound.LOOP_END + 1.0)
+
+
+func test_in_the_browser_the_menu_holds_the_music_without_pausing_it() -> void:
+	var s := _sound()
+	s.set("_web", true)
+	s.music(true)
+	await _wait(0.6)
+	s.hushed = true
+	var player: AudioStreamPlayer = s.get("_music")
+	# Stopped, not paused: there a paused stream comes back at the wrong place.
+	assert_bool(player.playing or player.stream_paused).is_false()
+	await _wait(0.6)
+	for i in 2:
+		s.hushed = false
+		assert_bool(s.music_playing()).is_true()
+		assert_bool(player.stream_paused).is_false()
+		await _wait(0.1)
+		s.hushed = true
+	assert_float(s.get("_held")).is_between(0.4, 1.2)
+	s.music(false)
+	s.hushed = false
+
+
+func test_music_switched_on_inside_the_menu_waits_for_it_to_close() -> void:
+	var s := _sound()
+	s.music(true)
+	s.hushed = true
+	s.music_enabled = false
+	s.music_enabled = true
+	var player: AudioStreamPlayer = s.get("_music")
+	assert_bool(player.playing or player.stream_paused).is_false()
+	s.hushed = false
+	assert_bool(s.music_playing()).is_true()
+	s.music(false)
+
+
+func test_the_loop_jumps_back_at_its_end() -> void:
+	var s := _sound()
+	s.music(true)
+	s.call("_start", Sound.LOOP_END - 0.2)
+	await _wait(0.6)
+	assert_float((s.get("_music") as AudioStreamPlayer).get_playback_position()) \
+		.is_between(Sound.LOOP_START, Sound.LOOP_START + 1.0)
+	s.music(false)
+
+
+func test_web_reads_the_music_position_a_second_late() -> void:
+	assert_float(Sound.heard_position(70.0, 45.0, 26.0, false)).is_equal(70.0)
+	assert_float(Sound.heard_position(70.0, 45.0, 26.0, true)).is_equal(71.0)
+	# Just after a start the browser still says the start itself, or the last sound's place.
+	assert_float(Sound.heard_position(45.0, 45.0, 0.5, true)).is_equal(45.5)
+	assert_float(Sound.heard_position(123.7, 45.0, 0.0, true)).is_equal(45.0)
