@@ -212,6 +212,8 @@ func _notification(what: int) -> void:
 	# Another window took the keyboard: the key-up will go there, not here.
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		Controls.release_keys()
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and flow != null:
+		flow.save_pending()
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
 		if grab_dir != "" and _sound != null:
 			_save_grab_sounds()

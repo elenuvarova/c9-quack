@@ -620,6 +620,23 @@ func test_the_name_screen_and_the_board_know_the_place_and_the_score() -> void:
 	flow.tick(6.1, {"move": Vector2.ZERO, "quack": false})
 	assert_int(flow.screen).is_equal(BoothFlow.Screen.BOARD)
 	assert_int((m.get("_view") as Leaderboard).own_score).is_equal(34)
+
+
+## A run ends with `score` and its result times out: the name screen is up.
+func _to_name_screen(m: Main, score := 50) -> void:
+	_tap(m)
+	m.arena.run_finished.emit(score, &"no_lives")
+	_flow(m).tick(6.1, {"move": Vector2.ZERO, "quack": false})
+	assert_int(_flow(m).screen).is_equal(BoothFlow.Screen.NAME)
+
+
+func _saved() -> Array[Dictionary]:
+	var scores := Scores.new()
+	scores.path = SCORES_PATH
+	scores.load_table()
+	return scores.table.top(10)
+
+
 func test_a_direction_held_from_the_run_does_not_change_the_letters() -> void:
 	var m := _main()
 	_tap(m)
@@ -694,6 +711,81 @@ func test_after_the_menu_the_button_quacks_again() -> void:
 	_quack = false
 	_play_frames(m, 0.3)
 	assert_int(quacks.size()).is_equal(1)
+
+
+func test_closing_the_game_on_the_name_screen_saves_the_letters_shown() -> void:
+	var m := _main()
+	_to_name_screen(m)
+	_move = Vector2.UP
+	m._process(DT)
+	m._notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	m._notification(Node.NOTIFICATION_WM_CLOSE_REQUEST) # asked twice, saved once
+	var saved := _saved()
+	assert_int(saved.size()).is_equal(1)
+	assert_str(saved[0]["name"]).is_equal("BAA")
+	assert_int(int(saved[0]["score"])).is_equal(50)
+
+
+func test_closing_the_game_on_a_top_ten_result_saves_the_score() -> void:
+	var m := _main()
+	_tap(m)
+	m.arena.run_finished.emit(50, &"no_lives")
+	m._notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	var saved := _saved()
+	assert_int(saved.size()).is_equal(1)
+	assert_str(saved[0]["name"]).is_equal("AAA")
+
+
+func test_closing_the_game_elsewhere_saves_no_score() -> void:
+	var m := _main()
+	m._notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	_tap(m)
+	m._notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	m.arena.run_finished.emit(0, &"no_lives")
+	m._notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	assert_array(_saved()).is_empty()
+
+
+## Each menu item really changes the running game, and the change is on disk.
+func test_every_menu_item_changes_the_game_and_is_saved() -> void:
+	var m := _main()
+	_tap(m) # a run, so there is music and an arena to change
+	var bus := AudioServer.get_bus_index(&"Master")
+	var sound: Sound = m.get("_sound")
+	m.open_operator_menu()
+	var menu: OperatorMenu = m.get("_menu")
+	menu.screen_count = 2
+	var flip := func(item: OperatorMenu.Item, arrow: Vector2) -> BoothConfig:
+		menu.selected = item
+		_move = Vector2.ZERO
+		m._process(DT)
+		_move = arrow
+		m._process(DT)
+		_move = Vector2.ZERO
+		return BoothConfig.load_from(BOOTH_PATH)
+	assert_float(flip.call(OperatorMenu.Item.VOLUME, Vector2.LEFT).volume).is_equal_approx(0.7, 0.001)
+	assert_float(AudioServer.get_bus_volume_db(bus)).is_equal_approx(linear_to_db(0.7), 0.01)
+	assert_bool(flip.call(OperatorMenu.Item.MUSIC, Vector2.RIGHT).music).is_false()
+	assert_bool(sound.music_enabled).is_false()
+	assert_bool(flip.call(OperatorMenu.Item.SHAKE, Vector2.RIGHT).shake).is_false()
+	assert_bool(m.arena.shake_enabled).is_false()
+	assert_bool(flip.call(OperatorMenu.Item.HOLD, Vector2.RIGHT).toggle_hold).is_true()
+	assert_bool((m.get("_hold") as HoldToggle).enabled).is_true()
+	assert_float(flip.call(OperatorMenu.Item.RUN_CAP, Vector2.RIGHT).run_cap).is_equal(120.0)
+	assert_float(m.tuning.run_time_cap).is_equal(120.0)
+	assert_int(flip.call(OperatorMenu.Item.SCREEN, Vector2.RIGHT).screen).is_equal(1)
+	assert_bool(flip.call(OperatorMenu.Item.FULLSCREEN, Vector2.RIGHT).fullscreen).is_false()
+	m.scores.submit("ANN", 9)
+	menu.selected = OperatorMenu.Item.RESET
+	for press in [true, false, true, false]:
+		_quack = press
+		m._process(DT)
+	assert_array(_saved()).is_empty()
+	menu.selected = OperatorMenu.Item.CLOSE
+	_quack = true
+	m._process(DT)
+	assert_bool(m.is_operator_menu_open()).is_false()
+	AudioServer.set_bus_volume_db(bus, 0.0)
 
 
 func test_the_title_follows_the_quack_button_setting() -> void:

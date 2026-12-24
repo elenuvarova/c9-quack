@@ -135,6 +135,15 @@ func run_finished(score: int, cause: StringName, today_start: int) -> void:
 		_show(Screen.RESULT)
 
 
+## The game is closing: a top-ten score still waiting for its name is saved
+## with the letters shown (AAA if the name screen had not come up yet).
+func save_pending() -> void:
+	if screen == Screen.RESULT and _table.qualifies(last_score, 10, _today_start):
+		_show(Screen.NAME)
+	if screen == Screen.NAME:
+		_finish_name()
+
+
 ## Treat the button as held until it is let go, so a press used up elsewhere
 ## (closing the operator menu) does not also start a run or skip a screen.
 func swallow_press() -> void:
