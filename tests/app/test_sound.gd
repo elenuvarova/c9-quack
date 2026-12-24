@@ -180,3 +180,21 @@ func test_the_imported_sounds_match_the_files() -> void:
 	for n in NAMES:
 		var stream: AudioStream = load(Sound.SFX_DIR + String(n) + ".wav")
 		assert_float(stream.get_length()).is_equal_approx(_samples(String(n)).size() / 22050.0, 0.002)
+
+
+## The loudest 125 ms, unweighted: enough to compare two bright effects.
+func _loudness(sfx: String) -> float:
+	var a := _samples(sfx)
+	var n := 2756
+	var sum := 0.0
+	var best := 0.0
+	for i in a.size():
+		sum += a[i] * a[i]
+		if i >= n:
+			sum -= a[i - n] * a[i - n]
+		best = maxf(best, sum / n)
+	return linear_to_db(sqrt(best))
+
+
+func test_the_combo_reward_is_heard_over_eating() -> void:
+	assert_float(_loudness("combo")).is_greater(_loudness("eat"))

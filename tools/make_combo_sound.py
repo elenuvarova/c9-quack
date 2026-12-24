@@ -13,7 +13,7 @@ RATE = 22050
 NOTES = [783.99, 1046.50, 1318.51, 1567.98]  # G5 C6 E6 G6
 STEP = 0.06  # seconds between notes; the last one rings on
 TAIL = 0.24
-PEAK = 0.32
+PEAK = 0.65
 
 out = []
 phase = 0.0
