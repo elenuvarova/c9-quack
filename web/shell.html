@@ -3,10 +3,20 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>$GODOT_PROJECT_NAME · fix the build before 18:00</title>
-<meta name="description" content="A rubber duck that finally fixes the bugs itself. Walk into the bugs to eat them, dodge the features, quack a swarm for a combo.">
+<meta name="description" content="A rubber duck that finally fixes the bugs itself. Walk into the bugs to eat them, avoid the features, quack a swarm for a combo.">
 <meta name="theme-color" content="#16181f">
+<!-- The picture and the words a shared link shows. -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://quack.ontwrpn.com">
+<meta property="og:title" content="$GODOT_PROJECT_NAME · fix the build before 18:00">
+<meta property="og:description" content="A rubber duck that finally fixes the bugs itself. Walk into the bugs to eat them, avoid the features, quack a swarm for a combo.">
+<meta property="og:image" content="https://quack.ontwrpn.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The duck quacks a ring through the bugs on a screen of code">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="license" href="NOTICES.txt">
 <meta name="robots" content="noindex, nofollow">
 <style>
@@ -34,7 +44,7 @@
 	--row: calc(var(--s) * 18px);
 }
 
-html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); overflow: hidden; touch-action: none; }
+html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); overflow: hidden; touch-action: pinch-zoom; }
 /* The shell sizes the canvas to a whole-number multiple of the game's 320×180, centred, so the
    margins around the field are the editor's colour instead of the engine's black bars. */
 #canvas { display: block; margin: 0; border: 0; position: fixed; left: 0; top: 0; }
@@ -236,6 +246,18 @@ h1.quacked span:nth-child(5) { animation-delay: .16s; }
 .status .pct { color: var(--text); font-variant-numeric: tabular-nums; }
 .status .dots-anim::after { content: ""; animation: ellipsis 1.2s steps(4) infinite; }
 #boot.failed .status .phase { color: var(--danger); }
+#boot.failed .status .dots-anim::after { content: none; }
+
+/* What went wrong, in words, and the way out. */
+.oops { display: flex; flex-direction: column; align-items: center; gap: calc(var(--s) * 8px); margin-top: calc(var(--s) * 14px); padding: 0 16px; text-align: center; }
+.oops[hidden] { display: none; }
+.oops p { margin: 0; max-width: 34em; font-size: max(16px, calc(var(--s) * 14px)); }
+.oops button {
+	font: max(20px, calc(var(--s) * 16px)) monogram, monospace; cursor: pointer;
+	min-height: 44px; padding: 0 calc(var(--s) * 16px);
+	color: var(--ink); background: var(--quack); border: var(--px) solid #c97f00; border-radius: 999px;
+}
+.oops button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 
 /* Bottom corners: a console log and the controls. */
 .log, .keys {
@@ -272,7 +294,7 @@ kbd.btn { color: var(--ink); background: var(--quack); border-color: #c97f00; bo
 
 /* ---------- touch pad (phones and tablets) ----------
    The game only knows keys, so the pad sends the same key events a keyboard would. */
-#pad { position: fixed; inset: 0; z-index: 5; display: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+#pad { position: fixed; inset: 0; z-index: 5; display: none; touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 #pad.on { display: block; }
 #pad .zone { position: absolute; top: 0; bottom: 0; }
 #pad .zone.walk { left: 0; width: 55%; }
@@ -396,14 +418,18 @@ $GODOT_HEAD_INCLUDE
 			<span class="phase" id="phase" role="status" aria-live="polite">fetching the engine</span>
 			<span class="pct" id="pct">0%</span>
 		</div>
+		<div class="oops" id="oops" role="alert" hidden>
+			<p id="oops-text"></p>
+			<button type="button" id="retry">try again</button>
+		</div>
 	</main>
 
 	<div class="log" id="log" aria-hidden="true"></div>
 	<div class="keys" aria-label="Controls">
 		<span class="caps"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></span><span>walk</span>
-		<span class="caps"><kbd class="btn">space</kbd></span><span>hold, let go: quack</span>
+		<span class="caps"><kbd class="btn">space</kbd></span><span>hold, let go: bigger quack</span>
 	</div>
-	<div class="touch-note">On a&nbsp;phone: left thumb walks, right thumb quacks. Turn it&nbsp;sideways for a&nbsp;bigger duck.</div>
+	<div class="touch-note">On a&nbsp;phone: left thumb walks, right thumb quacks: hold, let go for a bigger one. Turn it&nbsp;sideways for a&nbsp;bigger duck.</div>
 	<div class="grain" aria-hidden="true"></div>
 </div>
 <div id="fx" aria-hidden="true"></div>
@@ -415,7 +441,6 @@ $GODOT_HEAD_INCLUDE
 	<div class="pad-hint portrait-only" id="pad-hint">turn it sideways for a&nbsp;bigger duck</div>
 </div>
 
-<script src="$GODOT_URL"></script>
 <script>
 const GODOT_CONFIG = $GODOT_CONFIG;
 const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
@@ -721,15 +746,29 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		canvas.focus();
 	}
 
-	function fail(err, advice) {
+	// The log is small and phones do not show it, so what a visitor has to know goes under the bar.
+	const oops = $("oops"), oopsText = $("oops-text"), retry = $("retry");
+	retry.addEventListener("click", () => location.reload());
+	function fail(err, text) {
 		if (st.failed) return;
 		console.error(err);
 		st.failed = true;
 		boot.classList.add("failed");
+		boot.setAttribute("aria-busy", "false");
 		setPhase("build failed");
 		const msg = err instanceof Error ? err.message : String(err || "unknown error");
 		addLog("✗ " + msg, "bad");
-		addLog("› " + (advice || "reload the page to try again"));
+		oopsText.textContent = text;
+		oops.hidden = false;
+		retry.focus();
+	}
+	// A stalled download that moves again is not a failure after all.
+	function carryOn() {
+		st.failed = false;
+		boot.classList.remove("failed");
+		boot.setAttribute("aria-busy", "true");
+		setPhase("fetching the engine", true);
+		oops.hidden = true;
 	}
 
 	// ---------- the game's canvas ----------
@@ -814,8 +853,13 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		stick.style.left = home.x + "px"; stick.style.top = home.y + "px";
 		key("left", false); key("right", false); key("up", false); key("down", false);
 	}
+	// Two thumbs must never zoom the page by accident. A page that is zoomed already (somebody did
+	// it to read the loading screen) has to be free to pinch back.
+	const zoomed = () => !!window.visualViewport && visualViewport.scale > 1.01;
+	if (window.visualViewport) visualViewport.addEventListener("resize", () => { pad.style.touchAction = zoomed() ? "pinch-zoom" : ""; });
+	const hold = (e) => { if (!zoomed()) e.preventDefault(); };
 	function onStart(e) {
-		e.preventDefault();
+		hold(e);
 		for (const t of e.changedTouches) {
 			// On the title a tap anywhere presses the button; the game says which screen is up.
 			const walk = t.clientX < innerWidth * 0.55 && window.quackScreen !== "attract";
@@ -834,15 +878,18 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		padHint.style.opacity = "0";
 	}
 	function onMove(e) {
-		e.preventDefault();
+		hold(e);
 		for (const t of e.changedTouches) if (t.identifier === stickTouch) steer(t.clientX, t.clientY);
 	}
 	function onEnd(e) {
-		e.preventDefault();
+		hold(e);
 		for (const t of e.changedTouches) {
 			if (t.identifier === stickTouch) releaseStick();
 			if (t.identifier === quackTouch) { quackTouch = null; qbtn.classList.remove("down"); key("quack", false); }
 		}
+		// Firefox does not count a tap whose events were stopped until the sound is asked for from
+		// inside it: without this a phone there stays silent until the second tap.
+		for (const c of audio) if (c.state === "suspended" && !document.hidden) c.resume();
 	}
 	pad.addEventListener("touchstart", onStart, { passive: false });
 	pad.addEventListener("touchmove", onMove, { passive: false });
@@ -852,6 +899,7 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		if (pad.classList.contains("on")) return;
 		pad.classList.add("on");
 		padOn = window.quackPad = true;
+		if (zoomed()) pad.style.touchAction = "pinch-zoom";
 		fitCanvas();
 		placePad();
 	}
@@ -884,6 +932,9 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	};
 	addEventListener("blur", releaseAll);
 	addEventListener("pagehide", releaseAll);
+	// On an iPhone the silent switch mutes Web Audio unless the page says it is playing something,
+	// and it has to say so before the engine makes its sound. Other browsers have no audioSession.
+	try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { console.warn(e); }
 	// The game stands still in a hidden tab, so its sound does too.
 	const audio = [];
 	if (window.AudioContext) {
@@ -909,6 +960,22 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 			}
 		};
 	}
+	// A screen that is being played on must not go dark (the desktop builds see to that themselves).
+	// Only without touch or in full screen: a visitor's phone is left to fall asleep as usual.
+	let lock = null, used = false;
+	function stayAwake() {
+		if (!used || !navigator.wakeLock || document.hidden) return;
+		const wanted = !navigator.maxTouchPoints || !!document.fullscreenElement;
+		if (wanted && !lock) {
+			// Refused (a low battery, say): the next press asks again.
+			lock = navigator.wakeLock.request("screen").then((got) => { got.addEventListener("release", () => { lock = null; }); return got; }, () => { lock = null; });
+		} else if (!wanted && lock) {
+			lock.then((got) => got && got.release());
+		}
+	}
+	const firstUse = () => { used = true; stayAwake(); };
+	for (const type of ["keydown", "pointerdown", "gamepadconnected"]) addEventListener(type, firstUse);
+	for (const type of ["visibilitychange", "fullscreenchange"]) document.addEventListener(type, stayAwake);
 	let hushed = [];
 	document.addEventListener("visibilitychange", () => {
 		if (document.hidden) {
@@ -939,23 +1006,61 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		}
 		return;
 	}
-	const engine = new Engine(GODOT_CONFIG);
-	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
-	if (missing.length !== 0) {
-		fail(new Error("this browser lacks " + missing.join(", ")), "try Chrome, Edge, Firefox or Safari on a\u00a0computer");
-		return;
+	const BROKE = "The game didn\u2019t load: the download broke off or the browser stopped it. Check the connection and try again.";
+	const STILL_QUIET = "The download has stopped moving. Check the connection and try again.";
+	const OTHER_BROWSER = " Try Chrome, Edge, Firefox or Safari on a\u00a0computer.";
+	// Seconds without a byte before the page says so (the checks in tools/ set it shorter).
+	const PATIENCE = window.__stallSeconds || 30;
+	let quiet = 0, got = -1, stalled = false;
+	const watch = setInterval(() => {
+		if (st.resolved || st.real >= 1 || (st.failed && !stalled)) { if (!stalled) clearInterval(watch); return; }
+		if (document.hidden || stalled || ++quiet < PATIENCE) return;
+		stalled = true;
+		fail(new Error("no data for " + PATIENCE + " s"), STILL_QUIET);
+	}, 1000);
+	function moving() {
+		quiet = 0;
+		if (stalled) { stalled = false; carryOn(); }
 	}
-	// The engine loses some download errors: startGame() never settles when index.wasm does not
-	// arrive or any file breaks off half-way. They still surface as unhandled rejections.
-	addEventListener("unhandledrejection", (e) => { if (!st.resolved) fail(e.reason); });
-	engine.startGame({
-		onProgress: function (current, total) {
-			if (current > 0 && total > 0) st.real = Math.min(1, current / total);
-		},
-	}).then(() => {
-		st.real = 1;
-		st.resolved = true;
-	}, (err) => fail(err));
+	// A download or a start that failed for good: no later byte can take the message away.
+	function broke(err, text) {
+		if (stalled) { stalled = false; carryOn(); }
+		clearInterval(watch);
+		fail(err, text || BROKE);
+	}
+
+	function startEngine() {
+		if (typeof Engine === "undefined") { broke(new Error("index.js did not load")); return; }
+		const engine = new Engine(GODOT_CONFIG);
+		const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+		if (missing.length !== 0) {
+			const what = missing.some((m) => m.startsWith("WebGL2"))
+				? "This browser can\u2019t draw the game: it has no WebGL 2."
+				: "This browser is missing something the game needs.";
+			broke(new Error("this browser lacks " + missing.join(", ")), what + OTHER_BROWSER);
+			return;
+		}
+		// The engine loses some download errors: startGame() never settles when index.wasm does not
+		// arrive or any file breaks off half-way. They still surface as unhandled rejections.
+		addEventListener("unhandledrejection", (e) => { if (!st.resolved) broke(e.reason); });
+		engine.startGame({
+			onProgress: function (current, total) {
+				if (current !== got) { got = current; moving(); }
+				if (current > 0 && total > 0) st.real = Math.min(1, current / total);
+			},
+		}).then(() => {
+			moving();
+			st.real = 1;
+			st.resolved = true;
+		}, (err) => broke(err));
+	}
+	// Added from here, not as a tag in the page: a tag that never answers would stop this script
+	// from running at all, and one that fails says nothing.
+	const script = document.createElement("script");
+	script.src = "$GODOT_URL";
+	script.onload = startEngine;
+	script.onerror = () => broke(new Error("index.js did not load"));
+	document.body.appendChild(script);
 }());
 </script>
 </body>

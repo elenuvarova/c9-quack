@@ -74,6 +74,7 @@ async function session(browser, port, out, name, opts = {}) {
 		...(BROWSER === "firefox" ? {} : { isMobile: touch }), deviceScaleFactor: opts.dpr || (opts.dpr || (touch ? 3 : 1)),
 		...(opts.video ? { recordVideo: { dir, size: { width: w, height: h } } } : {}), ...(opts.context || {}) });
 	const page = await context.newPage();
+	context.setDefaultNavigationTimeout(90000); // a busy Mac draws the game slowly in a headless browser
 	// Lets a scenario ask what every AudioContext is doing.
 	await page.addInitScript(() => {
 		const all = [], Real = window.AudioContext;
@@ -109,7 +110,8 @@ async function session(browser, port, out, name, opts = {}) {
 	};
 	if (opts.files) { await page.goto(`http://127.0.0.1:${port}/NOTICES.txt`); await page.evaluate(putFiles, opts.files); }
 	if (opts.before) await opts.before(page, context);
-	await page.goto(`http://127.0.0.1:${port}/${opts.query || ""}`);
+	// A page under test for a hung download may never finish loading: do not wait for that.
+	await page.goto(`http://127.0.0.1:${port}/${opts.query || ""}`, opts.unready ? { waitUntil: "domcontentloaded" } : {});
 	if (!opts.unready) await ready();
 	const cdp = touch && BROWSER === "chromium" ? await context.newCDPSession(page) : null;
 	let shots = 0;

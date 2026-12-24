@@ -3,7 +3,7 @@
 name: Windows tests
 on:
   push:
-    branches: ["proto/**"]
+    branches: [main, "proto/**"]
     paths: ["scripts/**", "scenes/**", "tests/**", "data/**", "assets/**", "project.godot", ".github/workflows/**"]
   workflow_dispatch:
 permissions:
@@ -21,7 +21,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Get Godot
         run: |
           curl -fsSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip
@@ -38,11 +38,13 @@ jobs:
         run: tools/test.sh
       - name: Soak, 200 runs
         run: |
-          "$GODOT_BIN" --headless --path . res://scenes/dev/soak.tscn -- --runs=200 | tee soak.txt
+          "$GODOT_BIN" --headless --path . res://scenes/dev/soak.tscn -- --runs=200 2>&1 | tee soak.txt
           grep -q "RESULT clean" soak.txt
+          if grep -q "SCRIPT ERROR" soak.txt; then exit 1; fi
       - name: Monkey, 3 seeds
         run: |
           for seed in 1 2 3; do
-            "$GODOT_BIN" --headless --path . res://scenes/dev/monkey.tscn -- --seed=$seed --cycles=10 | tee monkey.txt
+            "$GODOT_BIN" --headless --path . res://scenes/dev/monkey.tscn -- --seed=$seed --cycles=10 2>&1 | tee monkey.txt
             grep -q "RESULT clean" monkey.txt
+            if grep -q "SCRIPT ERROR" monkey.txt; then exit 1; fi
           done

@@ -5,7 +5,7 @@
 name: Stand-ins
 on:
   push:
-    branches: ["proto/**"]
+    branches: [main, "proto/**"]
     paths: ["tools/hands/**", ".github/workflows/stand-ins.yml"]
   workflow_dispatch:
 permissions:
@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Get Godot and the templates it needs
         run: |
           base=https://github.com/godotengine/godot/releases/download/4.7.2-stable
@@ -32,7 +32,7 @@ jobs:
           echo "GODOT_BIN=$RUNNER_TEMP/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
       - run: '"$GODOT_BIN" --headless --path . --import || true'
       - run: tools/export.sh all
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: builds
           path: |
@@ -52,8 +52,8 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with: { name: builds, path: builds }
       - name: Unpack the zip a booth would get
         run: |
@@ -95,7 +95,7 @@ jobs:
         timeout-minutes: 10
         env: { PYTHONPATH: vg }
         run: python tools/hands/check.py "$(cygpath -w "$PWD/game/Quack.exe")" shots "$MONITOR" visit gamepad monitor
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with: { name: windows-shots, path: shots, retention-days: 5 }
 
@@ -105,8 +105,8 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with: { name: builds, path: builds }
       - name: A downloaded copy meets Gatekeeper
         timeout-minutes: 3
@@ -134,6 +134,6 @@ jobs:
           xattr -dr com.apple.quarantine down/Quack.app || true
           python3 -m venv v && v/bin/pip install -q pyobjc-framework-Quartz psutil
           v/bin/python tools/hands/check.py "$PWD/down/Quack.app/Contents/MacOS/Quack" shots - visit
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with: { name: mac-shots, path: shots, retention-days: 5 }

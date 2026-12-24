@@ -17,8 +17,16 @@ cd "$(dirname "$0")/.."
 GODOT="${GODOT_BIN:-godot}"
 SEED="${1:?seed}"; FIRST="${2:?first frame}"; FRAMES="${3:?frames}"; OUT="${4:?out dir}"
 shift 4
+# A retake replaces the folder, so it has to be one this script made (or a new or empty one):
+# a mistyped path must not cost anybody their files.
+MARK=".quack-take"
+if [ -e "$OUT" ] && [ ! -f "$OUT/$MARK" ] && { [ ! -d "$OUT" ] || [ -n "$(ls -A "$OUT")" ]; }; then
+	echo "$OUT is not empty and was not made by record_take.sh: give a new folder, or delete it yourself" >&2
+	exit 1
+fi
 rm -rf "$OUT"
 mkdir -p "$OUT"
+touch "$OUT/$MARK"
 "$GODOT" --path . --resolution 1920x1080 --fixed-fps 60 --disable-vsync --quit-after "$FRAMES" \
 	-- --take="$SEED:$FIRST" --no-music --grab="$OUT" "$@" 2>&1 \
 	| grep -E "SCRIPT ERROR|^ERROR" | grep -v "resources still in use" || true

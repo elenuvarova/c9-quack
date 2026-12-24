@@ -4,6 +4,10 @@
 # there redeploys through Coolify. The build commit names this repo's commit, so a judge's or
 # tester's note can be matched to the exact build.
 # Re-running after any failure is safe.
+#
+# The deploy ids are not in the repo. They come from the environment or from ~/.quack_publish:
+#   QUACK_APP_UUID=<uuid of the quack-web application in Coolify>
+#   QUACK_HOOK_ID=<id of the webhook on the quack-web repo>
 set -euo pipefail
 
 GAME="$(cd "$(dirname "$0")/.." && pwd)"
@@ -11,8 +15,15 @@ SITE="${SITE_REPO:-$GAME/../quack-web}"
 
 SITE_URL="https://quack.ontwrpn.com"
 HOOK_REPO="elenuvarova/quack-web"
-HOOK_ID="${QUACK_HOOK_ID:-722531500}"
-APP_UUID="${QUACK_APP_UUID:-yed2j5o4glyaumlngrkfsfj0}"
+CONF="$HOME/.quack_publish"
+# The environment wins over the file. The file is read, not run: only these two lines count.
+setting() { [ -f "$CONF" ] && sed -n "s/^$1=//p" "$CONF" | tr -d '[:space:]"' || true; }
+HOOK_ID="${QUACK_HOOK_ID:-$(setting QUACK_HOOK_ID)}"
+APP_UUID="${QUACK_APP_UUID:-$(setting QUACK_APP_UUID)}"
+if [ -z "$HOOK_ID" ] || [ -z "$APP_UUID" ]; then
+	echo "Set QUACK_HOOK_ID and QUACK_APP_UUID in $CONF (one NAME=value a line) or in the environment" >&2
+	exit 1
+fi
 COOLIFY="https://coolify.ontwrpn.com/api/v1"
 
 if [ ! -d "$SITE/.git" ]; then
@@ -20,15 +31,26 @@ if [ ! -d "$SITE/.git" ]; then
 	exit 1
 fi
 # Any git repo would pass the check above, and the steps below empty its site/ folder and push.
-if ! git -C "$SITE" remote get-url origin 2>/dev/null | grep -q 'quack-web'; then
-	echo "$SITE is not the quack-web repo (set SITE_REPO)" >&2
-	exit 1
-fi
+# Both where origin is read from and where a push goes, and the whole address, not a part of it.
+is_site_repo() {
+	case "${1%.git}" in
+		"https://github.com/$HOOK_REPO"|"git@github.com:$HOOK_REPO"|"ssh://git@github.com/$HOOK_REPO") return 0 ;;
+	esac
+	return 1
+}
+urls="$(git -C "$SITE" remote get-url --all origin 2>/dev/null; git -C "$SITE" remote get-url --push --all origin 2>/dev/null)" || true
+[ -n "$urls" ] || urls=none
+while IFS= read -r url; do
+	if ! is_site_repo "$url"; then
+		echo "$SITE is not the quack-web repo, $HOOK_REPO (set SITE_REPO)" >&2
+		exit 1
+	fi
+done <<<"$urls"
 if [ "$(git -C "$SITE" rev-parse --abbrev-ref HEAD)" != main ]; then
 	echo "Site repo is not on main; Coolify deploys main only" >&2
 	exit 1
 fi
-if ! git -C "$SITE" rev-parse --abbrev-ref '@{u}' >/dev/null 2>&1; then
+if [ "$(git -C "$SITE" rev-parse --abbrev-ref '@{u}' 2>/dev/null)" != origin/main ]; then
 	echo "Site repo's main has no upstream; run: git -C \"$SITE\" push -u origin main" >&2
 	exit 1
 fi
@@ -44,7 +66,7 @@ REV="$(git -C "$GAME" rev-parse --short HEAD)"
 rm -rf "$GAME/build/web"
 "$GAME/tools/export.sh" web
 # Godot can exit 0 after logging errors (a missing export template, say): check the files that matter.
-for f in index.html index.js index.pck index.wasm; do
+for f in index.html index.js index.pck index.wasm og.png; do
 	if [ ! -s "$GAME/build/web/$f" ]; then
 		echo "Export produced no $f" >&2
 		exit 1
@@ -105,15 +127,16 @@ wait_for_site() {
 # Asks Coolify to deploy. The API sits behind Cloudflare Access: the service-token headers are required.
 coolify_deploy() {
 	local token_file="$HOME/.coolify_token" code
-	if [ -z "$APP_UUID" ] || [ ! -s "$token_file" ]; then
+	if [ ! -s "$token_file" ]; then
 		echo "Cannot reach the Coolify API from here; deploy by hand: Coolify -> quack-web -> Redeploy" >&2
 		return 1
 	fi
-	code="$(curl -s -o /dev/null -w '%{http_code}' \
-		-X POST -H "Authorization: Bearer $(tr -d '[:space:]' < "$token_file")" \
-		-H "CF-Access-Client-Id: $(cat "$HOME/.cf_access_coolify_id")" \
-		-H "CF-Access-Client-Secret: $(cat "$HOME/.cf_access_coolify_secret")" \
-		"$COOLIFY/deploy?uuid=$APP_UUID")"
+	# The tokens go to curl on stdin: arguments show in the process list. printf is the shell's own.
+	code="$(printf 'header = "%s: %s"\n' \
+		Authorization "Bearer $(tr -d '[:space:]' < "$token_file")" \
+		CF-Access-Client-Id "$(tr -d '[:space:]' < "$HOME/.cf_access_coolify_id")" \
+		CF-Access-Client-Secret "$(tr -d '[:space:]' < "$HOME/.cf_access_coolify_secret")" \
+		| curl -K - -s -o /dev/null -w '%{http_code}' -X POST "$COOLIFY/deploy?uuid=$APP_UUID")"
 	case "$code" in
 		200|201) echo "Asked Coolify to deploy" ;;
 		*) echo "Coolify API answered $code" >&2; return 1 ;;
@@ -122,7 +145,7 @@ coolify_deploy() {
 
 # Did GitHub deliver this push, and did Coolify queue a deploy for it? Polls for up to a minute.
 webhook_queued() {
-	command -v gh >/dev/null && [ -n "$HOOK_ID" ] || return 1
+	command -v gh >/dev/null || return 1
 	local deadline=$((SECONDS + 60)) id
 	while [ "$SECONDS" -lt "$deadline" ]; do
 		# Ids straight from the raw JSON: they pass 2^53, and --jq would round them to ids that 404.

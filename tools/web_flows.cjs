@@ -77,29 +77,54 @@ async function failures(open, labels) {
 		const from = r.body.getReader(); let sent = 0;
 		return new Response(new ReadableStream({ async pull(c) { const { value, done } = await from.read(); if (done || sent > 1e6) return c.error(new TypeError("network error")); sent += value.length; c.enqueue(value); } }), { status: 200, headers: r.headers });
 	}; };
+	// The server never answers: nothing errors, the page has to notice by itself.
+	const hang = (p) => p.route(/\/index\.(js|wasm|pck)$/, () => {});
+	const only = (ext) => (p) => p.route("**/*." + ext, () => {});
+	const soon = [() => { window.__stallSeconds = 3; }];
 	const cases = [
-		["wasm missing", { before: (p) => p.route("**/*.wasm", (r) => r.fulfill({ status: 404, body: "" })) }],
-		["pck missing", { before: (p) => p.route("**/*.pck", (r) => r.fulfill({ status: 404, body: "" })) }],
-		["network cut", { before: (p) => p.route("**/*.wasm", (r) => r.abort("connectionreset")) }],
-		["wasm breaks off", { init: [[breakOff, ".wasm"]] }],
-		["pck breaks off", { init: [[breakOff, ".pck"]] }],
-		["no WebGL 2", { init: [[noWebgl]] }],
+		["engine script missing", { before: (p) => p.route("**/index.js", (r) => r.fulfill({ status: 404, body: "" })) }, "download broke off"],
+		["engine script cut", { before: (p) => p.route("**/index.js", (r) => r.abort("connectionreset")) }, "download broke off"],
+		["engine script stalls", { before: only("js"), init: [soon] }, "stopped moving"],
+		["wasm missing", { before: (p) => p.route("**/*.wasm", (r) => r.fulfill({ status: 404, body: "" })) }, "download broke off"],
+		["pck missing", { before: (p) => p.route("**/*.pck", (r) => r.fulfill({ status: 404, body: "" })) }, "download broke off"],
+		["network cut", { before: (p) => p.route("**/*.wasm", (r) => r.abort("connectionreset")) }, "download broke off"],
+		["wasm stalls", { before: only("wasm"), init: [soon] }, "stopped moving"],
+		["pck stalls", { before: only("pck"), init: [soon] }, "stopped moving"],
+		["all stalls on a phone", { before: hang, init: [soon], size: "844x390", touch: true }, "stopped moving"],
+		["wasm breaks off", { init: [[breakOff, ".wasm"]] }, "download broke off"],
+		["pck breaks off", { init: [[breakOff, ".pck"]] }, "download broke off"],
+		["no WebGL 2", { init: [[noWebgl]] }, "WebGL 2"],
+		["no WebGL 2 on a phone", { init: [[noWebgl]], size: "390x844", touch: true }, "WebGL 2"],
 	];
-	for (const [label, opts] of cases.filter(([l]) => labels.includes(l))) {
+	for (const [label, opts, says] of cases.filter(([l]) => labels.includes(l))) {
 		const s = await open({ ...opts, unready: true });
 		const failed = await s.page.waitForSelector("#boot.failed", { timeout: 15000 }).then(() => true, () => false);
 		await sleep(2500); // the page is still drawing itself in when a quick failure comes
-		const text = await s.page.evaluate(() => { const b = document.getElementById("boot"); return b ? [document.getElementById("phase").textContent, ...[...document.querySelectorAll("#log div")].map((d) => d.textContent)] : ["(no loading screen)"]; });
-		s.check(failed, `${label}: the page says it failed`, text);
-		s.check(text.some((t) => t.includes(label === "no WebGL 2" ? "try Chrome" : "reload the page")), `${label}: and what to do about it`);
+		// What a visitor can read: the message and the button must be on the screen, on a phone too.
+		const seen = await s.page.evaluate(() => ["phase", "oops-text", "retry"].map((id) => { const e = document.getElementById(id); if (!e) return ""; const r = e.getBoundingClientRect(); return r.width && r.height && r.top >= 0 && r.bottom <= innerHeight ? e.textContent : ""; }));
+		s.check(failed, `${label}: the page says it failed`, seen);
+		s.check(seen[1].includes(says), `${label}: why, in plain words`, seen[1]);
 		await s.shot(label.replace(/ /g, "-"));
+		const again = seen[2] === "try again" && await Promise.all([s.page.waitForEvent("domcontentloaded", { timeout: 90000 }), s.page.click("#retry")]).then(() => true, () => false);
+		s.check(again, `${label}: and a button that loads the page again`);
 		await s.context.close(); // its console is meant to be red
 	}
 }
 
 Object.assign(SCENARIOS, {
 	// A file that does not arrive, a browser without WebGL 2: the page must say so and offer a way out.
-	async loading_fail(open) { await failures(open, ["wasm missing", "pck missing", "network cut", "no WebGL 2"]); },
+	async loading_fail(open) { await failures(open, ["engine script missing", "engine script cut", "wasm missing", "pck missing", "network cut", "no WebGL 2", "no WebGL 2 on a phone"]); },
+	async loading_hangs(open) { await failures(open, ["engine script stalls", "wasm stalls", "pck stalls", "all stalls on a phone"]); },
+	// A line that goes quiet and then comes back: the game still starts, the message goes away.
+	async loading_recovers(open) {
+		let go; const held = new Promise((done) => { go = done; });
+		const s = await open({ unready: true, init: [[() => { window.__stallSeconds = 3; }]], before: (p) => p.route("**/*.wasm", async (r) => { await held; await r.continue(); }) });
+		s.check(await s.page.waitForSelector("#boot.failed", { timeout: 15000 }).then(() => true, () => false), "a quiet line is reported");
+		go();
+		await s.ready();
+		s.check((await s.state()).screen === "attract", "and the game starts when the line comes back");
+		await s.context.close(); // its console holds the stall it reported
+	},
 	async loading_breaks_off(open) { await failures(open, ["wasm breaks off", "pck breaks off"]); },
 
 	// A slow line: the duck's walk follows the real download and never goes back.
@@ -480,6 +505,37 @@ Object.assign(SCENARIOS, {
 		for (let i = 0; i < 3; i++) await tapAt(R);
 		st = await s.until((x) => x.screen === "board", 2, "saved by thumb"); await sleep(400); await s.shot("board");
 		s.check(st.name === "BAA" && st.rank === 1, "a whole visit on a phone", [st.name, st.rank]);
+		await s.close();
+	},
+
+	// The screen is kept awake once somebody has played, on a computer; a phone only in full screen.
+	async wake_lock(open) {
+		const fake = () => { window.__locks = 0; Object.defineProperty(navigator, "wakeLock", { configurable: true, value: { request: async () => { window.__locks += 1; const l = new EventTarget(); l.release = async () => { window.__locks -= 1; l.dispatchEvent(new Event("release")); }; return l; } } }); };
+		for (const [label, touch, want] of [["computer", false, 1], ["phone", true, 0]]) {
+			const s = await open({ query: "?sim=1", unready: true, touch, size: touch ? "844x390" : "1280x720", init: [[fake]] });
+			const locks = () => s.page.evaluate(() => window.__locks);
+			await sleep(800);
+			s.check(await locks() === 0, `${label}: nothing is asked before anybody has touched it`, await locks());
+			await s.page.keyboard.press("Space"); await s.page.keyboard.press("Space"); await sleep(300);
+			s.check(await locks() === want, `${label}: ${want ? "one lock after a press" : "a phone may sleep"}`, await locks());
+			await s.close();
+		}
+	},
+
+	// Somebody with low vision can pinch the loading screen bigger; two thumbs on the game never zoom
+	// it by accident; a page left zoomed can be pinched back.
+	async zoom(open) {
+		const s = await open({ size: "844x390", touch: true, query: "?sim=4&pad", unready: true });
+		if (!s.cdp) return s.close();
+		const scale = () => s.page.evaluate(() => Math.round(visualViewport.scale * 10) / 10);
+		const pinch = async (factor) => { await s.cdp.send("Input.synthesizePinchGesture", { x: 200, y: 100, scaleFactor: factor, gestureSourceType: "touch" }); await sleep(700); };
+		await sleep(300); await pinch(2);
+		s.check(await scale() > 1.4, "the loading screen can be pinched bigger", await scale());
+		await s.page.waitForSelector("#boot", { state: "detached", timeout: 90000 });
+		await sleep(500); await pinch(0.5);
+		s.check(await scale() === 1, "zoomed while loading: it pinches back over the controls", await scale());
+		await sleep(300); await pinch(2);
+		s.check(await scale() === 1, "two thumbs on the controls do not zoom", await scale());
 		await s.close();
 	},
 
