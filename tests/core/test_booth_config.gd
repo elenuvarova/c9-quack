@@ -92,6 +92,17 @@ func test_bad_values_are_pulled_back_into_range() -> void:
 	assert_bool(c.fullscreen).is_true()
 
 
+func test_a_volume_that_is_not_a_number_keeps_the_default() -> void:
+	for bad in ["nan", "inf", "inf_neg", "\"loud\""]:
+		var f := FileAccess.open(PATH, FileAccess.WRITE)
+		f.store_string("[booth]\nvolume=%s\nrun_cap=%s\nscreen=%s\n" % [bad, bad, bad])
+		f.close()
+		var c := BoothConfig.load_from(PATH)
+		assert_float(c.volume).override_failure_message("volume=%s" % bad).is_equal(0.8)
+		assert_float(c.run_cap).is_equal(90.0)
+		assert_int(c.screen).is_equal(0)
+
+
 func test_window_mode_only_changes_in_desktop_builds() -> void:
 	var full := DisplayServer.WINDOW_MODE_FULLSCREEN
 	var windowed := DisplayServer.WINDOW_MODE_WINDOWED

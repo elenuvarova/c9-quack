@@ -70,7 +70,7 @@ static func load_from(path := PATH) -> BoothConfig:
 
 
 static func _num(v: Variant, fallback: float) -> float:
-	return float(v) if v is float or v is int else fallback
+	return float(v) if (v is float or v is int) and is_finite(v) else fallback
 
 
 static func _flag(v: Variant, fallback: bool) -> bool:
