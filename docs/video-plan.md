@@ -107,7 +107,42 @@ What changed against v0.2, and why:
 
 Not in this cut: a voice-over (script below; Elena's call) and footage of a real booth (no second monitor yet). The game's freeze fix (`9115627`) does not change any take: every take ran to its end.
 
-## Cut v2.0 (23 Dec 2026): the submission cut
+## Cut v2.1 (24 Dec 2026): the submission cut
+
+File: `renders/quack-v2.1.mp4`, 1:42 as before. Scripts prepared; the takes are filmed and the cut rendered once the game's fixes are in. A review of v2.0 found wrong words and two faults in the picture:
+
+| In v2.0 | In v2.1 |
+|---|---|
+| The title cut in 0.4 s after the opening quack; the knocked bugs were outside the close-up | The cold open holds to beat 4 (1.7 s after the quack): the camera opens to the whole field at real speed, "ONE QUACK: N BUGS DOWN". The title is squeezed into beats 4–12, so nothing after it moves |
+| "in trouble? quack." (hazards ignore the quack) | "a swarm? one big quack." |
+| "eat them in a row: TRIPLE FIX" | "eat all it knocks down before they wake: TRIPLE FIX" |
+| The arrow keys were never taught | "arrows walk. touch a bug: it is fixed" |
+| "every build grows the duck" (it stops at the fourth size) | "the duck grows: four sizes" |
+| "every bug you fixed, taped into the log" (the log holds 30) | "your bugs, taped into the build log" |
+| "the whole game is one class" | "the rules are one class: Run.step()" |
+| `git log --author=junie` returns nothing | `git log --oneline --grep="Co-authored-by: Junie"` and its nine lines |
+| "Persist offline leaderboard scores" over a board that looks nothing like that commit's work | that commit's real `git show --stat` |
+| A caption cut off at "for the ne_"; others gone in under a second | every typed caption stands finished for at least 1.2 s, and the build stops if one does not |
+| Counters complete for under a second | about 1.6 s |
+| The two monitors side by side were not said to be a composite | labelled |
+| Half a second of empty screen at the end of the finale (09-swarm was too short) | 390 frames, and the build stops on a short take |
+| End card: no repository, no Higgsfield | both; "18:00. YOU SHIPPED IT", as the game now says |
+
+**To film and render (from the repository root, after the game is final):**
+
+```bash
+V="$HOME/Movies/Quack video"
+tools/test.sh > /tmp/test.log; tools/soak.sh 1000 > /tmp/soak.log
+python3 tools/video_facts.py /tmp/test.log /tmp/soak.log "$V/Atom/facts.jsx"
+godot --headless --path . -s res://tools/find_takes.gd -- 800 > /tmp/events.tsv
+python3 tools/pick_takes.py /tmp/events.tsv "$V/Atom" "$V/footage-v4"
+"$V/Atom/film.sh"
+# then, with After Effects: Atom/run_v2.jsx, Atom/render_parts.sh 6144 <raw.mp4>, the mix, Atom/master_sound.py
+```
+
+`pick_takes.py` chooses a seed for each moment again, because a change to the rules changes what every seed plays; it keeps the v2.0 seed where it still fits. `film_booth.gd` writes `moments.csv`, and the booth's captions and camera are timed from it. Every take is filmed again.
+
+## Cut v2.0 (23 Dec 2026)
 
 File: `renders/quack-v2.0.mp4`, 1:42, 3840×2160, 60 fps, −14 LUFS. v1.0 is kept as `quack-video v1.0.aep`, `Atom/*.v1.0.jsx` and `renders/quack-v1.0.mp4`. Rebuilt from scratch on the same kit because v1.0 showed a game that no longer exists (takes from `cca0376`, a combo rule since changed, numbers of 12 Dec, a player whose score changed from screen to screen) and stood still for half its length.
 
@@ -155,14 +190,14 @@ The takes of cut v2.0 (`~/Movies/Quack video/footage-v3/`, build `4ee1c6e`):
 
 ## Voice-over script (optional, about a minute)
 
-The rules as saved on 7–11 Dec ask for a public YouTube video of up to three minutes and say nothing about a voice. The cut works in silence; this script is timed to v2.0. Read it calmly, a little dry; the jokes are in the picture.
+The rules as saved on 7–11 Dec ask for a public YouTube video of up to three minutes and say nothing about a voice. The cut works in silence; this script is timed to v2.1. Read it calmly, a little dry; the jokes are in the picture.
 
-- **0:03–0:08 (title):** "This is Quack: a rubber duck that finally fixes the bugs itself."
-- **0:08–0:21 (how to play):** "Walk into a bug and it's fixed. Hold the button, let go, and the quack knocks out a crowd. Fill the build bar, and the duck grows."
+- **0:05–0:08 (title):** "This is Quack: a rubber duck that finally fixes the bugs itself."
+- **0:08–0:21 (how to play):** "Arrows walk. Walk into a bug and it's fixed. Hold the button, let go, and the quack knocks out a crowd. Fill the build bar, and the duck grows."
 - **0:22–0:34 (the rush):** "Then the day gets busy. Don't touch the features. Cursors pop ducks. And 'got a minute?' always comes at the worst time."
 - **0:36–0:38 (the stop):** silence.
 - **0:38–0:52 (the booth):** "It's made for a booth with a queue. Ninety seconds a player. The second screen shows the score live, so everyone waiting sees a record fall."
-- **0:53–1:22 (how it was made):** "I built it in JetBrains Rider with Godot. The whole game is one class, and the tests and the bots drive that same class. Junie took tasks from my plan. Claude, in JetBrains Air, drew the cast, and I picked. Then we let it play itself, a thousand runs in a row."
+- **0:53–1:22 (how it was made):** "I built it in JetBrains Rider with Godot. The rules are one class, and the tests and the bots drive that same class. Junie took tasks from my plan. Claude, in JetBrains Air, drew the cast, and I picked. Then we let it play itself, a thousand runs in a row."
 - **1:24–1:38 (end):** "One button, ninety seconds, one very big duck. Play it now at quack dot ontwrpn dot com."
 
 ## Record as you go

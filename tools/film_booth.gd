@@ -3,6 +3,8 @@ extends SceneTree
 ## the seeded take to 18:00, then a scripted hand presses through the build log, signs the commit
 ## and lands on the board. The second monitor's board is filmed beside it, frame for frame, with
 ## the same scores and the live score of the same run (into <grab dir>-board).
+## <grab dir>/moments.csv says when each screen came up and how the score moved
+## (frame, screen, score); the video's captions and camera are timed from it.
 ## The other names on the board carry scores of real seeded HeroBot runs, passed in --scores.
 ##
 ## Usage: godot --path . --resolution 1920x1080 --fixed-fps 60 --disable-vsync --quit-after <frames> \
@@ -16,6 +18,8 @@ var _main: Main
 var _board: Leaderboard
 var _board_view: SubViewport
 var _board_dir := ""
+var _moments: FileAccess
+var _last_moment := ""
 var _name := "ELE"
 var _frame := 0
 var _tap := 0
@@ -29,6 +33,10 @@ func _process(_delta: float) -> bool:
 		_board.last_rank = _main.board.last_rank
 		_board.today_start = _main.scores.today_start()
 		_board.table = _main.scores.table
+		# The real second window drops its invitation while a press would not start a game.
+		if _main.board.has_method("_inviting"):
+			_board.set("inviting", _main.board.call("_inviting"))
+		_note_moment()
 		_board.queue_redraw()
 	return false
 
@@ -45,6 +53,7 @@ func _start() -> void:
 			grab = arg.trim_prefix("--grab=")
 	_board_dir = grab + "-board"
 	DirAccess.make_dir_recursive_absolute(_board_dir)
+	_moments = FileAccess.open(grab.path_join("moments.csv"), FileAccess.WRITE)
 	_main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	root.add_child(_main)
 	var now := int(Time.get_unix_time_from_system())
@@ -63,6 +72,17 @@ func _start() -> void:
 	_board.footer = Leaderboard.Footer.LIVE
 	_board_view.add_child(_board)
 	RenderingServer.frame_post_draw.connect(_save_board)
+
+
+## A line in moments.csv whenever the screen or the score changes.
+func _note_moment() -> void:
+	var screen: int = _main.flow.screen
+	var score := _main.board.live_score if screen == BoothFlow.Screen.PLAY else _main.flow.last_score
+	var moment := "%s,%d" % [BoothFlow.Screen.keys()[screen], score]
+	if moment != _last_moment:
+		_last_moment = moment
+		_moments.store_line("%d,%s" % [_main._grab_frame, moment])
+		_moments.flush()
 
 
 ## One picture per grabbed frame: Main draws by hand once a frame (Main._grab).
