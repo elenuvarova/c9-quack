@@ -1,0 +1,3 @@
+# Only for GitHub's language bar and diff view: no line-ending or merge rules.
+addons/** linguist-vendored
+web/shell.html linguist-generated
