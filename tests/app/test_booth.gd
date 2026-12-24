@@ -223,3 +223,17 @@ func test_no_invitation_while_the_operator_menu_holds_the_game() -> void:
 	get_tree().paused = false
 
 
+## macOS hides a borderless full-screen window when the operator switches apps,
+## so it can miss three times. Coming back to the game tries again.
+func test_the_board_window_comes_back_when_the_game_gets_focus_again() -> void:
+	var b := _booth()
+	b.refresh()
+	_lands = false
+	for i in 6:
+		b.refresh()
+	assert_int(b.mode).is_equal(Booth.BoardMode.INLINE)
+	_lands = true
+	b._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	b.refresh()
+	assert_int(b.mode).is_equal(Booth.BoardMode.WINDOW)
+	assert_bool(is_instance_valid(b.window)).is_true()

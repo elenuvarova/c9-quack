@@ -67,6 +67,13 @@ static func board_screen(game_screen: int, screen_count: int) -> int:
 	return (game_screen + 1) % maxi(screen_count, 1)
 
 
+func _notification(what: int) -> void:
+	# macOS hides a borderless window that covers a screen while another app is
+	# in front, which counts as misses. Back in the game, try the window again.
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_misses = 0
+
+
 ## Whether a press would start a game now: only then is the queue invited.
 func _inviting() -> bool:
 	return flow == null or (flow.screen == BoothFlow.Screen.ATTRACT and not (is_inside_tree() and get_tree().paused))
