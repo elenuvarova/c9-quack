@@ -421,6 +421,12 @@ func close_operator_menu() -> void:
 	# The press that closed the menu must not reach the game as well.
 	flow.swallow_press()
 	_quack_blocked = true
+	# A charge the menu interrupted would fire as a quack now: drop it, and
+	# what the arena has not read yet with it.
+	_current_input["quack"] = false
+	_quack_unread = false
+	if is_instance_valid(arena) and arena.run != null:
+		arena.run.charge.cancel()
 
 
 func is_operator_menu_open() -> bool:

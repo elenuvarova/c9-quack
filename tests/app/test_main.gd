@@ -640,6 +640,62 @@ func test_a_direction_held_from_the_run_does_not_change_the_letters() -> void:
 	assert_str(flow.picker.name()).is_equal("BAA")
 
 
+## A run with the button held until the duck is charging.
+func _charging_run(m: Main, quacks: Array) -> void:
+	_tap(m)
+	m.arena.run.quacked.connect(func(_p: Vector2, _r: float, _k: int) -> void: quacks.append(1))
+	_quack = true
+	_play_frames(m, 0.3)
+	assert_bool(m.arena.run.charge.is_charging()).is_true()
+
+
+func test_closing_the_operator_menu_does_not_fire_the_charge() -> void:
+	var m := _main()
+	var quacks := []
+	_charging_run(m, quacks)
+	m.open_operator_menu()
+	_quack = false # let go while the menu was open
+	m._process(DT)
+	m.close_operator_menu()
+	m.arena._physics_process(DT) # a physics step may come before the next frame
+	_play_frames(m, 0.3)
+	assert_int(quacks.size()).is_equal(0)
+
+
+func test_closing_the_menu_with_the_button_does_not_fire_the_charge() -> void:
+	var m := _main()
+	var quacks := []
+	_charging_run(m, quacks)
+	m.open_operator_menu()
+	_quack = false
+	m._process(DT)
+	(m.get("_menu") as OperatorMenu).selected = OperatorMenu.Item.CLOSE
+	_quack = true
+	m._process(DT)
+	assert_bool(m.is_operator_menu_open()).is_false()
+	m.arena._physics_process(DT)
+	_play_frames(m, 0.3)
+	_quack = false
+	_play_frames(m, 0.3)
+	assert_int(quacks.size()).is_equal(0)
+
+
+func test_after_the_menu_the_button_quacks_again() -> void:
+	var m := _main()
+	var quacks := []
+	_charging_run(m, quacks)
+	m.open_operator_menu()
+	_quack = false
+	m._process(DT)
+	m.close_operator_menu()
+	_play_frames(m, 0.3)
+	_quack = true
+	_play_frames(m, 0.3)
+	_quack = false
+	_play_frames(m, 0.3)
+	assert_int(quacks.size()).is_equal(1)
+
+
 func test_the_title_follows_the_quack_button_setting() -> void:
 	var m := _main()
 	assert_bool((m.get("_view") as Attract).toggle_hold).is_false()
