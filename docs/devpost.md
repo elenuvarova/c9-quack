@@ -175,7 +175,7 @@ Entry for the Cloud9 × JetBrains "Sky's The Limit" hackathon 2026, Category 3: 
 
 ## Submission-day checklist
 
-Steps 1 to 5, 7 and 8 were done on 24 Dec with Elena's yes. Still Elena's: 6 (a real Windows computer), 9, 10 and 11. The release tag has to match what the website serves.
+Steps 1 to 5, 7 and 8 were done on 24 Dec with Elena's yes. Step 6 was done on GitHub's Windows and macOS machines, without sound; a real computer is still worth a try. Still Elena's: 9, 10 and 11. The release tag has to match what the website serves.
 
 1. In `web/shell.src.html` remove the `noindex` robots tag, run `python3 tools/make_web_shell.py` and commit both files.
 2. Run `tools/test.sh` and `tools/soak.sh 1000` (about six minutes). If the numbers changed, update them here and in the README, `AI_SHOWCASE.md` and `case/claims.md`. Commit and push `proto/greybox`.
