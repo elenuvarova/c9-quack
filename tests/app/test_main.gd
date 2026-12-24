@@ -618,3 +618,11 @@ func test_the_name_screen_and_the_board_know_the_place_and_the_score() -> void:
 	flow.tick(6.1, {"move": Vector2.ZERO, "quack": false})
 	assert_int(flow.screen).is_equal(BoothFlow.Screen.BOARD)
 	assert_int((m.get("_view") as Leaderboard).own_score).is_equal(34)
+func test_the_title_follows_the_quack_button_setting() -> void:
+	var m := _main()
+	assert_bool((m.get("_view") as Attract).toggle_hold).is_false()
+	m.booth.toggle_hold = true
+	m.call("_apply_booth")
+	assert_bool((m.get("_view") as Attract).toggle_hold).is_true()
+	_flow(m).to_attract()
+	assert_bool((m.get("_view") as Attract).toggle_hold).is_true()

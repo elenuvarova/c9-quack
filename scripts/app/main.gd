@@ -437,6 +437,8 @@ func _apply_booth() -> void:
 	_hold.enabled = booth.toggle_hold
 	if is_instance_valid(arena):
 		arena.shake_enabled = booth.shake
+	if is_instance_valid(_view) and _view is Attract:
+		(_view as Attract).toggle_hold = booth.toggle_hold
 	_apply_window()
 
 
@@ -485,6 +487,7 @@ func _show_screen(next: BoothFlow.Screen) -> void:
 			var attract := Attract.new()
 			attract.flow = flow
 			attract.scores = scores
+			attract.toggle_hold = booth.toggle_hold
 			attract.run_source = func() -> Run: return arena.run if is_instance_valid(arena) else null
 			_set_view(attract)
 		BoothFlow.Screen.PLAY:
