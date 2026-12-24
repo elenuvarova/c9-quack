@@ -30,6 +30,9 @@ var _charge: AudioStreamPlayer
 var _charge_fade := 0.0
 var _music: AudioStreamPlayer
 var _want_music := false
+## Runs take turns, so the booth next door does not hear the same opening all day.
+var _starts: Array[float] = [0.0, LOOP_START]
+var _fresh_starts := 0
 ## Where the music stood when the menu took it; negative while nothing is held.
 var _held := -1.0
 ## Where the music player last started, and when.
@@ -177,7 +180,8 @@ func music(on: bool) -> void:
 		return
 	var from := _held
 	if from < 0.0:
-		from = 0.0
+		from = _starts[_fresh_starts % _starts.size()]
+		_fresh_starts += 1
 	_held = -1.0
 	_start(from)
 

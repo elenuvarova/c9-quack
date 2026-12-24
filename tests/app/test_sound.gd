@@ -256,3 +256,13 @@ func test_web_reads_the_music_position_a_second_late() -> void:
 	# Just after a start the browser still says the start itself, or the last sound's place.
 	assert_float(Sound.heard_position(45.0, 45.0, 0.5, true)).is_equal(45.5)
 	assert_float(Sound.heard_position(123.7, 45.0, 0.0, true)).is_equal(45.0)
+
+
+func test_runs_take_turns_between_two_starting_points() -> void:
+	var s := _sound()
+	var froms := []
+	for i in 3:
+		s.music(true)
+		froms.append(s.get("_from"))
+		s.music(false)
+	assert_array(froms).contains_exactly([0.0, Sound.LOOP_START, 0.0])
