@@ -956,6 +956,22 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 			}
 		};
 	}
+	// A screen that is being played on must not go dark (the desktop builds see to that themselves).
+	// Only without touch or in full screen: a visitor's phone is left to fall asleep as usual.
+	let lock = null, used = false;
+	function stayAwake() {
+		if (!used || !navigator.wakeLock || document.hidden) return;
+		const wanted = !navigator.maxTouchPoints || !!document.fullscreenElement;
+		if (wanted && !lock) {
+			// Refused (a low battery, say): the next press asks again.
+			lock = navigator.wakeLock.request("screen").then((got) => { got.addEventListener("release", () => { lock = null; }); return got; }, () => { lock = null; });
+		} else if (!wanted && lock) {
+			lock.then((got) => got && got.release());
+		}
+	}
+	const firstUse = () => { used = true; stayAwake(); };
+	for (const type of ["keydown", "pointerdown", "gamepadconnected"]) addEventListener(type, firstUse);
+	for (const type of ["visibilitychange", "fullscreenchange"]) document.addEventListener(type, stayAwake);
 	let hushed = [];
 	document.addEventListener("visibilitychange", () => {
 		if (document.hidden) {

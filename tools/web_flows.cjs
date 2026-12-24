@@ -508,6 +508,20 @@ Object.assign(SCENARIOS, {
 		await s.close();
 	},
 
+	// The screen is kept awake once somebody has played, on a computer; a phone only in full screen.
+	async wake_lock(open) {
+		const fake = () => { window.__locks = 0; Object.defineProperty(navigator, "wakeLock", { configurable: true, value: { request: async () => { window.__locks += 1; const l = new EventTarget(); l.release = async () => { window.__locks -= 1; l.dispatchEvent(new Event("release")); }; return l; } } }); };
+		for (const [label, touch, want] of [["computer", false, 1], ["phone", true, 0]]) {
+			const s = await open({ query: "?sim=1", unready: true, touch, size: touch ? "844x390" : "1280x720", init: [[fake]] });
+			const locks = () => s.page.evaluate(() => window.__locks);
+			await sleep(800);
+			s.check(await locks() === 0, `${label}: nothing is asked before anybody has touched it`, await locks());
+			await s.page.keyboard.press("Space"); await s.page.keyboard.press("Space"); await sleep(300);
+			s.check(await locks() === want, `${label}: ${want ? "one lock after a press" : "a phone may sleep"}`, await locks());
+			await s.close();
+		}
+	},
+
 	// Somebody with low vision can pinch the loading screen bigger; two thumbs on the game never zoom
 	// it by accident; a page left zoomed can be pinched back.
 	async zoom(open) {
