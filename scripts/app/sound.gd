@@ -18,6 +18,8 @@ const SFX_DB := -4.0
 const MUSIC_DB := -12.0
 ## How long the charge sound takes to die away once the charge is over.
 const CHARGE_FADE := 0.06
+## Its row in event_log: tools/mix_take_sound.py ends the charge sound there.
+const CHARGE_STOP := "charge_stop"
 ## In the browser the music position reads this much low: Godot starts counting a
 ## second after the sound starts, and until then it has nothing to say.
 const WEB_LAG := 1.0
@@ -162,6 +164,8 @@ func _free_player() -> AudioStreamPlayer:
 
 ## The charge is over (let go, bumped or popped): its sound dies away at once.
 func stop_charge() -> void:
+	if log_events:
+		event_log.append([clock.call(), CHARGE_STOP, 1.0, 0.0])
 	if _charge != null and _charge.playing and _charge_fade <= 0.0:
 		_charge_fade = CHARGE_FADE
 

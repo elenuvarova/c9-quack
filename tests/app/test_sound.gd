@@ -138,6 +138,23 @@ func test_letting_go_stops_the_charge_sound() -> void:
 	assert_bool(charge.playing).is_false()
 
 
+func test_a_take_logs_where_the_charge_sound_stops() -> void:
+	# The video's sound is mixed from this log, not recorded.
+	var pair := _arena_with_sound()
+	var arena: Arena = pair[0]
+	var sound: Sound = pair[1]
+	sound.log_events = true
+	var held := [true]
+	arena.input_source = func() -> Dictionary: return {"move": Vector2.ZERO, "quack": held[0]}
+	for i in 12:
+		arena._physics_process(DT)
+	held[0] = false
+	arena._physics_process(DT)
+	var names := sound.event_log.map(func(e: Array) -> String: return e[1])
+	assert_array(names).contains(["charge", Sound.CHARGE_STOP])
+	assert_int(names.find(Sound.CHARGE_STOP)).is_greater(names.find("charge"))
+
+
 ## The samples of a sound file, -1 to 1 (all effects are 16-bit mono).
 func _samples(sfx: String) -> PackedFloat32Array:
 	var bytes := FileAccess.get_file_as_bytes(Sound.SFX_DIR + sfx + ".wav")
