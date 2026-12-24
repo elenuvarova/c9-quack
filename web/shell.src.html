@@ -928,6 +928,9 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	};
 	addEventListener("blur", releaseAll);
 	addEventListener("pagehide", releaseAll);
+	// On an iPhone the silent switch mutes Web Audio unless the page says it is playing something,
+	// and it has to say so before the engine makes its sound. Other browsers have no audioSession.
+	try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { console.warn(e); }
 	// The game stands still in a hidden tab, so its sound does too.
 	const audio = [];
 	if (window.AudioContext) {
