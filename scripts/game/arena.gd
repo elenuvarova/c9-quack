@@ -209,6 +209,8 @@ func _sound_watch(delta: float) -> void:
 	var fill := run.charge.fill()
 	if fill > 0.0 and _last_fill <= 0.0:
 		_sfx(&"charge")
+	elif fill <= 0.0 and _last_fill > 0.0 and sound != null:
+		sound.stop_charge()
 	_last_fill = fill
 	_eat_streak_left = maxf(0.0, _eat_streak_left - delta)
 	for d: DrifterState in run.drifters:
