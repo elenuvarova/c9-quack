@@ -5,6 +5,8 @@ extends RefCounted
 const MAX_ENTRIES := 100
 const SECONDS_PER_DAY := 24 * 60 * 60
 
+## Counts the saves, so the newer of two files is known without trusting the clock.
+var revision := 0
 var _entries: Array[Dictionary] = []
 
 
@@ -78,7 +80,7 @@ static func _counts(entry: Dictionary, since_unix: int) -> bool:
 
 
 func to_json() -> String:
-	return JSON.stringify({"version": 1, "entries": _entries})
+	return JSON.stringify({"version": 1, "revision": revision, "entries": _entries})
 
 
 ## True if `text` is a saved table, however few of its records are usable.
@@ -95,6 +97,9 @@ static func from_json(text: String) -> ScoreTable:
 	var records: Variant = parser.data.get("entries", null)
 	if not records is Array:
 		return table
+	var saved: Variant = parser.data.get("revision", 0)
+	if _is_number(saved):
+		table.revision = int(saved)
 	for record in records:
 		if not record is Dictionary:
 			continue

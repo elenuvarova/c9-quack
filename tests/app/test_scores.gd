@@ -226,3 +226,34 @@ func test_a_damaged_file_never_replaces_the_good_copy_before_it() -> void:
 	scores.submit("NEW", 50)
 	assert_str(FileAccess.get_file_as_string(PATH + ".bak")).is_equal(before)
 	assert_array(_names()).is_equal(["NEW", "DEF", "ABC"])
+
+
+## The rename failed: the old table is still in place and the new one is in .tmp.
+func _left_in_temp(change: Callable) -> void:
+	var scores := _saved(["ABC"])
+	var old := FileAccess.get_file_as_string(PATH)
+	change.call(scores)
+	var new := FileAccess.get_file_as_string(PATH)
+	_put(TEMP_PATH, new)
+	_put(PATH, old)
+
+
+func test_a_newer_table_left_in_temp_is_not_lost() -> void:
+	_left_in_temp(func(s: Scores) -> void: s.submit("DEF", 99))
+	assert_array(_names()).is_equal(["DEF", "ABC"])
+
+
+func test_a_reset_left_in_temp_is_not_undone() -> void:
+	_left_in_temp(func(s: Scores) -> void: s.reset())
+	assert_array(_names()).is_empty()
+
+
+func test_an_old_leftover_temp_does_not_win() -> void:
+	var scores := _saved(["ABC"])
+	var old := FileAccess.get_file_as_string(PATH)
+	scores.submit("DEF", 99)
+	_put(TEMP_PATH, old)
+	assert_array(_names()).is_equal(["DEF", "ABC"])
+	scores.reset()
+	_put(TEMP_PATH, old)
+	assert_array(_names()).is_empty()

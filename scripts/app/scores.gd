@@ -11,22 +11,38 @@ var _today := 0
 var _today_until_msec := 0
 
 
-## Reads the table. A file that is missing, empty, damaged or locked falls back
-## to the copy a cut-off save left (.tmp), then to the save before it (.bak).
+## Reads the table. A .tmp that was saved after the file (the rename failed) wins
+## over it. A file that is missing, empty, damaged or locked falls back to the
+## newer of that copy and the save before it (.bak).
 func load_table() -> void:
 	table = ScoreTable.new()
 	var text := _read(path)
-	if ScoreTable.is_table(text):
-		table = ScoreTable.from_json(text)
-		return
-	if FileAccess.file_exists(path) and (text == LOCKED or not text.strip_edges().is_empty()):
-		_set_aside()
-	for copy: String in [path + ".tmp", path + ".bak"]:
-		var kept := _read(copy)
-		if ScoreTable.is_table(kept):
-			push_warning("scores taken from %s" % copy)
-			table = ScoreTable.from_json(kept)
-			return
+	var copies := [path, path + ".tmp"]
+	if not ScoreTable.is_table(text):
+		if FileAccess.file_exists(path) and (text == LOCKED or not text.strip_edges().is_empty()):
+			_set_aside()
+		copies = [path + ".tmp", path + ".bak"]
+	var kept := _newest(copies)
+	if kept != null:
+		table = kept
+
+
+## The most recently saved table among these files, the first of equals, or null.
+func _newest(files: Array) -> ScoreTable:
+	var best: ScoreTable = null
+	var from := ""
+	for file: String in files:
+		var text := _read(file)
+		if not ScoreTable.is_table(text):
+			continue
+		var found := ScoreTable.from_json(text)
+		if best == null or found.revision > best.revision:
+			best = found
+			from = file
+	if best != null and from != path:
+		push_warning("scores taken from %s" % from)
+	return best
+
 
 
 const LOCKED := "locked"
@@ -86,6 +102,7 @@ func today_start() -> int:
 ## A nearly full disk can cut a write short and still report no error, so the
 ## copy is read back before it replaces anything.
 func _save() -> void:
+	table.revision += 1
 	var json := table.to_json()
 	var temp_path := path + ".tmp"
 	if _write(temp_path, json) != OK or _read(temp_path) != json:
