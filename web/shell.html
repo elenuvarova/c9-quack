@@ -236,6 +236,18 @@ h1.quacked span:nth-child(5) { animation-delay: .16s; }
 .status .pct { color: var(--text); font-variant-numeric: tabular-nums; }
 .status .dots-anim::after { content: ""; animation: ellipsis 1.2s steps(4) infinite; }
 #boot.failed .status .phase { color: var(--danger); }
+#boot.failed .status .dots-anim::after { content: none; }
+
+/* What went wrong, in words, and the way out. */
+.oops { display: flex; flex-direction: column; align-items: center; gap: calc(var(--s) * 8px); margin-top: calc(var(--s) * 14px); padding: 0 16px; text-align: center; }
+.oops[hidden] { display: none; }
+.oops p { margin: 0; max-width: 34em; font-size: max(16px, calc(var(--s) * 14px)); }
+.oops button {
+	font: max(20px, calc(var(--s) * 16px)) monogram, monospace; cursor: pointer;
+	min-height: 44px; padding: 0 calc(var(--s) * 16px);
+	color: var(--ink); background: var(--quack); border: var(--px) solid #c97f00; border-radius: 999px;
+}
+.oops button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 
 /* Bottom corners: a console log and the controls. */
 .log, .keys {
@@ -396,6 +408,10 @@ $GODOT_HEAD_INCLUDE
 			<span class="phase" id="phase" role="status" aria-live="polite">fetching the engine</span>
 			<span class="pct" id="pct">0%</span>
 		</div>
+		<div class="oops" id="oops" role="alert" hidden>
+			<p id="oops-text"></p>
+			<button type="button" id="retry">try again</button>
+		</div>
 	</main>
 
 	<div class="log" id="log" aria-hidden="true"></div>
@@ -415,7 +431,6 @@ $GODOT_HEAD_INCLUDE
 	<div class="pad-hint portrait-only" id="pad-hint">turn it sideways for a&nbsp;bigger duck</div>
 </div>
 
-<script src="$GODOT_URL"></script>
 <script>
 const GODOT_CONFIG = $GODOT_CONFIG;
 const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
@@ -721,15 +736,29 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		canvas.focus();
 	}
 
-	function fail(err, advice) {
+	// The log is small and phones do not show it, so what a visitor has to know goes under the bar.
+	const oops = $("oops"), oopsText = $("oops-text"), retry = $("retry");
+	retry.addEventListener("click", () => location.reload());
+	function fail(err, text) {
 		if (st.failed) return;
 		console.error(err);
 		st.failed = true;
 		boot.classList.add("failed");
+		boot.setAttribute("aria-busy", "false");
 		setPhase("build failed");
 		const msg = err instanceof Error ? err.message : String(err || "unknown error");
 		addLog("✗ " + msg, "bad");
-		addLog("› " + (advice || "reload the page to try again"));
+		oopsText.textContent = text;
+		oops.hidden = false;
+		retry.focus();
+	}
+	// A stalled download that moves again is not a failure after all.
+	function carryOn() {
+		st.failed = false;
+		boot.classList.remove("failed");
+		boot.setAttribute("aria-busy", "true");
+		setPhase("fetching the engine", true);
+		oops.hidden = true;
 	}
 
 	// ---------- the game's canvas ----------
@@ -939,23 +968,61 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		}
 		return;
 	}
-	const engine = new Engine(GODOT_CONFIG);
-	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
-	if (missing.length !== 0) {
-		fail(new Error("this browser lacks " + missing.join(", ")), "try Chrome, Edge, Firefox or Safari on a\u00a0computer");
-		return;
+	const BROKE = "The game didn\u2019t load: the download broke off or the browser stopped it. Check the connection and try again.";
+	const STILL_QUIET = "The download has stopped moving. Check the connection and try again.";
+	const OTHER_BROWSER = " Try Chrome, Edge, Firefox or Safari on a\u00a0computer.";
+	// Seconds without a byte before the page says so (the checks in tools/ set it shorter).
+	const PATIENCE = window.__stallSeconds || 30;
+	let quiet = 0, got = -1, stalled = false;
+	const watch = setInterval(() => {
+		if (st.resolved || st.real >= 1 || (st.failed && !stalled)) { if (!stalled) clearInterval(watch); return; }
+		if (document.hidden || stalled || ++quiet < PATIENCE) return;
+		stalled = true;
+		fail(new Error("no data for " + PATIENCE + " s"), STILL_QUIET);
+	}, 1000);
+	function moving() {
+		quiet = 0;
+		if (stalled) { stalled = false; carryOn(); }
 	}
-	// The engine loses some download errors: startGame() never settles when index.wasm does not
-	// arrive or any file breaks off half-way. They still surface as unhandled rejections.
-	addEventListener("unhandledrejection", (e) => { if (!st.resolved) fail(e.reason); });
-	engine.startGame({
-		onProgress: function (current, total) {
-			if (current > 0 && total > 0) st.real = Math.min(1, current / total);
-		},
-	}).then(() => {
-		st.real = 1;
-		st.resolved = true;
-	}, (err) => fail(err));
+	// A download or a start that failed for good: no later byte can take the message away.
+	function broke(err, text) {
+		if (stalled) { stalled = false; carryOn(); }
+		clearInterval(watch);
+		fail(err, text || BROKE);
+	}
+
+	function startEngine() {
+		if (typeof Engine === "undefined") { broke(new Error("index.js did not load")); return; }
+		const engine = new Engine(GODOT_CONFIG);
+		const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+		if (missing.length !== 0) {
+			const what = missing.some((m) => m.startsWith("WebGL2"))
+				? "This browser can\u2019t draw the game: it has no WebGL 2."
+				: "This browser is missing something the game needs.";
+			broke(new Error("this browser lacks " + missing.join(", ")), what + OTHER_BROWSER);
+			return;
+		}
+		// The engine loses some download errors: startGame() never settles when index.wasm does not
+		// arrive or any file breaks off half-way. They still surface as unhandled rejections.
+		addEventListener("unhandledrejection", (e) => { if (!st.resolved) broke(e.reason); });
+		engine.startGame({
+			onProgress: function (current, total) {
+				if (current !== got) { got = current; moving(); }
+				if (current > 0 && total > 0) st.real = Math.min(1, current / total);
+			},
+		}).then(() => {
+			moving();
+			st.real = 1;
+			st.resolved = true;
+		}, (err) => broke(err));
+	}
+	// Added from here, not as a tag in the page: a tag that never answers would stop this script
+	// from running at all, and one that fails says nothing.
+	const script = document.createElement("script");
+	script.src = "$GODOT_URL";
+	script.onload = startEngine;
+	script.onerror = () => broke(new Error("index.js did not load"));
+	document.body.appendChild(script);
 }());
 </script>
 </body>
