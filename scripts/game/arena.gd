@@ -666,7 +666,9 @@ func _draw_edge_warning(outside: Vector2) -> void:
 	var at := Vector2(clampf(outside.x, f.position.x, f.end.x), clampf(outside.y, f.position.y, f.end.y))
 	if fmod(_time, 0.4) < 0.25:
 		draw_circle(at, 4.0, Palette.DANGER)
-		draw_string(Style.DISPLAY, at + Vector2(-1.5, 3.0), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Palette.WHITE)
+		# The "!" as two blocks: the font's glyph sits off-centre in its cell.
+		draw_rect(Rect2(at + Vector2(-1.0, -3.0), Vector2(2.0, 3.5)), Palette.WHITE)
+		draw_rect(Rect2(at + Vector2(-1.0, 1.5), Vector2(2.0, 1.5)), Palette.WHITE)
 
 
 ## The "Got a min?" notification sits where it really is: its body on the
