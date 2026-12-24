@@ -67,6 +67,11 @@ static func board_screen(game_screen: int, screen_count: int) -> int:
 	return (game_screen + 1) % maxi(screen_count, 1)
 
 
+## Whether a press would start a game now: only then is the queue invited.
+func _inviting() -> bool:
+	return flow == null or (flow.screen == BoothFlow.Screen.ATTRACT and not (is_inside_tree() and get_tree().paused))
+
+
 func _process(delta: float) -> void:
 	_poll -= delta
 	if _poll <= 0.0:
@@ -77,10 +82,12 @@ func _process(delta: float) -> void:
 	var today := scores.today_start() if scores != null else 0
 	# The window only redraws on change, so the prompt's blink counts as one.
 	var prompt_on := ScreenKit.prompt_visible()
-	if _board.live_score != live_score or _board.last_rank != last_rank or _board.today_start != today or prompt_on != _prompt_on:
+	var inviting := _inviting()
+	if _board.inviting != inviting or _board.live_score != live_score or _board.last_rank != last_rank or _board.today_start != today or prompt_on != _prompt_on:
 		_board.live_score = live_score
 		_board.last_rank = last_rank
 		_board.today_start = today
+		_board.inviting = inviting
 		_prompt_on = prompt_on
 		redraw()
 
@@ -168,6 +175,7 @@ func _open(screen: int, count: int) -> void:
 	_board = Leaderboard.new()
 	_board.table = scores.table if scores != null else null
 	_board.footer = Leaderboard.Footer.LIVE
+	_board.inviting = _inviting()
 	_board.live_score = live_score
 	_board.last_rank = last_rank
 	_board.today_start = scores.today_start() if scores != null else 0

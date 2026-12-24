@@ -193,3 +193,33 @@ func test_the_board_reopens_when_its_monitor_changes_size() -> void:
 	b.refresh()
 	assert_object(b.window).is_not_null()
 	assert_object(b.window).is_not_same(before)
+
+
+## The window invites the queue only when a press would start a game: not while
+## someone reads their result, types a name or looks at their place.
+func test_the_window_invites_the_queue_only_on_attract() -> void:
+	var b := _booth()
+	b.refresh()
+	b._process(0.0)
+	assert_bool(b.board_view().inviting).is_true()
+	for screen: BoothFlow.Screen in [BoothFlow.Screen.RESULT, BoothFlow.Screen.NAME, BoothFlow.Screen.BOARD]:
+		b.flow.screen = screen
+		var before := b.redraws
+		b._process(0.0)
+		assert_bool(b.board_view().inviting).is_false()
+		assert_int(b.redraws).is_greater(before)
+		b.flow.screen = BoothFlow.Screen.ATTRACT
+		b._process(0.0)
+		assert_bool(b.board_view().inviting).is_true()
+
+
+func test_no_invitation_while_the_operator_menu_holds_the_game() -> void:
+	var b := _booth()
+	b.refresh()
+	get_tree().paused = true
+	b.process_mode = Node.PROCESS_MODE_ALWAYS
+	b._process(0.0)
+	assert_bool(b.board_view().inviting).is_false()
+	get_tree().paused = false
+
+
