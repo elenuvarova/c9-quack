@@ -276,13 +276,18 @@ func _process(delta: float) -> void:
 
 
 ## The web page draws the touch controls (web/shell.src.html). It is told which
-## screen is up, so a tap anywhere on the title starts a run, and says whether
+## screen is up, so a tap or click anywhere on the title starts a run, and says whether
 ## its controls are showing, so the title can name them.
 func _talk_to_page() -> void:
 	_page_wait = 0.5
 	if OS.has_feature("web"):
-		var up := String(BoothFlow.Screen.keys()[flow.screen]).to_lower()
-		Controls.touch = bool(JavaScriptBridge.eval("window.quackScreen='%s';!!window.quackPad" % up, true))
+		Controls.touch = bool(JavaScriptBridge.eval("window.quackScreen='%s';!!window.quackPad" % page_screen(), true))
+
+
+## The screen's name for the page. The operator menu counts as one of its own, so
+## a click on it is not taken for a click on the title underneath.
+func page_screen() -> String:
+	return "menu" if _menu != null else String(BoothFlow.Screen.keys()[flow.screen]).to_lower()
 
 
 func _report_qa(delta: float) -> void:
@@ -415,6 +420,7 @@ func open_operator_menu() -> void:
 	get_tree().paused = true
 	# Sound runs while paused (the menu blips), so the music is held by hand.
 	_sound.hushed = true
+	_talk_to_page()
 
 
 func close_operator_menu() -> void:
@@ -423,6 +429,7 @@ func close_operator_menu() -> void:
 		_menu_view.queue_free()
 	_menu = null
 	_menu_view = null
+	_talk_to_page()
 	get_tree().paused = false
 	_sound.hushed = false
 	# The press that closed the menu must not reach the game as well.
@@ -522,6 +529,8 @@ func _show_screen(next: BoothFlow.Screen) -> void:
 				logbook.eaten = _last_run.eaten.duplicate(true)
 			logbook.score = flow.last_score
 			logbook.cause = flow.last_cause
+			if not _lives_lost.is_empty():
+				logbook.last_loss = _lives_lost[-1]
 			logbook.flow = flow
 			_set_view(logbook)
 		BoothFlow.Screen.NAME:

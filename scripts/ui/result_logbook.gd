@@ -6,6 +6,8 @@ extends Node2D
 var eaten: Array[Dictionary] = []
 var score := 0
 var cause := &""
+## What took the last life lost: &"cursor", &"build_failed" or &"" (none lost).
+var last_loss := &""
 ## Shows the prompt only once the button counts; null shows it at once.
 var flow: BoothFlow
 
@@ -17,7 +19,7 @@ func _draw() -> void:
 	ScreenKit.backdrop(self)
 	var box := Rect2(16, 8, 288, 164)
 	ScreenKit.panel(self, box, "build.log")
-	ScreenKit.title(self, cause_text(cause), 36, 8, cause_color(cause))
+	ScreenKit.title(self, cause_text(cause, last_loss), 36, 8, cause_color(cause))
 	ScreenKit.text(self, tally_text(eaten.size(), score), Vector2(0, 54), 16, Style.DUCK, ScreenKit.W)
 	var count := mini(eaten.size(), COLUMNS * ROWS)
 	for i in count:
@@ -48,7 +50,9 @@ static func tally_text(bugs: int, points: int) -> String:
 	return "%d %s FIXED - SCORE %d" % [bugs, "BUG" if bugs == 1 else "BUGS", points]
 
 
-static func cause_text(why: StringName) -> String:
+## The run stops the moment the last life goes, before the arena can show its
+## "CURSOR! -1 LIFE", so the reason is named here.
+static func cause_text(why: StringName, loss := &"") -> String:
 	match why:
 		&"workday_over":
 			# Lasting the whole day is the best ending there is.
@@ -56,6 +60,11 @@ static func cause_text(why: StringName) -> String:
 		&"build_failed":
 			return "BUILD FAILED"
 		&"no_lives":
+			match loss:
+				&"cursor":
+					return "CURSOR! NO LIVES LEFT"
+				&"build_failed":
+					return "BUILD FAILED. NO LIVES LEFT"
 			return "NO LIVES LEFT"
 		_:
 			return "RUN COMPLETE"

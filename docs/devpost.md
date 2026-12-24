@@ -6,7 +6,7 @@ Every number below comes from the repository and is listed with its source in [c
 
 | Devpost asks for | Where it is |
 |---|---|
-| Working project (judge-accessible build) | <https://quack.ontwrpn.com> in any browser; macOS and Windows builds are attached to the [v1.0 release](https://github.com/elenuvarova/c9-quack/releases/tag/v1.0) |
+| Working project (judge-accessible build) | <https://quack.ontwrpn.com> in any browser; macOS and Windows builds are attached to the [v1.0.1 release](https://github.com/elenuvarova/c9-quack/releases/tag/v1.0.1) |
 | Code repository (public, open-source licence) | <https://github.com/elenuvarova/c9-quack>, MIT, `.idea` and `.junie` committed |
 | Demo video (public, YouTube, under 3 min) | `~/Movies/Quack video/renders/quack-v2.1.mp4`, 1:42; upload text below |
 | Methodology write-up | Section "Methodology" below |
@@ -51,7 +51,7 @@ The booth brief asked for something a fan can understand in seconds and finish i
 
 Godot 4.7 and GDScript in **JetBrains Rider**, with **JetBrains Air** running Claude as the main agent and **Junie** taking over from a written handoff on the first day, for nine commits.
 
-The rules are one plain class, `Run.step(dt, move, quack_held)`, with no scene nodes. Scenes only draw its state. The same class is driven by the player, by the rule tests (the whole suite is 393 tests), by the attract-screen bot and by a soak harness that plays 1000 full booth cycles in a row and checks that nothing leaks.
+The rules are one plain class, `Run.step(dt, move, quack_held)`, with no scene nodes. Scenes only draw its state. The same class is driven by the player, by the rule tests (the whole suite is 400 tests), by the attract-screen bot and by a soak harness that plays 1000 full booth cycles in a row and checks that nothing leaks.
 
 Elena made the main product decisions: the ConSumo structure, the cast, pixel art over stickers, eating on touch, which sprites were final. The agents settled smaller ones, such as most of the tuning numbers. They wrote the code, the tests and the tools. Claude turned Higgsfield concepts into animated pixel art in PixelLab and made the sound there too, except the combo sound, which a script computes. Every asset is listed with its source in `assets/ASSETS.md`. The log of who did and decided what is `AI_SHOWCASE.md`.
 
@@ -66,7 +66,7 @@ The booth shell (screen flow, offline leaderboard, operator menu, second-monitor
 ## Accomplishments that we're proud of
 
 - A complete booth loop from attract screen to leaderboard and back, with no reset needed between players.
-- 393 automated tests, all green; 1000 booth cycles in a row with no leaked nodes.
+- 400 automated tests, all green; 1000 booth cycles in a row with no leaked nodes.
 - A freeze found by the soak harness before any player could hit it at a booth.
 - A second-monitor leaderboard built to open and close itself when a monitor is plugged in or out (not yet tried on a real second monitor).
 - A custom web loading screen: the duck walks the real download progress and quacks the game open.
@@ -101,7 +101,7 @@ godot, gdscript, jetbrains-rider, jetbrains-air, junie, claude, pixellab, higgsf
 
 - https://quack.ontwrpn.com
 - https://github.com/elenuvarova/c9-quack
-- https://github.com/elenuvarova/c9-quack/releases/tag/v1.0
+- https://github.com/elenuvarova/c9-quack/releases/tag/v1.0.1
 
 ## Methodology write-up
 
@@ -185,7 +185,7 @@ Steps 1 to 5, 7 and 8 were done on 24 Dec with Elena's yes. Step 6 was done on G
 4. Make the GitHub repository public. Check that the About panel shows "MIT license", set the website to https://quack.ontwrpn.com and add topics.
 5. Make a fresh clone of `main`, import it once (`godot --headless --path . --import`), do not open it in the editor, and run `tools/export.sh`.
 6. Start the builds on a real Mac and a real Windows computer. The operator menu must show the commit without `-dirty`.
-7. Tag that commit `v1.0`. Attach `build/macos/Quack.zip` and `build/windows/Quack-windows.zip` to a GitHub Release, with the first-start steps for unsigned apps from the [booth guide](booth-guide.md).
+7. Tag that commit (`v1.0` on 24 Dec, `v1.0.1` on 25 Dec). Attach `build/macos/Quack.zip` and `build/windows/Quack-windows.zip` to a GitHub Release, with the first-start steps for unsigned apps from the [booth guide](booth-guide.md).
 8. Remove the `X-Robots-Tag` header in the private `quack-web` repository and push it. From the fresh clone run `tools/publish_web.sh`; it needs a clone of `quack-web` next to it, or its path in `SITE_REPO`, and the two deploy ids in `~/.quack_publish` (the script says which when they are missing). Wait for "Live:".
 9. Upload the video to YouTube as Public with the text above.
 10. On Devpost: create the project, choose Category 3 and opt into the Best AI-Powered Workflow Story bonus. Paste each section above, upload the gallery, add the YouTube link, and submit by 11 Jan.

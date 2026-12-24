@@ -36,12 +36,17 @@ const PAD_AXES := {
 }
 
 
-## Safe to call more than once: rebuilds each action from scratch.
 ## True on a phone or tablet, where web/shell.src.html draws a stick on the
 ## glass: the screens then say "stick" instead of "arrows".
 static var touch := false
 
 
+## Nothing to press but a keyboard: no gamepad or button box, no controls on the glass.
+static func keyboard_only() -> bool:
+	return not touch and Input.get_connected_joypads().is_empty()
+
+
+## Safe to call more than once: rebuilds each action from scratch.
 static func ensure() -> void:
 	for action: StringName in KEYS:
 		if InputMap.has_action(action):

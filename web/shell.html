@@ -914,7 +914,18 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	const keyboard = new Map();
 	const byCode = new Map([...Object.values(KEYS),
 		["KeyA", 65], ["KeyD", 68], ["KeyW", 87], ["KeyS", 83], ["KeyZ", 90], ["Enter", 13], ["NumpadEnter", 13], ["Escape", 27]]);
-	addEventListener("keydown", (e) => { if (e.isTrusted && byCode.has(e.code)) keyboard.set(e.code, byCode.get(e.code)); }, true);
+	// Keys that stay the browser's: F1 to F12, and shortcuts such as Ctrl+R or Ctrl+plus. The engine
+	// keeps every key it hears from the browser, so it must not hear these. Arrows, Space, Enter and
+	// Escape are the game's whatever is held with them: Alt+left would leave the page mid-run.
+	const browsers = (e) => /^F\d+$/.test(e.code) || ((e.ctrlKey || e.metaKey || e.altKey)
+		&& !/^(Control|Meta|Alt|Shift)/.test(e.code) && (e.code.startsWith("Key") || !byCode.has(e.code)));
+	addEventListener("keydown", (e) => {
+		// The engine runs before the loading screen leaves, so a press by a visitor who cannot wait
+		// would start a run nobody sees. A key held since then only repeats: that is no press either.
+		const early = !st.gone || (e.isTrusted && e.repeat && byCode.has(e.code) && !keyboard.has(e.code));
+		if (early || browsers(e)) { e.stopImmediatePropagation(); return; }
+		if (e.isTrusted && byCode.has(e.code)) keyboard.set(e.code, byCode.get(e.code));
+	}, true);
 	addEventListener("keyup", (e) => { if (e.isTrusted) keyboard.delete(e.code); }, true);
 	const releaseKeyboard = () => {
 		for (const [code, keyCode] of keyboard) {
@@ -929,6 +940,30 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		if (stickTouch !== null) releaseStick();
 		if (quackTouch !== null) { quackTouch = null; qbtn.classList.remove("down"); }
 	};
+	// The same for gamepads, which the engine asks about by itself: while the loading screen is up
+	// they lie still, and a button held since then counts once it has been let go.
+	try {
+		const real = navigator.getGamepads, heldEarly = new Set();
+		const UP = { pressed: false, touched: false, value: 0 };
+		const quiet = (p) => p && { id: p.id, index: p.index, mapping: p.mapping, connected: p.connected, timestamp: p.timestamp,
+			axes: st.gone ? p.axes : Array.from(p.axes, () => 0),
+			buttons: Array.from(p.buttons, (b, i) => {
+				const name = p.index + " " + i;
+				if (!b.pressed) heldEarly.delete(name); else if (!st.gone) heldEarly.add(name);
+				return heldEarly.has(name) || !st.gone ? UP : b;
+			}) };
+		if (real) navigator.getGamepads = () => { const all = real.call(navigator); return st.gone && !heldEarly.size ? all : Array.from(all, quiet); };
+	} catch (e) { console.warn(e); }
+	// The title shows a round button, so a click on it starts a run, as a tap does on a phone.
+	let clicked = false;
+	addEventListener("pointerdown", (e) => {
+		if (e.pointerType !== "mouse" || e.button !== 0 || e.ctrlKey || !st.gone || window.quackScreen !== "attract") return;
+		clicked = true;
+		key("quack", true);
+	});
+	const unclick = () => { if (clicked) { clicked = false; key("quack", false); } };
+	addEventListener("pointerup", unclick);
+	addEventListener("pointercancel", unclick);
 	addEventListener("blur", releaseAll);
 	addEventListener("pagehide", releaseAll);
 	// On an iPhone the silent switch mutes Web Audio unless the page says it is playing something,

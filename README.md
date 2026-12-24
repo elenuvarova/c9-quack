@@ -4,7 +4,7 @@ A rubber duck that finally fixes the bugs itself.
 
 **Play it in a browser: https://quack.ontwrpn.com** (keyboard, gamepad, or the on-screen stick on a phone)
 
-**Or download it for macOS or Windows:** [release v1.0](https://github.com/elenuvarova/c9-quack/releases/tag/v1.0). The apps are not signed, so the first start is blocked once; the release page says what to press.
+**Or download it for macOS or Windows:** [release v1.0.1](https://github.com/elenuvarova/c9-quack/releases/tag/v1.0.1). The apps are not signed, so the first start is blocked once; the release page says what to press.
 
 ![Quack: the duck quacks a swarm of bugs onto their backs](docs/img/devpost/quack.gif)
 
@@ -72,7 +72,7 @@ Without the import the window stays grey. If `godot` is not a command on your co
 tools/test.sh
 ```
 
-Runs every [GdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) suite under `tests/` headless and exits non-zero on failure. Set `GODOT_BIN` if `godot` is not on your `PATH`. On 24 Dec 2026: 393 test cases, 0 failures (304 on 22 Dec, three times in a row on a fresh clone). GitHub Actions can run them on Windows too, with a short soak (`.github/workflows/windows-tests.yml`, started by hand).
+Runs every [GdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) suite under `tests/` headless and exits non-zero on failure. Set `GODOT_BIN` if `godot` is not on your `PATH`. On 25 Dec 2026: 400 test cases, 0 failures (304 on 22 Dec, three times in a row on a fresh clone). GitHub Actions can run them on Windows too, with a short soak (`.github/workflows/windows-tests.yml`, started by hand).
 
 ## Soak
 

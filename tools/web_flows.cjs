@@ -445,6 +445,76 @@ Object.assign(SCENARIOS, {
 		await s.close();
 	},
 
+	// A visitor who cannot wait presses while the loading screen is still up. The run must not start
+	// behind it, and a button held through its end must not start one either.
+	async loading_early(open) {
+		for (const how of ["Space", "Enter", "pad"]) {
+			const s = await open({ unready: true, init: how === "pad" ? [[PAD_INIT]] : [] });
+			if (how === "pad") await s.page.evaluate(() => window.__pad.plug(true));
+			const down = () => how === "pad" ? s.page.evaluate(() => window.__pad.set([0, 0], [0])) : s.down(how);
+			const up = () => how === "pad" ? s.page.evaluate(() => window.__pad.set([0, 0], [])) : s.up(how);
+			// Both answers in one breath: on a slow browser the loading screen can leave between two questions.
+			const look = () => s.page.evaluate(() => ({ loading: !!document.getElementById("boot"), screen: window.__quack && window.__quack.screen }));
+			let presses = 0, early = "attract", now = await look(); const t0 = Date.now();
+			const watch = async () => { now = await look(); if (now.screen && now.screen !== "attract") early = now.screen; };
+			// Taps until the engine is seen running behind the loading screen, then one long hold.
+			if (how === "pad") presses = await s.page.evaluate(() => new Promise((ok) => { let n = 0; const id = setInterval(() => { n += 1; if (window.__quack) { clearInterval(id); window.__pad.set([0, 0], [0]); window.__held = { loading: !!document.getElementById("boot"), screen: window.__quack.screen }; ok(Math.ceil(n / 2)); } else window.__pad.set([0, 0], n % 2 ? [0] : []); }, 60); }));
+			while (how !== "pad" && !now.screen && Date.now() - t0 < 90000) { await down(); await sleep(60); await up(); await sleep(60); presses += 1; await watch(); }
+			// The page itself pushes the pad's button: a slow browser can take a second to pass it on.
+			if (how === "pad") now = await s.page.evaluate(() => window.__held);
+			else { await down(); await watch(); }
+			s.check(now.loading && !!now.screen, `${how}: held while the loading screen is still up over the running game`, presses);
+			while (now.loading && Date.now() - t0 < 90000) { if (how !== "pad") await s.down(how); await sleep(60); await watch(); }
+			await s.ready(); await sleep(700);
+			if (how !== "pad") await s.down(how); // the keyboard repeats a held key
+			await sleep(300); await watch();
+			s.check(early === "attract", `${how}: pressed and held while loading, no run starts`, early);
+			await up(); await sleep(200);
+			await down(); await sleep(100); await up();
+			await s.until((x) => x.screen === "play", 2, `${how}: the next press starts a run`);
+			s.check(true, `${how}: the next press starts a run`);
+			await s.close();
+		}
+	},
+
+	// A mouse on the title: a click anywhere starts a run, but not one meant for the operator menu.
+	async title_click(open) {
+		const s = await open();
+		await s.until((x) => x.screen === "attract", 5, "the title"); await sleep(700);
+		await openMenu(s);
+		const before = await s.state();
+		await s.page.mouse.click(640, 200); await sleep(300);
+		let st = await s.state();
+		s.check(st.menu && st.item === before.item && st.volume === before.volume && st.screen === "attract", "a click on the operator menu does nothing", [st.menu, st.item, st.screen]);
+		await s.press("Escape"); await sleep(800);
+		await s.page.mouse.click(640, 400, { button: "right" }); await sleep(300);
+		s.check((await s.state()).screen === "attract", "a right click starts nothing");
+		await s.page.mouse.click(640, 400, { delay: 80 });
+		st = await s.until((x) => x.screen === "play", 2, "a click on the title starts a run");
+		await sleep(400); st = await s.state();
+		s.check(st.screen === "play" && !st.charging && st.quacks === 0, "a click on the title starts a clean run", [st.quacks, st.charging]);
+		await s.page.mouse.click(640, 400, { delay: 80 }); await sleep(200);
+		s.check((await s.state()).quacks === 0, "a click during a run does nothing");
+		await s.press("Space", 80); await sleep(150);
+		s.check((await s.state()).quacks === 1, "and Space quacks after it");
+		await s.close();
+	},
+
+	// The browser's own shortcuts stay the browser's; the keys the game plays with stay the game's.
+	async browser_keys(open) {
+		const s = await open();
+		// Asks the page itself: a key is the browser's when nothing on the page stopped it.
+		const stopped = (init) => s.page.evaluate((i) => { const e = new KeyboardEvent("keydown", { bubbles: true, cancelable: true, ...i }); const c = document.getElementById("canvas"); c.dispatchEvent(e); c.dispatchEvent(new KeyboardEvent("keyup", { bubbles: true, ...i })); return e.defaultPrevented; }, init);
+		for (const [label, init] of [["Ctrl+R", { code: "KeyR", key: "r", keyCode: 82, ctrlKey: true }], ["Cmd+R", { code: "KeyR", key: "r", keyCode: 82, metaKey: true }], ["Ctrl+plus", { code: "Equal", key: "+", keyCode: 187, ctrlKey: true }],
+			["Ctrl+S", { code: "KeyS", key: "s", keyCode: 83, ctrlKey: true }], ["F5", { code: "F5", key: "F5", keyCode: 116 }], ["F11", { code: "F11", key: "F11", keyCode: 122 }], ["F12", { code: "F12", key: "F12", keyCode: 123 }]]) {
+			s.check(!(await stopped(init)), `${label} is left to the browser`);
+		}
+		for (const [label, init] of [["Space", { code: "Space", key: " ", keyCode: 32 }], ["the down arrow", { code: "ArrowDown", key: "ArrowDown", keyCode: 40 }], ["Alt+left arrow", { code: "ArrowLeft", key: "ArrowLeft", keyCode: 37, altKey: true }], ["slash, which opens a search in Firefox", { code: "Slash", key: "/", keyCode: 191 }], ["Tab", { code: "Tab", key: "Tab", keyCode: 9 }]]) {
+			s.check(await stopped(init), `${label} is not`);
+		}
+		await s.close();
+	},
+
 	async gamepad(open) {
 		const s = await open({ init: [[PAD_INIT]], files: SHORT });
 		await s.page.evaluate(() => window.__pad.plug(true)); await sleep(300);

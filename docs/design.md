@@ -77,6 +77,8 @@ HUD strip 12 px at the top, like ConSumo: lives (small ducks) left, a workday cl
 
 Flow: attract (7 s title over a bot's run, 8 s of the bot charging big quacks on its own with a caption of what it does, 5 s of today's leaderboard) → play → logbook page with the eaten bugs taped in (a nod to the first "bug" of 1947, which was a moth; our own words and drawing) → three-letter name with arrows (only if the score makes today's top ten) → today's top ten → attract. The leaderboard part of attract is skipped when there are no scores today or the board has its own window on a second monitor. The logbook shows up to 30 stickers, then "+N more". The top-ten screen adds the player's own score when it did not make the ten, and the all-time best.
 
+With only a keyboard the attract prompt reads "PRESS (button) OR SPACE TO START"; with a gamepad or on a phone it names the button alone. In a browser a click or tap anywhere on the title starts a run too. When the last life goes, the result names what took it: "CURSOR! NO LIVES LEFT" or "BUILD FAILED. NO LIVES LEFT".
+
 The result and the board last 6 s each and the button skips them; a new screen takes the button only after it has been let go for 0.5 s, and the result not during its first second. The name screen is headed NEW HIGH SCORE for the best of the day and "#N TODAY" otherwise; it saves the letters shown after 15 quiet seconds (60 s at most), with "auto-save in N" for the last 5 s. Rude three-letter names are saved as QCK. A run nobody plays ends after 20 s and goes straight back to attract.
 
 ## Humour

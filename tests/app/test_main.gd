@@ -843,3 +843,23 @@ func test_the_title_follows_the_quack_button_setting() -> void:
 	assert_bool((m.get("_view") as Attract).toggle_hold).is_true()
 	_flow(m).to_attract()
 	assert_bool((m.get("_view") as Attract).toggle_hold).is_true()
+
+
+func test_the_result_knows_what_took_the_last_life() -> void:
+	var m := _main()
+	_tap(m)
+	m.arena.run.life_lost.emit(&"cursor")
+	m.arena.run.life_lost.emit(&"build_failed")
+	m.arena.run_finished.emit(5, &"no_lives")
+	assert_str(String((m.get("_view") as ResultLogbook).last_loss)).is_equal("build_failed")
+
+
+## The web page starts a run on a click or tap anywhere on the title. With the
+## operator menu over it the same click would press a menu row.
+func test_the_page_is_told_when_the_menu_covers_the_title() -> void:
+	var m := _main()
+	assert_str(m.page_screen()).is_equal("attract")
+	m.open_operator_menu()
+	assert_str(m.page_screen()).is_equal("menu")
+	m.close_operator_menu()
+	assert_str(m.page_screen()).is_equal("attract")

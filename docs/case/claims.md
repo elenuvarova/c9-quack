@@ -14,13 +14,13 @@ The 24 Dec check used only `git`, `grep` and reading: no test, soak, browser or 
 | E4 | `AI_SHOWCASE.md`: who did and decided what, by date |
 | E5 | `git log --grep="Co-authored-by: Junie" --oneline`: 9 commits on 8 Dec, 10:35 to 12:05 (`069a98c` … `b213afc`) |
 | E6 | `assets/ASSETS.md`: every sprite and sound, its tool and job, Elena's approval of PixelLab sprites as final (8 Dec) |
-| E7 | `git grep -h '^func test_' HEAD -- tests \| wc -l`: 393 at `fc48d3b`. Recorded run of `tools/test.sh`: 393 of 393 on 24 Dec, on Elena's Mac (`docs/qa-2026-12-24.md`); 321 of 321 on 23 Dec (`docs/qa-2026-12-23.md`). Earlier: 304 of 304 on Mac and Windows (`docs/qa-2026-12-22.md`) |
+| E7 | `git grep -h '^func test_' HEAD -- tests \| wc -l`: 400 at `v1.0.1`, 393 at `fc48d3b`. Recorded run: 400 of 400 on 25 Dec (`docs/qa-2026-12-24.md`, "Release v1.0.1"). Recorded run of `tools/test.sh`: 393 of 393 on 24 Dec, on Elena's Mac (`docs/qa-2026-12-24.md`); 321 of 321 on 23 Dec (`docs/qa-2026-12-23.md`). Earlier: 304 of 304 on Mac and Windows (`docs/qa-2026-12-22.md`) |
 | E8 | `tools/soak.sh 1000`, recorded `RESULT clean after 1000 runs` on 24 Dec at `fc48d3b` (`docs/qa-2026-12-24.md`) and on 23 Dec at `4ee1c6e`; 3000 runs clean on 22 Dec (`docs/qa-2026-12-22.md`) |
 | E9 | `docs/qa-2026-12-09.md` and `docs/qa-2026-12-23.md`: 13 window sizes (`tools/web_sizes.cjs`), flows in headless browsers |
 | E10 | `scripts/core/booth_config.gd`: `run_cap := 90.0`, `RUN_CAPS` 60 to 150 s |
 | E11 | `git show 9cd7b7c`: a tester's remark (9 Dec), bugs and features act on touch, the quack only knocks bugs down |
 | E12 | `git show 978efce` and `grep combo_min data/tuning.tres`: a combo starts at 2 bugs since 23 Dec; simulation in `docs/qa-2026-12-23.md` |
-| E14 | Live build: https://quack.ontwrpn.com, serves the v1.0 build since the evening of 24 Dec (`docs/handoff.md`) |
+| E14 | Live build: https://quack.ontwrpn.com, serves the v1.0.1 build since 25 Dec (`docs/handoff.md`) |
 | E15 | `scripts/app/booth.gd`; `tools/hands/` on a virtual second monitor (`docs/qa-2026-12-22.md`, `docs/qa-2026-12-23.md`, "Published") |
 | E16 | `docs/playtest.md`: the sheet; its tables are empty |
 | E17 | `README.md`: Cloud9 × JetBrains "Sky's The Limit" 2026, Category 3; `../c9-skys-the-limit/README.md` (outside this repository): deadline 12 Jan 2027, 20:00 CET |
@@ -47,7 +47,7 @@ The 24 Dec check used only `git`, `grep` and reading: no test, soak, browser or 
 | A tester found pressing the button for every bug tiring; since 9 Dec bugs are eaten on touch and the quack only knocks bugs down for a combo | E11 | change after feedback (one person, in conversation, not a test) | ✔ |
 | A quack that scared hazards away was proposed and rejected by Elena: it would make runs longer | E4; conversation of 9 Dec. The commit in E11 gives the run-length reason but does not record the proposal | decision | log only |
 | Scripted players scored the same with and without the quack, so since 23 Dec a combo starts at 2 bugs; in simulation quacking now pays | E12 | change after evidence (simulation, not people) | ✔ recorded |
-| 393 automated tests, 0 failures | E7 | count | ✔ count; run recorded 24 Dec |
+| 400 automated tests, 0 failures | E7 | count | ✔ count; run recorded 25 Dec |
 | 1000 booth runs in a row with no leaked nodes | E8 | count | ✔ recorded 24 Dec |
 | Checked at 13 window sizes in headless Chromium | E9 | expert check (agent), not a user test | ✔ recorded |
 | Playable on the web at quack.ontwrpn.com, with a touch stick and button on phones | E14, E18 | shipped fact | recorded 23 Dec; not opened on 24 Dec |

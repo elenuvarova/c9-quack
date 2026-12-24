@@ -173,5 +173,6 @@ Elena asked for a thorough test of how the game plays and of every user flow. Re
 What was found, fixed, checked and left: **`docs/qa-2026-12-24.md`**.
 
 - **Public since the evening of 24 Dec, with Elena's yes:** `main` is `proto/greybox`, the repository is open, release v1.0 carries the macOS and Windows builds, and the website serves the same commit without `noindex`. `tools/publish_web.sh` now reads `QUACK_HOOK_ID` and `QUACK_APP_UUID` from the environment or from `~/.quack_publish` (that file is on Elena's Mac).
+- **v1.0.1, 25 Dec:** four fixes after a cloud check of v1.0 (`docs/qa-2026-12-24.md`, last section). `window.quackScreen` can now also be `menu`. In `web/shell.src.html` the page hears keys before the engine: it keeps them back while the loading screen is up and leaves F-keys and Ctrl/Cmd/Alt shortcuts to the browser.
 - Balance: with no bug on the field, the next arrival is a bug (`DriftSpawner.tick`). Seeds play differently from before, so the video's takes are chosen by `tools/pick_takes.py`, not by hand.
 - The HUD says SCORE, not FIXED; a pop says what cost the life. Pictures made before this day show the old words.

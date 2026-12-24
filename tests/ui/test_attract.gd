@@ -71,3 +71,23 @@ func test_title_duck_and_word_are_centred_together() -> void:
 	var right := at.y + word
 	assert_float((left + right) * 0.5).is_equal_approx(ScreenKit.W * 0.5, 1.0)
 	assert_float(at.y - (at.x + Attract.TITLE_DUCK_W * 0.5)).is_equal(Attract.TITLE_GAP)
+
+
+## The round button is on the booth's table, not on a visitor's keyboard: with
+## no gamepad and no touch controls the prompt names the key as well.
+func test_the_prompt_names_the_key_when_there_is_only_a_keyboard() -> void:
+	assert_str(Attract.prompt_words("TO START", true)).is_equal("OR SPACE TO START")
+	assert_str(Attract.prompt_words("TO START", false)).is_equal("TO START")
+
+
+func test_a_phone_is_not_told_to_press_a_key() -> void:
+	Controls.touch = true
+	assert_bool(Controls.keyboard_only()).is_false()
+	Controls.touch = false
+	assert_bool(Controls.keyboard_only()).is_equal(Input.get_connected_joypads().is_empty())
+
+
+## The board's panel is the narrowest place the prompt is drawn in.
+func test_the_longest_prompt_fits_the_board() -> void:
+	var words := "PRESS" + Attract.prompt_words("TO START", true)
+	assert_float(Style.DISPLAY.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 12.0).is_less(208.0)

@@ -45,6 +45,12 @@ static func button_line(toggle: bool) -> String:
 	return "press, press again: QUACK!" if toggle else "hold the button, let go: QUACK!"
 
 
+## What follows the button in "PRESS (o) ...". A visitor with only a keyboard has
+## no round button to look for, so the prompt names the key too.
+static func prompt_words(what: String, keyboard_only: bool) -> String:
+	return "OR SPACE " + what if keyboard_only else what
+
+
 ## Follows the bot's charge on the run's own clock.
 func track(run: Run) -> void:
 	if run != _tracked:
@@ -104,7 +110,7 @@ func _draw_demo() -> void:
 	var edge := top + 26.0 if strip_on_top else top
 	draw_line(Vector2(0, edge), Vector2(ScreenKit.W, edge), Style.BAR_EDGE, 1.0)
 	ScreenKit.text(self, "// " + caption(), Vector2(0, top + 11), 16, Style.QUACK if _charging else Style.TEXT, ScreenKit.W)
-	ScreenKit.prompt(self, "PRESS", "TO PLAY", top + 22)
+	ScreenKit.prompt(self, "PRESS", prompt_words("TO PLAY", Controls.keyboard_only()), top + 22)
 
 
 func _draw_title() -> void:
@@ -131,4 +137,4 @@ func _draw_title() -> void:
 	# Controls, then the prompt.
 	ScreenKit.text(self, walk_line(Controls.touch), Vector2(0, 126), 16, Style.MUTED, ScreenKit.W)
 	ScreenKit.text(self, button_line(toggle_hold), Vector2(0, 139), 16, Style.MUTED, ScreenKit.W)
-	ScreenKit.prompt(self, "PRESS", "TO START", 157)
+	ScreenKit.prompt(self, "PRESS", prompt_words("TO START", Controls.keyboard_only()), 157)
