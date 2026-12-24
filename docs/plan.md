@@ -38,7 +38,7 @@ Everything in this section, except the ConSumo skeleton and the already agreed "
 | Pufferfish | **Arrow cursor** | Crawls over the code. Sharp: the duck pops and loses a life |
 | Other wrestlers | **"Got a minute?" notification** | Knocks the duck back for half a second, breaks the inflating |
 | Weight gauge | **Build bar** | When full: "BUILD PASSED", the duck gets fatter, the bar starts from zero |
-| Pounds | **Bugs fixed** | Small moth 1, medium 2, large 4 |
+| Pounds | **Score** | Small moth 1, medium 2, large 4 |
 
 **Changed 9 Dec:** bugs and features now act on touch, as in ConSumo; the quack only knocks bugs down (combo), see `docs/design.md`. Since 23 Dec a combo takes 2 bugs, not 3. The original text follows.
 
@@ -67,7 +67,7 @@ That is the risk: a big quack knocks down both moths and butterflies. The butter
 **Screen:** at the top, as in ConSumo, lives on the left, the build bar in the middle, the score on the right (a 12 px strip). Playfield 320×168.
 
 ```
- ♥♥♥      [█████░░░░░] BUILD        BUGS FIXED 37
+ ♥♥♥      [█████░░░░░] BUILD        SCORE 37
  ─────────────────────────────────────────────────
    ▬▬▬ ▬▬▬▬▬   ▬▬          moth→        «Got a
      ▬▬▬▬ ▬▬▬▬▬▬     (  quack  )           minute?»→

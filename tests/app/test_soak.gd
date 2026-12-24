@@ -2,10 +2,10 @@ extends GdUnitTestSuite
 ## The soak run: a bot plays run after run through the real Main while node
 ## and object counts are sampled at the same point of every cycle.
 
-const LOG := "user://test_soak.log"
-const SCORES := "user://test_soak_scores.json"
-const SESSIONS := "user://test_soak_sessions.csv"
-const BOOTH := "user://test_soak_booth.cfg"
+var LOG := "user://test_soak_%d.log" % OS.get_process_id()
+var SCORES := "user://test_soak_scores_%d.json" % OS.get_process_id()
+var SESSIONS := "user://test_soak_sessions_%d.csv" % OS.get_process_id()
+var BOOTH := "user://test_soak_booth_%d.cfg" % OS.get_process_id()
 
 
 func _sample(run: int, nodes: int, objects: int, orphans := 0) -> Dictionary:

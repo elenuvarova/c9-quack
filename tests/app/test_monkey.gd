@@ -11,7 +11,7 @@ func test_random_senseless_input_breaks_no_rule() -> void:
 		var monkey: Monkey = auto_free(Monkey.new())
 		monkey.seed_value = seed_value
 		monkey.cycles = 3
-		monkey.file_prefix = "user://test_monkey"
+		monkey.file_prefix = "user://test_monkey_%d" % OS.get_process_id()
 		monkey.quit_when_done = false
 		add_child(monkey)
 		await assert_signal(monkey).wait_until(60000).is_emitted("finished")
@@ -22,7 +22,7 @@ func test_random_senseless_input_breaks_no_rule() -> void:
 func test_the_monkey_notices_a_broken_rule() -> void:
 	var monkey: Monkey = auto_free(Monkey.new())
 	monkey.cycles = 3
-	monkey.file_prefix = "user://test_monkey"
+	monkey.file_prefix = "user://test_monkey_%d" % OS.get_process_id()
 	monkey.quit_when_done = false
 	add_child(monkey)
 	monkey.main.arena.run.lives = 9

@@ -44,7 +44,7 @@ Nothing needs resetting between players.
 
 | To do | Keyboard | Gamepad |
 |---|---|---|
-| Start, quack, confirm | Space, Enter or Z | A, B, X, Y, a shoulder button or Start |
+| Start, quack, confirm | Space, Enter or Z | any button except the D-pad |
 | Walk, choose letters | arrows or WASD | left stick or D-pad |
 
 - A run lasts up to 1:30. Then: the result, three letters for the top ten, today's leaderboard, the title.

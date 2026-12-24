@@ -24,7 +24,7 @@ Eating works as in ConSumo: by touch. What Quack adds: the quack button (an opti
 | Puffer fish | **Mouse cursor** | Crawls across the code. Sharp: the duck pops and loses a life |
 | Other wrestlers | **"Got a minute?" notification** (the bubble reads "Got a min?") | Bumps the duck away for half a second and cancels a charging quack; a button held or pressed during the push starts a fresh charge when it ends |
 | Weight gauge | **Build bar** | Full: "BUILD PASSED", the duck gets bigger, the bar starts over and keeps any surplus points |
-| Pounds | **Bugs fixed** | Small bug 1, medium 2, large 4 |
+| Pounds | **Score** | Small bug 1, medium 2, large 4 |
 
 ## The quack
 
@@ -65,7 +65,7 @@ Three lives. After a loss the duck reappears in the centre and for 1.5 s neither
 ## Screens
 
 ```
- duck×3  09:00   BUILD [█████░░░░░] L1        37 FIXED
+ duck×3  09:00   BUILD [█████░░░░░] L1        SCORE 37
  ─────────────────────────────────────────────────
    ▬▬▬ ▬▬▬▬▬   ▬▬          bug→       "Got a
      ▬▬▬▬ ▬▬▬▬▬▬     ( quack )           min?"→
@@ -81,7 +81,7 @@ The result and the board last 6 s each and the button skips them; a new screen t
 
 ## Humour
 
-Deadpan face. The duck inflates while you hold. When a cursor pops it, it shows its hurt pose and the word POP!. A butterfly brings "THAT WAS A FEATURE" and "BUILD -3" (less if the bar holds less), or "BUILD FAILED" on an empty bar. The squeak is a generated sound. After the opening beetles, some bugs are programmer jokes: a red squiggle, `NULL`, or a missing semicolon.
+Deadpan face. The duck inflates while you hold. When a cursor hits it, it shows its hurt pose, the words say why ("CURSOR! -1 LIFE") and the lost life turns red for two seconds. A butterfly brings "THAT WAS A FEATURE" and "BUILD -3" (less if the bar holds less), or "BUILD FAILED -1 LIFE" on an empty bar. The squeak is a generated sound. After the opening beetles, some bugs are programmer jokes: a red squiggle, `NULL`, or a missing semicolon.
 
 ## Not ours, not used
 

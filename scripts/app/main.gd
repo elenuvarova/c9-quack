@@ -129,6 +129,11 @@ func _ready() -> void:
 	scores.load_table()
 	scores.changed.connect(_on_scores_changed)
 	booth = BoothConfig.load_from(booth_path)
+	# A visitor whose browser asks for less motion starts without screen shake;
+	# a saved operator setting still wins.
+	if OS.has_feature("web") and not FileAccess.file_exists(booth_path) \
+			and bool(JavaScriptBridge.eval("window.matchMedia('(prefers-reduced-motion: reduce)').matches", true)):
+		booth.shake = false
 	flow = BoothFlow.new(tuning, scores.table)
 	flow.screen_changed.connect(_on_screen_changed)
 	flow.name_confirmed.connect(_on_name_confirmed)

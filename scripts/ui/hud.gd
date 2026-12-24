@@ -46,7 +46,12 @@ func _draw() -> void:
 	var fill := Rect2(BAR.position, Vector2(BAR.size.x * run.gauge.fill(), BAR.size.y))
 	draw_rect(fill, Style.GOOD)
 	draw_string(Style.BODY, Vector2(BAR.end.x + 4, 9.5), "L%d" % run.gauge.level, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Style.MUTED)
-	draw_string(Style.BODY, Vector2(0, 9.5), "%d FIXED" % run.score, HORIZONTAL_ALIGNMENT_RIGHT, 316, 16, Style.DUCK)
+	draw_string(Style.BODY, Vector2(0, 9.5), score_text(run.score), HORIZONTAL_ALIGNMENT_RIGHT, 316, 16, Style.DUCK)
+
+
+## Points, not a count of bugs: a large bug is worth 4 and a combo adds more.
+static func score_text(points: int) -> String:
+	return "SCORE %d" % points
 
 
 ## "09:00" at the start, "18:00" at the cap.

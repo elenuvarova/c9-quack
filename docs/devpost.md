@@ -41,7 +41,7 @@ The booth brief asked for something a fan can understand in seconds and finish i
 
 - **Walk into bugs to fix them.** Arrow keys (or a stick) walk the duck over the code. Each bug you touch fills the BUILD bar; a full bar means BUILD PASSED and the duck grows a size.
 - **One button: QUACK.** Hold it to charge, let go to knock every bug in the wave onto its back. Eat them all before they wake for a combo: DOUBLE FIX, TRIPLE FIX.
-- **Things to avoid.** Feature butterflies drain the build ("THAT WAS A FEATURE"; on an empty bar, BUILD FAILED). Mouse cursors pop the duck. "Got a min?" notifications shove it around. New hazards arrive one level at a time, so the game teaches itself.
+- **Things to avoid.** Feature butterflies drain the build ("THAT WAS A FEATURE"; on an empty bar, BUILD FAILED). Mouse cursors cost a life. "Got a min?" notifications shove it around. New hazards arrive one level at a time, so the game teaches itself.
 - **A workday, not an endless run.** The clock in the corner runs from 09:00 to 18:00 over 90 seconds. At 18:00 the run ends and every bug you ate is taped into a build log.
 - **Made for a booth.** Three letters for the top ten ("sign the commit"), today's leaderboard, then back to the attract screen, where a bot demonstrates the game. Nothing needs resetting between players. With a second monitor plugged in, the leaderboard opens on it by itself and shows the score of the run in progress, so the queue watches along. Scores live in a local file, so it all works with Wi-Fi off.
 - **Operator menu.** Hold Esc for two seconds: volume, music, screen shake, run length (1:00–2:30), a press-to-hold mode for players who cannot hold a button, display choice, score reset.
@@ -59,7 +59,7 @@ Elena made every product decision: the ConSumo structure, the cast, pixel art ov
 
 - **The first rule was tiring.** Originally a bug could only be eaten after a quack knocked it down. A tester said pressing the button for every single bug was exhausting, so on day two bugs became edible on touch, as in ConSumo, and the quack became an optional combo move.
 - **Measuring a leak that was not there.** The first 1000-run soak reported growing object counts. The cause was the measurement: the game kept stepping while the harness waited to sample, and sounds are released a few frames late. We fixed the harness, not the game. Then a quiet two-hour soak stopped responding after 44 clean runs, and this time it was the game: when floating score words stacked near the top edge, a rounding error kept the stacking loop moving a word to the same height forever, and the game froze. We traced it step by step through replayed booth cycles, wrote a test that froze the same way, and fixed it.
-- **Pixel art that stays sharp at any size.** The game is 320×180 units scaled by whole numbers, sprites snap to the screen grid, and the duck grows exactly one screen pixel per sprite pixel per level.
+- **Pixel art against hitboxes.** The game is 320×180 units scaled by whole numbers. We first rounded every sprite pixel to whole screen pixels, which looked perfect on a 1080p booth screen and drew the duck a quarter too small on a laptop: cursors hurt it from a visible distance. Now sprites keep their size in game units in every window, and a few uneven pixels are the price.
 
 ## Accomplishments that we're proud of
 

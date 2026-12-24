@@ -12,7 +12,7 @@ const D = {
 	speed: { feature: 36, cursor: 45, notification: 30 }, radius: { feature: 6, cursor: 6, notification: 10 },
 	openingTime: 8, openingSpeed: 0.6, speedupFrom: 5, speedupPer: 0.06, jitterDeg: 18,
 	quackMin: 22, quackMax: 64, chargeTime: 1.0, overhold: 0.6, cooldown: 0.25, stun: 2.5,
-	goalBase: 12, goalStep: 4, featurePenalty: 3, lives: 3, grace: 1.5, bumpTime: 0.5, bumpSpeed: 120,
+	goalBase: 12, goalStep: 4, featurePenalty: 3, lives: 3, grace: 1.5, growthEase: 0.3, bumpTime: 0.5, bumpSpeed: 120,
 	foodScale: 1.2, hazardScale: 0.8, comboMin: 2, cursorWarn: 0.6, despawn: 24,
 	fromLevel: { bug: 1, feature: 2, cursor: 3, notification: 4 },
 };
@@ -138,10 +138,13 @@ class Referee {
 		// ---- nothing may overlap the duck and be ignored (the frame is taken after the collisions)
 		// A duck that went back to the centre or grew inside this step meets its neighbours in the next.
 		const settled = c.lives === p.lives && c.size === p.size;
+		// For a moment after growing, hazards still have to reach the smaller core.
+		if (c.size > p.size) this.grownAt = c.elapsed;
+		const eased = c.size > 0 && c.elapsed - (this.grownAt ?? -9) <= D.growthEase + 2 * dt;
 		for (const d of settled ? c.drifters : []) {
 			const far = dist(c, d);
 			if (d.kind === "bug") { this.count("a touched bug is eaten"); if (far <= r + d.r * D.foodScale - 0.01) this.bad("eat", `a bug overlaps the duck (${far.toFixed(2)} px) and was not eaten`, c); continue; }
-			const reach = D.hurtRadius[c.size] + d.r * D.hazardScale;
+			const reach = D.hurtRadius[eased ? c.size - 1 : c.size] + d.r * D.hazardScale;
 			if (far > reach - 0.01) continue;
 			if (d.kind === "notification") { if (!(c.bump > 0)) this.bad("bump", "a notification overlaps the duck without a push", c); else this.count("notification overlap during a push"); }
 			else if (d.kind === "cursor" && d.warn > 0) this.count("a cursor still warning does not hurt");
@@ -201,8 +204,8 @@ class Referee {
 		if (!(spoiled.length && eaten.length) && lost !== popped.length + lostToBuild) this.bad("lives", `${lost} life lost; cursors ${popped.length}, butterflies on an empty bar ${lostToBuild}`, c);
 		if (lost > 0) {
 			this.count("life lost");
-			if (lostToBuild) { this.count("butterfly on an empty bar costs a life"); if (!heard("build_failed")) this.bad("sound", "a failed build without its sound", c, { sfx }); if (!c.popups.some((w) => w.text === "BUILD FAILED")) this.bad("words", 'a life lost to a butterfly without "BUILD FAILED"', c); }
-			if (popped.length) { if (!heard("hurt")) this.bad("sound", "a pop without its sound", c, { sfx }); if (!c.popups.some((w) => w.text === "POP!")) this.bad("words", 'a pop without "POP!"', c); }
+			if (lostToBuild) { this.count("butterfly on an empty bar costs a life"); if (!heard("build_failed")) this.bad("sound", "a failed build without its sound", c, { sfx }); if (!c.popups.some((w) => w.text === "BUILD FAILED -1 LIFE")) this.bad("words", 'a life lost to a butterfly without "BUILD FAILED -1 LIFE"', c); }
+			if (popped.length) { if (!heard("hurt")) this.bad("sound", "a pop without its sound", c, { sfx }); if (!c.popups.some((w) => w.text === "CURSOR! -1 LIFE")) this.bad("words", 'a pop without "CURSOR! -1 LIFE"', c); }
 			this.event(c, "life lost", { cause: popped.length ? "cursor" : "build_failed", left: c.lives });
 			if (c.lives > 0) {
 				if (dist(c, D.centre) > D.duckSpeed[0] * dt + 0.01) this.bad("respawn", `after a lost life the duck is at ${c.x.toFixed(1)}, ${c.y.toFixed(1)}, not in the centre`, c);

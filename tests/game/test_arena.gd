@@ -314,6 +314,11 @@ func test_a_lost_life_says_why_where_the_duck_was_hit() -> void:
 		assert_array(_words(arena)).is_empty()
 
 
+func test_the_hud_calls_the_points_a_score() -> void:
+	# Points, not bugs: the result screen tells the two apart.
+	assert_str(Hud.score_text(114)).is_equal("SCORE 114")
+
+
 func test_the_lost_life_is_marked_in_the_hud_for_a_moment() -> void:
 	var arena := _arena()
 	var hud: Hud = arena.get_node("Hud")
