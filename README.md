@@ -102,7 +102,7 @@ tools/export.sh          # web, macOS and Windows into build/
 tools/export.sh web      # one target
 ```
 
-Needs the Godot 4.7.2 export templates, Bash, `python3` and `zip`. `tools/publish_web.sh` publishes the web build and works only for the owner.
+Needs the Godot 4.7.2 export templates, Bash, `python3` and `zip`. `tools/publish_web.sh` publishes the web build and works only for the owner (it reads the deploy ids from `~/.quack_publish`; its header says how).
 
 ## Known gaps
 
