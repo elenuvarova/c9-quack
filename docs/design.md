@@ -28,7 +28,7 @@ Eating works as in ConSumo: by touch. What Quack adds: the quack button (an opti
 
 ## The quack
 
-Until 9 Dec bugs could only be eaten after a quack knocked them down. A tester said the button press per bug was tiring, and ConSumo has no button at all, so since 9 Dec the duck eats by touch and the quack is optional. It knocks the bugs inside the wave down onto the code: a knocked bug lies on its back kicking its six legs for 2.5 s, then flies off again at its old speed. The quack does nothing to features, cursors or notifications, so it never makes a run last longer.
+Until 9 Dec bugs could only be eaten after a quack knocked them down. A tester said the button press per bug was tiring, and ConSumo has no button at all, so since 9 Dec the duck eats by touch and the quack is optional. It knocks the bugs inside the wave down onto the code, if they are on the field themselves (a bug still coming in over the edge flies on, so it cannot spoil a combo nobody saw): a knocked bug lies on its back kicking its six legs for 2.5 s, then flies off again at its old speed. The quack does nothing to features, cursors or notifications, so it never makes a run last longer.
 
 - Tap: wave radius 22 px.
 - Hold up to 1 s: radius grows to 64 px.
@@ -40,7 +40,7 @@ Until 9 Dec bugs could only be eaten after a quack knocked them down. A tester s
 
 ## Growth and difficulty
 
-Level goal: 12 points, +4 per level. Four duck sizes (radius 7.5, 11, 14.5, 18 px, matching the drawn body; the sprite is centred on the hitbox); after the fourth size the duck stops growing, while levels and their goals keep rising. New things arrive one at a time, which replaces a tutorial.
+Level goal: 12 points, +4 per level. Four duck sizes (radius 7.5, 11, 14.5, 18 px, matching the drawn body; the sprite is centred on the hitbox); after the fourth size the duck stops growing, while levels and their goals keep rising. New things arrive one at a time, which replaces a tutorial. Whenever there is no bug on the field, the next arrival is a bug, so a good player never waits for something to eat.
 
 | Level | What flies | Share, % |
 |---|---|---|
@@ -57,7 +57,7 @@ Three lives. After a loss the duck reappears in the centre and for 1.5 s neither
 ## Fairness
 
 - A cursor is marked at the screen edge 0.6 s before it enters.
-- Hazards count at 80 % of their radius in `Tuning`, food at 120 %. Food is caught by the whole drawn duck; hazards must reach a smaller core (radius 7, 9, 12, 15 px), so grazing the edge of the duck does not hurt.
+- Hazards count at 80 % of their radius in `Tuning`, food at 120 %. Food is caught by the whole drawn duck; hazards must reach a smaller core (radius 7, 9, 12, 15 px), so grazing the edge of the duck does not hurt. For 0.3 s after growing they still have to reach the smaller core of the size before, so growing next to a cursor is not what costs a life.
 - Every sound has a visual twin (the booth is loud).
 - No more than three flashes per second (WCAG 2.3.1). Bright quack rings come at most every 0.36 s; the 22 Dec check measured one borderline second under full-speed mashing and accepted it (`docs/qa-2026-12-22.md`).
 - Operator option: toggle-hold for players who cannot hold a button.
