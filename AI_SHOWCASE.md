@@ -26,7 +26,7 @@ The log below goes by date; the dated sections of `docs/handoff.md` and the `doc
 
 A running log: what the AI agent did, what was kept, what was rejected, and who decided. The agent is Claude, running inside JetBrains Rider through JetBrains Air. Since 8 Dec 2026 the final sprites are pixel art made in PixelLab from Higgsfield concepts, chosen and approved by Elena; every file is listed in `assets/ASSETS.md`.
 
-**Junie.** On 8 Dec Elena handed the project to Junie, the JetBrains agent in Rider, running Claude Fable 5.2 and Claude Opus 5.5. Its work is the nine commits that carry `Co-authored-by: Junie` (`git log --grep="Co-authored-by: Junie"`; `git log --author=junie` finds nothing, because the line is in the message, not the author field). Its plan is `.junie/plans/stage-2-booth-flow.md`.
+**Junie.** On 8 Dec Elena handed the project to Junie, the JetBrains agent in Rider, running Claude Fable 5.2 and Claude Opus 5.5 (confirmed by Elena on 24 Dec). Its work is the nine commits that carry `Co-authored-by: Junie` (`git log --grep="Co-authored-by: Junie"`; `git log --author=junie` finds nothing, because the line is in the message, not the author field). Its plan is `.junie/plans/stage-2-booth-flow.md`.
 
 | Commit (8 Dec) | What it contains | What is left of it |
 |---|---|---|

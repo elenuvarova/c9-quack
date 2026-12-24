@@ -4,6 +4,8 @@ A rubber duck that finally fixes the bugs itself.
 
 **Play it in a browser: https://quack.ontwrpn.com** (keyboard, gamepad, or the on-screen stick on a phone)
 
+**Or download it for macOS or Windows:** [release v1.0](https://github.com/elenuvarova/c9-quack/releases/tag/v1.0). The apps are not signed, so the first start is blocked once; the release page says what to press.
+
 ![Quack: the duck quacks a swarm of bugs onto their backs](docs/img/devpost/quack.gif)
 
 Quack is a one-button arcade game for event booths, made for the Cloud9 × JetBrains "Sky's The Limit" hackathon 2026, Category 3: Event Mini Game. The duck walks around a code editor eating bugs before the build is due at 18:00. A run lasts 90 seconds, the leaderboard works without Wi-Fi, and it can sit on a second monitor so the queue watches along.

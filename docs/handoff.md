@@ -151,7 +151,7 @@ Elena asked for the video to be brought up to date and every document made ready
 
 Elena asked for the game to be checked as thoroughly as possible and made ready for the booth. Everything found, fixed and still open is in **`docs/qa-2026-12-22.md`**; the operator's page is `docs/booth-guide.md`.
 
-- New tools: `tools/soak.sh --monkey`, a freeze watchdog in `tools/soak.sh`, `tools/web_play.cjs`, `tools/web_sizes.cjs`, `tools/check_flashes.py`, `tools/bot_stats.gd`, `tools/make_notices.gd`, tests on Windows in GitHub Actions, and `tools/hands/` with the workflow "Stand-ins": the exported games played on throwaway machines (started by hand since 24 Dec, like the Windows tests: Elena does not pay for GitHub minutes).
+- New tools: `tools/soak.sh --monkey`, a freeze watchdog in `tools/soak.sh`, `tools/web_play.cjs`, `tools/web_sizes.cjs`, `tools/check_flashes.py`, `tools/bot_stats.gd`, `tools/make_notices.gd`, tests on Windows in GitHub Actions, and `tools/hands/` with the workflow "Stand-ins": the exported games played on throwaway machines (started by hand since 24 Dec, like the Windows tests).
 - Builds carry `NOTICES.txt` and the commit they were made from (operator menu, bottom line). `Quack-windows.zip` is the file to hand out for Windows.
 - Scores now have a `.bak` beside them. Anything that wipes a score file for a clean start must remove `.bak` and `.tmp` too.
 - Command-line flags of an exported build go after `--`, and only `--board-window`, `--no-music` and `--qa` work there.
@@ -172,6 +172,6 @@ Elena asked for a thorough test of how the game plays and of every user flow. Re
 
 What was found, fixed, checked and left: **`docs/qa-2026-12-24.md`**.
 
-- **Live since the evening of 24 Dec:** `c205e17`, pushed and published with Elena's yes. `tools/publish_web.sh` now reads `QUACK_HOOK_ID` and `QUACK_APP_UUID` from the environment or from `~/.quack_publish` (that file is on Elena's Mac).
+- **Public since the evening of 24 Dec, with Elena's yes:** `main` is `proto/greybox`, the repository is open, release v1.0 carries the macOS and Windows builds, and the website serves the same commit without `noindex`. `tools/publish_web.sh` now reads `QUACK_HOOK_ID` and `QUACK_APP_UUID` from the environment or from `~/.quack_publish` (that file is on Elena's Mac).
 - Balance: with no bug on the field, the next arrival is a bug (`DriftSpawner.tick`). Seeds play differently from before, so the video's takes are chosen by `tools/pick_takes.py`, not by hand.
 - The HUD says SCORE, not FIXED; a pop says what cost the life. Pictures made before this day show the old words.

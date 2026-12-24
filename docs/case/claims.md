@@ -20,7 +20,7 @@ The 24 Dec check used only `git`, `grep` and reading: no test, soak, browser or 
 | E10 | `scripts/core/booth_config.gd`: `run_cap := 90.0`, `RUN_CAPS` 60 to 150 s |
 | E11 | `git show 9cd7b7c`: a tester's remark (9 Dec), bugs and features act on touch, the quack only knocks bugs down |
 | E12 | `git show 978efce` and `grep combo_min data/tuning.tres`: a combo starts at 2 bugs since 23 Dec; simulation in `docs/qa-2026-12-23.md` |
-| E14 | Live build: https://quack.ontwrpn.com, recorded as serving `3557526` since 23 Dec (`docs/handoff.md`, `docs/qa-2026-12-23.md`). The fixes of 24 Dec are **not** in it |
+| E14 | Live build: https://quack.ontwrpn.com, serves the v1.0 build since the evening of 24 Dec (`docs/handoff.md`) |
 | E15 | `scripts/app/booth.gd`; `tools/hands/` on a virtual second monitor (`docs/qa-2026-12-22.md`, `docs/qa-2026-12-23.md`, "Published") |
 | E16 | `docs/playtest.md`: the sheet; its tables are empty |
 | E17 | `README.md`: Cloud9 × JetBrains "Sky's The Limit" 2026, Category 3; `../c9-skys-the-limit/README.md` (outside this repository): deadline 12 Jan 2027, 20:00 CET |

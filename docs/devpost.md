@@ -6,7 +6,7 @@ Every number below comes from the repository and is listed with its source in [c
 
 | Devpost asks for | Where it is |
 |---|---|
-| Working project (judge-accessible build) | <https://quack.ontwrpn.com> in any browser; macOS and Windows builds will be attached to the v1.0 GitHub Release |
+| Working project (judge-accessible build) | <https://quack.ontwrpn.com> in any browser; macOS and Windows builds are attached to the [v1.0 release](https://github.com/elenuvarova/c9-quack/releases/tag/v1.0) |
 | Code repository (public, open-source licence) | <https://github.com/elenuvarova/c9-quack>, MIT, `.idea` and `.junie` committed |
 | Demo video (public, YouTube, under 3 min) | `~/Movies/Quack video/renders/quack-v2.1.mp4`, 1:42; upload text below |
 | Methodology write-up | Section "Methodology" below |
@@ -175,7 +175,7 @@ Entry for the Cloud9 × JetBrains "Sky's The Limit" hackathon 2026, Category 3: 
 
 ## Submission-day checklist
 
-Each step is Elena's; none of them has been done. The order matters: the release tag has to match what the website serves.
+Steps 1 to 5, 7 and 8 were done on 24 Dec with Elena's yes. Still Elena's: 6 (a real Windows computer), 9, 10 and 11. The release tag has to match what the website serves.
 
 1. In `web/shell.src.html` remove the `noindex` robots tag, run `python3 tools/make_web_shell.py` and commit both files.
 2. Run `tools/test.sh` and `tools/soak.sh 1000` (about six minutes). If the numbers changed, update them here and in the README, `AI_SHOWCASE.md` and `case/claims.md`. Commit and push `proto/greybox`.
