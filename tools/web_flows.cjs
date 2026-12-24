@@ -14,8 +14,10 @@ const TEN = [["ANN", 990], ["BOB", 980], ["CAT", 970], ["DAN", 960], ["EVE", 950
 const FAST = 6;
 
 // A run played badly and fast; stops on the first frame of the result (or wherever the run led).
-async function quickRun(s) {
+// `then`: the clock's speed from the very frame the result comes up.
+async function quickRun(s, then = 1) {
 	await s.start();
+	await s.speedAt("result", then);
 	await s.speed(FAST);
 	const keys = ["ArrowRight", "ArrowUp", "ArrowLeft", "ArrowDown"];
 	const end = Date.now() + 40000;
@@ -25,8 +27,9 @@ async function quickRun(s) {
 		await s.up(keys[i % 4]);
 		if ((await s.state()).screen !== "play") break;
 	}
-	await s.speed(1);
-	return s.state();
+	const st = await s.state();
+	if (st.screen === "play") await s.speed(1);
+	return st;
 }
 // Press the button once the screen takes it.
 async function next(s, want) {
@@ -104,7 +107,7 @@ async function failures(open, labels) {
 		const seen = await s.page.evaluate(() => ["phase", "oops-text", "retry"].map((id) => { const e = document.getElementById(id); if (!e) return ""; const r = e.getBoundingClientRect(); return r.width && r.height && r.top >= 0 && r.bottom <= innerHeight ? e.textContent : ""; }));
 		s.check(failed, `${label}: the page says it failed`, seen);
 		s.check(seen[1].includes(says), `${label}: why, in plain words`, seen[1]);
-		await s.shot(label.replace(/ /g, "-"));
+		await s.shot(label.replace(/ /g, "-")).catch(() => console.log(`NOTE ${s.name}: no picture, WebKit takes none of a page still loading`));
 		const again = seen[2] === "try again" && await Promise.all([s.page.waitForEvent("domcontentloaded", { timeout: 90000 }), s.page.click("#retry")]).then(() => true, () => false);
 		s.check(again, `${label}: and a button that loads the page again`);
 		await s.context.close(); // its console is meant to be red
@@ -197,26 +200,24 @@ Object.assign(SCENARIOS, {
 	// ---------------------------------------------------------------- after a run
 	async result_screen(open) {
 		const s = await open({ files: SHORT });
-		let st = await quickRun(s);
+		let st = await quickRun(s, 0.1); // ten times slower: the first second lasts ten
 		s.check(st.screen === "result" && !st.takes_press, "the result comes up and does not take the button yet", [st.screen, st.takes_press]);
 		await s.press("Space", 60); await sleep(150);
 		s.check((await s.state()).screen === "result", "a press in the first second does not skip the score");
-		st = await s.until((x) => x.takes_press, 3, "the result takes the button");
+		st = await s.until((x) => x.takes_press, 15, "the result takes the button");
 		s.check(st.screen_time >= 1 && st.screen_time < 1.6, "the prompt appears after about a second", +st.screen_time.toFixed(2));
-		await sleep(200); await s.shot("result");
+		await s.shot("result"); await s.speed(1);
 		s.check(st.score > 0 && st.eaten > 0, "score and stickers", { score: st.score, eaten: st.eaten });
 		await s.press("Space"); await s.until((x) => x.screen === "name", 1, "a press goes on to the name");
 		await s.speed(FAST); await s.until((x) => x.screen === "attract", 12, "back to the title"); await s.speed(1);
 		// Again without touching anything: it moves on by itself.
-		await quickRun(s); let last = 0;
-		for (st = await s.state(); st.screen === "result"; st = await s.state()) { last = st.screen_time; await sleep(20); }
+		await quickRun(s); await s.until((x) => x.screen !== "result", 20, "the result to end"); let last = await s.lasted("result");
 		s.check(Math.abs(last - 6) < 0.3, "left alone, the result lasts 6 s", +last.toFixed(2));
 		await s.speed(FAST); await s.until((x) => x.screen === "attract", 12, "back to the title"); await s.speed(1);
 		// Held through the end of the run: the score still shows for its whole time.
-		await s.start(); await s.down("Space"); await s.speed(FAST);
+		await s.start(); await s.down("Space"); await s.speedAt("result", 1); await s.speed(FAST);
 		for (let i = 0; i < 200; i++) { await s.press(i % 2 ? "ArrowLeft" : "ArrowRight", 150); if ((await s.state()).screen !== "play") break; }
-		await s.speed(1); st = await s.state(); last = st.screen_time;
-		if (st.screen === "result") for (; st.screen === "result"; st = await s.state()) { last = st.screen_time; await sleep(20); }
+		await s.until((x) => x.screen !== "result", 20, "the result to end"); last = await s.lasted("result");
 		s.check(last > 5.5, "a button held since the run does not skip the score", +last.toFixed(2));
 		await s.up("Space");
 		await s.close();
@@ -424,12 +425,12 @@ Object.assign(SCENARIOS, {
 			await sleep(300);
 			const before = (await s.state()).quacks; await s.press(k, 80); await sleep(120);
 			s.check((await s.state()).quacks === before + 1, `${k} quacks`);
-			if (k !== "Space") { await s.speed(FAST); await s.until((x) => x.screen === "attract", 8, "the title"); await s.speed(1); }
+			if (k !== "Space") { await s.speed(FAST); await s.until((x) => x.screen === "attract", 25, "the title"); await s.speed(1); }
 		}
 		for (const [keys, x, y] of [[["ArrowLeft"], -1, 0], [["ArrowRight"], 1, 0], [["ArrowUp"], 0, -1], [["ArrowDown"], 0, 1], [["KeyA"], -1, 0], [["KeyD"], 1, 0], [["KeyW"], 0, -1], [["KeyS"], 0, 1],
 			[["ArrowUp", "ArrowRight"], 1, -1], [["KeyS", "KeyA"], -1, 1], [["ArrowLeft", "ArrowRight"], 0, 0]]) {
-			const a = await s.state();
 			for (const k of keys) await s.down(k);
+			await sleep(60); const a = await s.state(); // measured once every key is down
 			await sleep(260); const b = await s.state();
 			for (const k of keys) await s.up(k);
 			const same = a.lives === b.lives && !(b.bump > 0);

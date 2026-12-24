@@ -1,10 +1,8 @@
 # Runs the tests, a short soak and a few monkey seeds on Windows: a booth PC may be one, and the
 # game is developed on a Mac. It checks the code and the files it writes, not the exported .exe.
+# Started by hand (Actions -> Windows tests -> Run workflow): a push never uses GitHub minutes.
 name: Windows tests
 on:
-  push:
-    branches: [main, "proto/**"]
-    paths: ["scripts/**", "scenes/**", "tests/**", "data/**", "assets/**", "project.godot", ".github/workflows/**"]
   workflow_dispatch:
 permissions:
   contents: read

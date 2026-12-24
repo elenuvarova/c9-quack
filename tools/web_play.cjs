@@ -84,9 +84,19 @@ async function session(browser, port, out, name, opts = {}) {
 	// Every state the game reports, not only the one a scenario happens to ask for: the game sets
 	// window.__quack once a frame, and a run's referee (tools/web_player.cjs) wants them all.
 	await page.addInitScript(() => {
-		let last, on = false, kept = [];
+		let last, on = false, kept = [], stop = null;
+		const times = {};
 		Object.defineProperty(window, "__quack", { configurable: true, get: () => last,
-			set: (v) => { last = v; if (on) { kept.push(v); if (kept.length > 9000) kept.shift(); } } });
+			set: (v) => {
+				last = v;
+				if (v) times[v.screen] = v.screen_time;
+				if (v && stop && v.screen === stop[0]) { window.__speed(stop[1]); stop = null; }
+				if (on) { kept.push(v); if (kept.length > 9000) kept.shift(); }
+			} });
+		// On a busy Mac an answer from the page can take a second. So the page itself changes the
+		// clock's speed on the frame a screen comes up, and keeps how long each screen lasted.
+		window.__speedAt = (screen, k) => { stop = [screen, k]; };
+		window.__times = times;
 		window.__rec = (yes) => { on = yes; kept = []; };
 		window.__frames = () => { const out = kept; kept = []; return out; };
 	});
@@ -100,6 +110,8 @@ async function session(browser, port, out, name, opts = {}) {
 		Date.now = () => date() + shift;
 		window.__shift = (ms) => { shift = ms; };
 	});
+	// Playwright's WebKit says 0 touch points even with hasTouch; a real iPhone says 5.
+	if (touch) await page.addInitScript(() => { if (!navigator.maxTouchPoints) Object.defineProperty(navigator, "maxTouchPoints", { configurable: true, get: () => 5 }); });
 	for (const [fn, arg] of opts.init || []) await page.addInitScript(fn, arg);
 	const errors = [];
 	page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
@@ -119,10 +131,12 @@ async function session(browser, port, out, name, opts = {}) {
 		page, context, dir, cdp, errors, ready, name, port, browser: BROWSER,
 		state: () => page.evaluate(() => window.__quack),
 		speed: (k) => page.evaluate((x) => window.__speed(x), k),
+		speedAt: (screen, k) => page.evaluate(([w, x]) => window.__speedAt(w, x), [screen, k]),
+		lasted: (screen) => page.evaluate((w) => window.__times[w], screen),
 		files: () => page.evaluate(readFiles),
 		record: (yes) => page.evaluate((y) => window.__rec(y), yes),
 		frames: () => page.evaluate(() => window.__frames()),
-		async shot(label) { shots += 1; await page.screenshot({ path: path.join(dir, `${String(shots).padStart(2, "0")}-${label}.png`) }); },
+		async shot(label) { shots += 1; await page.screenshot({ timeout: 20000, path: path.join(dir, `${String(shots).padStart(2, "0")}-${label}.png`) }); },
 		check(ok, what, detail) {
 			console.log(`${ok ? "PASS" : "FAIL"} ${name}: ${what}${detail === undefined ? "" : "  " + JSON.stringify(detail)}`);
 			if (!ok) failures += 1;

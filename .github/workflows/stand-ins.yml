@@ -1,12 +1,9 @@
 # Stand-ins for hardware: the exported Quack.exe on a real Windows, Quack.app on a Mac that did not
 # build it, a virtual second monitor and a virtual gamepad (both on Windows). [no mac] in the commit
 # message skips the Mac. No iPhone: the simulator's own graphics process crashes under any Godot game.
-# Runs only when its own files change: macOS minutes are expensive.
+# Started by hand (Actions -> Stand-ins -> Run workflow): a push never uses GitHub minutes.
 name: Stand-ins
 on:
-  push:
-    branches: [main, "proto/**"]
-    paths: ["tools/hands/**", ".github/workflows/stand-ins.yml"]
   workflow_dispatch:
 permissions:
   contents: read
