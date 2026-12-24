@@ -133,7 +133,7 @@ Link to paste: `https://github.com/elenuvarova/c9-quack/blob/main/AI_SHOWCASE.md
 
 ## Gallery
 
-Upload in this order. All are real frames from seeded runs of the shipped build, 1920×1080 padded to 3:2 with the editor's background colour.
+Upload in this order. All are real frames from seeded runs played by the game's own bot on the build of 24 Dec, 1920×1080 padded to 3:2 with the editor's background colour. On the board in the sixth, the other names are invented and their scores are results of other seeded runs. The captions must stay true to the build the site serves: publish first, then upload.
 
 | File | Caption |
 |---|---|
