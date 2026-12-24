@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>$GODOT_PROJECT_NAME · fix the build before 18:00</title>
 <meta name="description" content="A rubber duck that finally fixes the bugs itself. Walk into the bugs to eat them, dodge the features, quack a swarm for a combo.">
 <meta name="theme-color" content="#16181f">
@@ -44,7 +44,7 @@
 	--row: calc(var(--s) * 18px);
 }
 
-html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); overflow: hidden; touch-action: none; }
+html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); overflow: hidden; touch-action: pinch-zoom; }
 /* The shell sizes the canvas to a whole-number multiple of the game's 320×180, centred, so the
    margins around the field are the editor's colour instead of the engine's black bars. */
 #canvas { display: block; margin: 0; border: 0; position: fixed; left: 0; top: 0; }
@@ -294,7 +294,7 @@ kbd.btn { color: var(--ink); background: var(--quack); border-color: #c97f00; bo
 
 /* ---------- touch pad (phones and tablets) ----------
    The game only knows keys, so the pad sends the same key events a keyboard would. */
-#pad { position: fixed; inset: 0; z-index: 5; display: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+#pad { position: fixed; inset: 0; z-index: 5; display: none; touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 #pad.on { display: block; }
 #pad .zone { position: absolute; top: 0; bottom: 0; }
 #pad .zone.walk { left: 0; width: 55%; }
@@ -853,8 +853,13 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		stick.style.left = home.x + "px"; stick.style.top = home.y + "px";
 		key("left", false); key("right", false); key("up", false); key("down", false);
 	}
+	// Two thumbs must never zoom the page by accident. A page that is zoomed already (somebody did
+	// it to read the loading screen) has to be free to pinch back.
+	const zoomed = () => !!window.visualViewport && visualViewport.scale > 1.01;
+	if (window.visualViewport) visualViewport.addEventListener("resize", () => { pad.style.touchAction = zoomed() ? "pinch-zoom" : ""; });
+	const hold = (e) => { if (!zoomed()) e.preventDefault(); };
 	function onStart(e) {
-		e.preventDefault();
+		hold(e);
 		for (const t of e.changedTouches) {
 			// On the title a tap anywhere presses the button; the game says which screen is up.
 			const walk = t.clientX < innerWidth * 0.55 && window.quackScreen !== "attract";
@@ -873,11 +878,11 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		padHint.style.opacity = "0";
 	}
 	function onMove(e) {
-		e.preventDefault();
+		hold(e);
 		for (const t of e.changedTouches) if (t.identifier === stickTouch) steer(t.clientX, t.clientY);
 	}
 	function onEnd(e) {
-		e.preventDefault();
+		hold(e);
 		for (const t of e.changedTouches) {
 			if (t.identifier === stickTouch) releaseStick();
 			if (t.identifier === quackTouch) { quackTouch = null; qbtn.classList.remove("down"); key("quack", false); }
@@ -891,6 +896,7 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		if (pad.classList.contains("on")) return;
 		pad.classList.add("on");
 		padOn = window.quackPad = true;
+		if (zoomed()) pad.style.touchAction = "pinch-zoom";
 		fitCanvas();
 		placePad();
 	}

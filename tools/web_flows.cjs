@@ -508,6 +508,23 @@ Object.assign(SCENARIOS, {
 		await s.close();
 	},
 
+	// Somebody with low vision can pinch the loading screen bigger; two thumbs on the game never zoom
+	// it by accident; a page left zoomed can be pinched back.
+	async zoom(open) {
+		const s = await open({ size: "844x390", touch: true, query: "?sim=4&pad", unready: true });
+		if (!s.cdp) return s.close();
+		const scale = () => s.page.evaluate(() => Math.round(visualViewport.scale * 10) / 10);
+		const pinch = async (factor) => { await s.cdp.send("Input.synthesizePinchGesture", { x: 200, y: 100, scaleFactor: factor, gestureSourceType: "touch" }); await sleep(700); };
+		await sleep(300); await pinch(2);
+		s.check(await scale() > 1.4, "the loading screen can be pinched bigger", await scale());
+		await s.page.waitForSelector("#boot", { state: "detached", timeout: 90000 });
+		await sleep(500); await pinch(0.5);
+		s.check(await scale() === 1, "zoomed while loading: it pinches back over the controls", await scale());
+		await sleep(300); await pinch(2);
+		s.check(await scale() === 1, "two thumbs on the controls do not zoom", await scale());
+		await s.close();
+	},
+
 	// The title and a run on other phones and a tablet, to look at; and how big the controls are.
 	async touch_sizes(open) {
 		for (const size of ["667x375", "736x414", "812x375", "390x844", "932x430", "1180x820", "820x1180"]) {
