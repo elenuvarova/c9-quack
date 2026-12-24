@@ -145,3 +145,27 @@ func test_place_of_counts_today_only_and_puts_a_tie_below() -> void:
 	assert_int(table.place_of(30, 100)).is_equal(2)
 	assert_int(table.place_of(25, 100)).is_equal(2)
 	assert_int(table.place_of(1, 100)).is_equal(3)
+
+
+## The clock was a month ahead, then corrected.
+func test_a_score_from_the_future_is_not_on_todays_board() -> void:
+	var day := ScoreTable.SECONDS_PER_DAY
+	var table := ScoreTable.new()
+	for i in 10:
+		table.submit("FUT", 100 + i, 40 * day + 10, 40 * day)
+	assert_array(table.top(10, day)).is_empty()
+	assert_bool(table.any_since(day)).is_false()
+	assert_bool(table.qualifies(5, 10, day)).is_true()
+	assert_int(table.place_of(5, day)).is_equal(1)
+	assert_int(table.submit("NOW", 5, day + 10, day)).is_equal(1)
+	# The all-time board still has them.
+	assert_int(table.top(100).size()).is_equal(11)
+
+
+func test_a_full_table_drops_future_scores_before_todays() -> void:
+	var day := ScoreTable.SECONDS_PER_DAY
+	var table := ScoreTable.new()
+	for i in ScoreTable.MAX_ENTRIES:
+		table.submit("FUT", 100 + i, 40 * day, day)
+	table.submit("NOW", 5, day + 10, day)
+	assert_int(table.top(10, day).size()).is_equal(1)

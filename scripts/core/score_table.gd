@@ -17,7 +17,7 @@ func submit(raw_name: String, score: int, unix_time: int, since_unix := 0) -> in
 	_insert_entry(entry, since_unix)
 	var place := 0
 	for existing in _entries:
-		if int(existing["time"]) < since_unix:
+		if not _counts(existing, since_unix):
 			continue
 		place += 1
 		if is_same(existing, entry):
@@ -30,7 +30,7 @@ func top(n: int, since_unix: int = 0) -> Array[Dictionary]:
 	if n <= 0:
 		return result
 	for entry in _entries:
-		if int(entry["time"]) < since_unix:
+		if not _counts(entry, since_unix):
 			continue
 		result.append(entry.duplicate(true))
 		if result.size() >= n:
@@ -42,7 +42,7 @@ func top(n: int, since_unix: int = 0) -> Array[Dictionary]:
 ## screens can ask every frame.
 func any_since(since_unix: int) -> bool:
 	for entry in _entries:
-		if int(entry["time"]) >= since_unix:
+		if _counts(entry, since_unix):
 			return true
 	return false
 
@@ -61,13 +61,20 @@ func qualifies(score: int, n: int = 10, since_unix: int = 0) -> bool:
 func place_of(score: int, since_unix := 0) -> int:
 	var place := 1
 	for entry in _entries:
-		if int(entry["time"]) >= since_unix and int(entry["score"]) >= score:
+		if _counts(entry, since_unix) and int(entry["score"]) >= score:
 			place += 1
 	return place
 
 
 func clear() -> void:
 	_entries.clear()
+
+
+## With `since_unix` (the start of today) only that one day counts: a score from
+## a clock that was ahead must not stay on today's board for ever.
+static func _counts(entry: Dictionary, since_unix: int) -> bool:
+	var time := int(entry["time"])
+	return since_unix <= 0 or (time >= since_unix and time < since_unix + SECONDS_PER_DAY)
 
 
 func to_json() -> String:
@@ -140,11 +147,11 @@ func _insert_entry(entry: Dictionary, keep_since := 0) -> void:
 		_entries.remove_at(_drop_index(keep_since))
 
 
-## The lowest score from before `keep_since`, else the lowest score. Never the
+## The lowest score from outside `keep_since`'s day, else the lowest score. Never the
 ## all-time best (index 0).
 func _drop_index(keep_since: int) -> int:
 	for i in range(_entries.size() - 1, 0, -1):
-		if int(_entries[i]["time"]) < keep_since:
+		if not _counts(_entries[i], keep_since):
 			return i
 	return _entries.size() - 1
 
