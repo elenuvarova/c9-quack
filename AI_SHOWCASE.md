@@ -2,11 +2,11 @@
 
 ## The short story
 
-Quack went from an empty Godot project to a complete booth game in two days, 8 and 9 December 2026: 67 commits, 236 tests, 3990 lines of GDScript, 21 sprites, 15 sound effects and a music loop (counted at `2073116`, the last commit of 9 December). Checking, fixing and filming followed on 12, 13, 22, 23 and 24 December. At `fc48d3b` (24 December) the repository holds 195 commits, merges included, 393 tests, 5397 lines of GDScript in `scripts/`, 21 sprites, 16 sound effects and a music loop. One person decided; two agents built. This file is the evidence, task by task.
+Quack went from an empty Godot project to a complete booth game in two days, 8 and 9 December 2026: 67 commits, 236 tests, 3990 lines of GDScript, 21 sprites, 15 sound effects and a music loop (counted at `2073116`, the last commit of 9 December). Checking, fixing and filming followed on 12, 13, 22, 23 and 24 December. At `fc48d3b` (24 December) the repository holds 195 commits, merges included, 393 tests, 5397 lines of GDScript in `scripts/`, 21 sprites, 16 sound effects and a music loop. One person made the main decisions; two agents built. This file is the evidence, task by task.
 
-**Who did what.** Elena Uvarova made the product decisions; where she handed one to the agent, the log says so. Claude, running as the agent in **JetBrains Air inside JetBrains Rider**, wrote nearly all the code, the tests and the tools, and made the art and sound in PixelLab (one later sound, the combo jingle, is computed by a script). **Junie**, the JetBrains coding agent, worked from a written handoff for about an hour and a half on 8 December (its commits run from 10:35 to 12:05) and delivered nine commits: the offline leaderboard and eight small tasks, listed under "Junie" below. Rider was the IDE for all of it: the Godot project, running and debugging the game, version control.
+**Who did what.** Elena Uvarova made the main product decisions; the log says who decided on each task, and `docs/handoff.md` lists smaller ones the agent settled alone. Claude, running as the agent in **JetBrains Air inside JetBrains Rider**, wrote nearly all the code, the tests and the tools, and made the art and sound in PixelLab (one later sound, the combo jingle, is computed by a script). **Junie**, the JetBrains coding agent, worked from a written handoff for about an hour and a half on 8 December (its commits run from 10:35 to 12:05) and delivered nine commits: the offline leaderboard and eight small tasks, listed under "Junie" below. Rider was the IDE for all of it: the Godot project, running and debugging the game, version control. Claude also worked outside Air, but not on the game's code: it did the research before the start, set up the empty project, ran checks in the cloud on 24 December and checked the submission texts last.
 
-**What made it work: decisions on paper.** Before any code, the agent wrote a dated plan with tasks, tests and gates (`docs/plan.md`), and Elena approved it. Every later choice went into this log with who made it. That paper trail is what let Junie start on the project from `docs/handoff.md` and `.junie/guidelines.md`; after its last task the handoff records the suite at 99 of 99 green.
+**What made it work: decisions on paper.** Before any code, the agent wrote a dated plan with tasks, tests and gates (`docs/plan.md`), and Elena approved it. Later work went into this log with who decided it. That paper trail is what let Junie start on the project from `docs/handoff.md` and `.junie/guidelines.md`; after its last task the handoff records the suite at 99 of 99 green.
 
 **Three moments where the human was the point.**
 
@@ -18,7 +18,7 @@ Quack went from an empty Godot project to a complete booth game in two days, 8 a
 
 **What did not work.** Junie could not take a second task on 9 Dec: the account's token balance was spent, so the agent did that task itself and wrote it down as its own. The agent may not open windows on Elena's screen, so game footage for the video is filmed from real seeded runs, frame by frame, by a script (`tools/record_take.sh`), and the two Rider clips were recorded on her go-ahead.
 
-**What it saved.** One person, two days, a game with a full booth loop, a second-monitor leaderboard, an operator menu, a soak harness, a web build with touch controls, and a trailer. The decisions stayed human; the typing did not.
+**What it saved.** One person, two days, a game with a full booth loop, a second-monitor leaderboard, an operator menu, a soak harness, a web build with touch controls, and a trailer. The main decisions stayed human; the typing did not.
 
 The log below goes by date; the dated sections of `docs/handoff.md` and the `docs/qa-*.md` reports hold the detail.
 

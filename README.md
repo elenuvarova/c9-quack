@@ -28,7 +28,7 @@ New hazards arrive one level at a time, so there is no tutorial. Full rules: [do
 
 - **Start → play → result → name → leaderboard → attract**, and round again. Nothing needs resetting between players; every run starts from a fresh game object.
 - **Leaderboard without Wi-Fi.** Today's top ten and the all-time best live in a local file written atomically.
-- **Second monitor.** Plug one in and the leaderboard opens on it by itself, with the score of the run in progress. Unplug it and the board moves back into the attract screen.
+- **Second monitor.** In the macOS and Windows builds, plug one in and the leaderboard opens on it by itself, with the score of the run in progress. Unplug it and the board moves back into the attract screen.
 - **Attract mode.** Title, a bot playing with a caption of what it is doing, today's board.
 - **Walk-away safe.** Twenty seconds without input ends a run; every screen moves on by itself.
 - **Operator menu.** Hold Esc for 2 s: volume, music, screen shake, run length 1:00–2:30, a press-to-hold mode for players who cannot hold a button, display, score reset.
@@ -42,10 +42,10 @@ Built in **JetBrains Rider** with Godot 4.7 and GDScript, by one person and two 
 | Tool | What it did |
 |---|---|
 | **JetBrains Rider** | The IDE: Godot project, GDScript, running and debugging the game, version control. `.idea` is committed |
-| **JetBrains Air with Claude** | The main builder, inside Rider: the game core test-first, booth screens, second-monitor board, operator menu, soak harness, export and publish scripts, web loading screen. It also made the pixel art and sound in PixelLab, which Elena approved, and computed the combo sound with a script |
+| **JetBrains Air with Claude** | The main builder, inside Rider: the game core test-first, booth screens, second-monitor board, operator menu, soak harness, export and publish scripts, web loading screen. It also made the sound and the pixel art in PixelLab (Elena approved the art as final) and computed the combo sound with a script |
 | **Junie** | Took the project over from a written handoff and delivered the offline leaderboard and eight smaller tasks (9 commits co-authored by Junie; its plan is in `.junie/plans/`) |
 
-Elena made the product decisions: the ConSumo structure, the cast, the look, which art was final, the run length. The story of how the agents and she worked together, with every task, what was kept and what was rejected: **[AI_SHOWCASE.md](AI_SHOWCASE.md)**.
+Elena made the main product decisions: the ConSumo structure, the cast, the look, eating on touch, which art was final, short runs for the booth. The story of how the agents and she worked together, with every task, what was kept and what was rejected: **[AI_SHOWCASE.md](AI_SHOWCASE.md)**.
 
 **Architecture.** The rules are one plain class, `Run` in [scripts/core/run.gd](scripts/core/run.gd), stepped by `Run.step(dt, move, quack_held)` with no scene nodes. Scenes only draw its state. The same class is driven by the player, the tests, the attract bot and the soak harness. Balance numbers are defined in [scripts/core/tuning.gd](scripts/core/tuning.gd); [data/tuning.tres](data/tuning.tres) overrides some of them.
 

@@ -24,7 +24,7 @@ Quack
 
 > A rubber duck that finally fixes the bugs itself. One button, 90 seconds, a live leaderboard that works without Wi-Fi: an arcade booth game set inside a code editor.
 
-(166 characters.)
+(165 characters.)
 
 ## About the project
 
@@ -43,23 +43,25 @@ The booth brief asked for something a fan can understand in seconds and finish i
 - **One button: QUACK.** Hold it to charge, let go to knock every bug in the wave onto its back. Eat them all before they wake for a combo: DOUBLE FIX, TRIPLE FIX.
 - **Things to avoid.** Feature butterflies drain the build ("THAT WAS A FEATURE"; on an empty bar, BUILD FAILED). Mouse cursors cost a life. "Got a min?" notifications shove it around. New hazards arrive one level at a time, so the game teaches itself.
 - **A workday, not an endless run.** The clock in the corner runs from 09:00 to 18:00 over 90 seconds. At 18:00 the run ends and your bugs are taped into a build log.
-- **Made for a booth.** Three letters for the top ten ("sign the commit"), today's leaderboard, then back to the attract screen, where a bot demonstrates the game. Nothing needs resetting between players. With a second monitor plugged in, the leaderboard opens on it by itself and shows the score of the run in progress, so the queue watches along. Scores live in a local file, so it all works with Wi-Fi off.
-- **Operator menu.** Hold Esc for two seconds: volume, music, screen shake, run length (1:00–2:30), a press-to-hold mode for players who cannot hold a button, display choice, score reset.
+- **Made for a booth.** Three letters for the top ten (the window is called `git commit -m`), today's leaderboard, then back to the attract screen, where a bot demonstrates the game. Nothing needs resetting between players. In the macOS and Windows builds a second monitor gets the leaderboard by itself, with the score of the run in progress, so the queue can watch along. Scores live in a local file, so it all works with Wi-Fi off.
+- **Operator menu.** Hold Esc for two seconds: volume, music, screen shake, run length (1:00–2:30), a press-to-hold mode for players who cannot hold a button, display choice (desktop builds), score reset.
 - **Plays in a browser too.** The web build adds an on-screen stick and QUACK button on phones.
 
 ## How we built it
 
-Godot 4.7 and GDScript in **JetBrains Rider**, with **JetBrains Air** running Claude as the main agent and **Junie** taking whole tasks from the written plan.
+Godot 4.7 and GDScript in **JetBrains Rider**, with **JetBrains Air** running Claude as the main agent and **Junie** taking over from a written handoff on the first day, for nine commits.
 
-The rules are one plain class, `Run.step(dt, move, quack_held)`, with no scene nodes. Scenes only draw its state. The same class is driven by the player, by 393 automated tests, by the attract-screen bot and by a soak harness that plays 1000 full booth cycles in a row and checks that nothing leaks.
+The rules are one plain class, `Run.step(dt, move, quack_held)`, with no scene nodes. Scenes only draw its state. The same class is driven by the player, by the rule tests (the whole suite is 393 tests), by the attract-screen bot and by a soak harness that plays 1000 full booth cycles in a row and checks that nothing leaks.
 
-Elena made every product decision: the ConSumo structure, the cast, pixel art over stickers, which sprites were final, the 90-second default. The agents wrote the code, the tests and the tools, and generated the art and sound with PixelLab from Higgsfield concepts. Every asset is listed with its source in `assets/ASSETS.md`. The full log of who did and decided what is `AI_SHOWCASE.md`.
+Elena made the main product decisions: the ConSumo structure, the cast, pixel art over stickers, eating on touch, which sprites were final. The agents settled smaller ones, such as most of the tuning numbers. They wrote the code, the tests and the tools. Claude turned Higgsfield concepts into animated pixel art in PixelLab and made the sound there too, except the combo sound, which a script computes. Every asset is listed with its source in `assets/ASSETS.md`. The log of who did and decided what is `AI_SHOWCASE.md`.
+
+The booth shell (screen flow, offline leaderboard, operator menu, second-monitor window, soak harness, web page) was first built for Quack. Elena's other booth games for this hackathon, Moo and Busy Cat, start from a copy of it; their rules and art are their own.
 
 ## Challenges we ran into
 
 - **The first rule was tiring.** Originally a bug could only be eaten after a quack knocked it down. A tester said pressing the button for every single bug was exhausting, so on day two bugs became edible on touch, as in ConSumo, and the quack became an optional combo move.
 - **Measuring a leak that was not there.** The first 1000-run soak reported growing object counts. The cause was the measurement: the game kept stepping while the harness waited to sample, and sounds are released a few frames late. We fixed the harness, not the game. Then a quiet two-hour soak stopped responding after 44 clean runs, and this time it was the game: when floating score words stacked near the top edge, a rounding error kept the stacking loop moving a word to the same height forever, and the game froze. We traced it step by step through replayed booth cycles, wrote a test that froze the same way, and fixed it.
-- **Pixel art against hitboxes.** The game is 320×180 units scaled by whole numbers. We first rounded every sprite pixel to whole screen pixels, which looked perfect on a 1080p booth screen and drew the duck a quarter too small on a laptop: cursors hurt it from a visible distance. Now sprites keep their size in game units in every window, and a few uneven pixels are the price.
+- **Pixel art against hitboxes.** The game is 320×180 units scaled by whole numbers. We first rounded every sprite pixel to whole screen pixels, which looked right at 1080p and drew the duck up to a quarter too small in smaller windows: cursors hurt it from a visible distance. Now sprites keep their size in game units in every window, and a few uneven pixels are the price.
 
 ## Accomplishments that we're proud of
 
@@ -71,13 +73,13 @@ Elena made every product decision: the ConSumo structure, the cast, pixel art ov
 
 ## What we learned
 
-A good reference game saves weeks. Copying ConSumo's structure meant every rule had already been playtested for twenty years; our job was the jokes and the booth. And with agents writing the code, the scarce resource is decisions, so we kept a written plan and a log of every decision from the first hour.
+A good reference game saves time. ConSumo's structure had already worked in a shipped game, so our own effort went into the quack, the jokes and the booth. And with agents writing the code, the scarce resource is decisions, so we kept a written plan and a log of who decided what from the first morning.
 
 ## What's next
 
 - A playtest with people at a real booth, and balancing from the session logs the game already writes.
 - The second-monitor leaderboard seen on real hardware, and a real phone check of the touch controls.
-- Frame times from a two-hour soak on a quiet machine; the last one ran without a window on a busy Mac, so it timed only the game’s logic.
+- Frame times from a two-hour soak on a quiet machine; the last one ran without a window on a busy Mac, so it timed only the game's logic.
 ```
 
 ### Open issues the text above must keep honest
@@ -112,9 +114,9 @@ The category asks for a booth game that is fast, instantly understood, and survi
 
 **Fast.** A run is a workday from 09:00 to 18:00 in 90 seconds (the operator can choose 1:00 to 2:30). Twenty seconds with no input ends the run. The build log and the leaderboard show for six seconds each, and a quiet name screen saves itself after fifteen, so the next player is never kept waiting.
 
-**Booth-ready.** Every run gets a fresh game object, and a soak harness plays 1000 full booth cycles headless to prove node and object counts stay flat. The leaderboard is a local JSON file written through a temporary copy with the last save kept beside it, so it works offline and a save cut off halfway can be recovered. A second monitor shows today's top ten and the live score, and the game falls back to showing the board inside attract if the monitor is unplugged. Every booth screen ignores a button still held from the previous player. An operator menu behind a two-second Esc hold covers volume, run length and accessibility.
+**Booth-ready.** Every run gets a fresh game object, and a soak harness plays 1000 full booth cycles headless to prove node and object counts stay flat. The leaderboard is a local JSON file written through a temporary copy with the last save kept beside it, so it works offline and a save cut off halfway can be recovered. In the macOS and Windows builds a second monitor shows today's top ten and the live score, and the game falls back to showing the board inside attract if the monitor is unplugged. Every booth screen ignores a button still held from the previous player. An operator menu behind a two-second Esc hold covers volume, run length and accessibility.
 
-**Competitive.** Today's top ten, an all-time best, and a live "now playing" score on the second screen turn the queue into an audience.
+**Competitive.** Esports is a crowd watching somebody play. Today's top ten, an all-time best and a live "now playing" score on the second screen are there to make the queue that crowd.
 ```
 
 ## JetBrains tools
@@ -123,8 +125,8 @@ Devpost asks for "a brief explanation of which JetBrains tools you used and what
 
 ```markdown
 - **JetBrains Rider**: the IDE for the whole project. Godot project and GDScript editing, running and debugging the game from the IDE, version control. The `.idea` folder is committed.
-- **JetBrains Air, with Claude as the agent, inside Rider**: the main builder. From a written, dated plan it wrote the game core test-first, the booth screens, the second-monitor leaderboard, the operator menu, the soak harness, the export and publishing scripts, and the web loading screen. It also generated and animated the pixel-art cast and the sound in PixelLab, which Elena reviewed and approved as final; the combo sound is computed by a script. `AI_SHOWCASE.md` logs every task, what was kept, what was rejected and who decided.
-- **Junie**: took the project over mid-way from a written handoff (`docs/handoff.md`, `.junie/guidelines.md`) and delivered the offline leaderboard and eight smaller tasks: nine commits co-authored by Junie, its plan in `.junie/plans/`.
+- **JetBrains Air, with Claude as the agent, inside Rider**: the main builder. From a written, dated plan it wrote the game core test-first, the booth screens, the second-monitor leaderboard, the operator menu, the soak harness, the export and publishing scripts, and the web loading screen. It also turned Higgsfield concepts into the animated pixel-art cast in PixelLab, which Elena approved as final, and made the sound there; the combo sound is computed by a script. Outside Air, Claude did the research before the start and checks at the end. `AI_SHOWCASE.md` logs the tasks, what was kept, what was rejected and who decided.
+- **Junie**: worked from a written handoff (`docs/handoff.md`, `.junie/guidelines.md`) on the first day and delivered the offline leaderboard and eight smaller tasks: nine commits co-authored by Junie. Its plan is in `.junie/plans/`.
 ```
 
 ## Bonus: Best AI-Powered Workflow Story
@@ -142,7 +144,7 @@ Upload in this order. All are real frames from seeded runs played by the game's 
 | `img/devpost/3-that-was-a-feature.png` | Don't eat the features. |
 | `img/devpost/4-level-six.png` | Level 6: cursors, "Got a min?" and a very big duck. |
 | `img/devpost/5-build-log.png` | 18:00. Your bugs, taped into the build log. |
-| `img/devpost/6-todays-board.png` | Today's top ten, stored locally: no Wi-Fi needed. |
+| `img/devpost/6-todays-board.png` | Today's top ten, stored locally: no Wi-Fi needed. (Sample names, scores from bot runs.) |
 | `img/devpost/quack.gif` | Six seconds of play (640×360). |
 
 ## YouTube upload
@@ -190,4 +192,4 @@ Steps 1 to 5, 7 and 8 were done on 24 Dec with Elena's yes. Step 6 was done on G
 11. Open every link from a private browser window: the game, the repository, the release, the video, `AI_SHOWCASE.md`. Follow "Run it locally" in the README from a fresh download.
 12. Keep the website, the repository and the video online until judging ends (3 Feb 2027, 15:00 PT).
 
-Busy Cat and Moo are separate entries by the same author. Moo reuses Quack's booth code (listed in its `docs/ported-from-quack.md`); the games themselves differ. Say so in each entry.
+Busy Cat and Moo are separate entries by the same author. Both start from a copy of Quack's booth shell (Moo lists it file by file in its `docs/ported-from-quack.md`); the games themselves differ. Each entry says so: here it is the last paragraph of "How we built it".
