@@ -93,12 +93,22 @@ func play(sfx: StringName, pitch := 1.0, volume_db := 0.0) -> void:
 	var stream := _stream(sfx)
 	if stream == null or _players.is_empty():
 		return
-	var p := _players[_next]
-	_next = (_next + 1) % _players.size()
+	var p := _free_player()
 	p.stream = stream
 	p.pitch_scale = clampf(pitch, 0.5, 2.0)
 	p.volume_db = SFX_DB + volume_db
 	p.play()
+
+
+## The next free player in the pool; only when all are busy is one cut off.
+func _free_player() -> AudioStreamPlayer:
+	var at := _next
+	for i in POOL:
+		if not _players[(_next + i) % POOL].playing:
+			at = (_next + i) % POOL
+			break
+	_next = (at + 1) % POOL
+	return _players[at]
 
 
 func music(on: bool) -> void:

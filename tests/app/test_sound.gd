@@ -99,3 +99,24 @@ func test_a_big_combo_does_not_overload_the_speakers() -> void:
 		peak = maxf(peak, maxf(absf(frame.x), absf(frame.y)))
 	AudioServer.remove_bus_effect(0, AudioServer.get_bus_effect_count(0) - 1)
 	assert_float(peak).is_between(0.3, 1.0)
+
+
+func _sound() -> Sound:
+	var s: Sound = auto_free(Sound.new())
+	add_child(s)
+	return s
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+
+func test_a_new_effect_takes_a_free_player_before_cutting_one() -> void:
+	var s := _sound()
+	s.play(&"build_failed")
+	for i in Sound.POOL - 1:
+		s.play(&"blip")
+	await _wait(0.6) # the blips are over, the long sound is not
+	s.play(&"blip")
+	var long: AudioStreamPlayer = s.get("_players")[0]
+	assert_str(long.stream.resource_path).ends_with("build_failed.wav")
