@@ -24,8 +24,9 @@ const PAD_BUTTONS := {
 	&"move_right": [JOY_BUTTON_DPAD_RIGHT],
 	&"move_up": [JOY_BUTTON_DPAD_UP],
 	&"move_down": [JOY_BUTTON_DPAD_DOWN],
-	# Whichever input the big booth button is wired to.
-	&"quack": [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_START],
+	# Whichever input the big booth button is wired to: every button but the
+	# D-pad (11-14). A cheap arcade encoder has no mapping and sends raw numbers.
+	&"quack": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31],
 }
 const PAD_AXES := {
 	&"move_left": [JOY_AXIS_LEFT_X, -1.0],

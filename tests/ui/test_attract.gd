@@ -17,6 +17,17 @@ func test_the_words_name_the_controls_the_player_has() -> void:
 	assert_str(Attract.demo_caption(false, 5.0, true)).is_equal("stick walks, the button quacks")
 
 
+## Holding and letting go is the main move: the title says it.
+func test_the_title_teaches_hold_and_let_go() -> void:
+	assert_str(Attract.button_line(false)).is_equal("hold the button, let go: QUACK!")
+	assert_str(Attract.button_line(true)).is_equal("press, press again: QUACK!")
+
+
+func test_the_demo_fits_a_booth_set_to_press_twice() -> void:
+	assert_str(Attract.demo_caption(true, INF, false, true)).is_equal("press the button: the quack grows")
+	assert_str(Attract.demo_caption(false, 0.2, false, true)).contains("press again")
+
+
 func test_demo_caption_times_the_quack_by_the_run_clock() -> void:
 	var a := Attract.new()
 	var r := Run.new(Tuning.new(), 1)

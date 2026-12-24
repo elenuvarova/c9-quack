@@ -116,3 +116,21 @@ func test_losing_focus_keeps_what_a_gamepad_holds() -> void:
 	Controls.release_keys()
 	assert_float(Controls.read()["move"].x).is_greater(0.5)
 	_send(_pad_button(0, JOY_BUTTON_DPAD_RIGHT, false))
+
+
+## A cheap arcade encoder has no mapping: its big button can be any number.
+func test_every_button_but_the_d_pad_quacks() -> void:
+	for button in 32:
+		var dpad: bool = button >= JOY_BUTTON_DPAD_UP and button <= JOY_BUTTON_DPAD_RIGHT
+		assert_bool(InputMap.event_is_action(_pad_button(0, button, true), &"quack")) \
+			.override_failure_message("button %d" % button).is_equal(not dpad)
+
+
+func test_a_raw_encoder_button_reaches_the_game() -> void:
+	_send(_pad_button(0, 8 as JoyButton, true))
+	await get_tree().process_frame
+	assert_bool(Controls.read(50000)["quack"]).is_true()
+	_send(_pad_button(0, 8 as JoyButton, false))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(Controls.read(50100)["quack"]).is_false()

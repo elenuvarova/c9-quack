@@ -2,11 +2,13 @@ extends GdUnitTestSuite
 ## The main node composes the booth flow, arenas, session log and score storage.
 
 const DT := 1.0 / 60.0
-const SESSIONS_PATH := "user://test_main_sessions.csv"
-const SCORES_PATH := "user://test_main_scores.json"
-const BOOTH_PATH := "user://test_main_booth.cfg"
+# Named after the process, so two test runs sharing user:// do not collide.
+var SESSIONS_PATH := "user://test_main_sessions_%d.csv" % OS.get_process_id()
+var SCORES_PATH := "user://test_main_scores_%d.json" % OS.get_process_id()
+var BOOTH_PATH := "user://test_main_booth_%d.cfg" % OS.get_process_id()
 
 var _quack := false
+var _move := Vector2.ZERO
 
 
 func _main(initial_pressed := false) -> Main:
@@ -15,7 +17,8 @@ func _main(initial_pressed := false) -> Main:
 	m.booth_path = BOOTH_PATH
 	m.scores_path = SCORES_PATH # never the booth's real table
 	_quack = initial_pressed
-	m.input_source = func() -> Dictionary: return {"move": Vector2.ZERO, "quack": _quack}
+	_move = Vector2.ZERO
+	m.input_source = func() -> Dictionary: return {"move": _move, "quack": _quack}
 	add_child(m)
 	m._process(DT)
 	return m
@@ -618,3 +621,225 @@ func test_the_name_screen_and_the_board_know_the_place_and_the_score() -> void:
 	flow.tick(6.1, {"move": Vector2.ZERO, "quack": false})
 	assert_int(flow.screen).is_equal(BoothFlow.Screen.BOARD)
 	assert_int((m.get("_view") as Leaderboard).own_score).is_equal(34)
+
+
+## A run ends with `score` and its result times out: the name screen is up.
+func _to_name_screen(m: Main, score := 50) -> void:
+	_tap(m)
+	m.arena.run_finished.emit(score, &"no_lives")
+	_flow(m).tick(6.1, {"move": Vector2.ZERO, "quack": false})
+	assert_int(_flow(m).screen).is_equal(BoothFlow.Screen.NAME)
+
+
+func _saved() -> Array[Dictionary]:
+	var scores := Scores.new()
+	scores.path = SCORES_PATH
+	scores.load_table()
+	return scores.table.top(10)
+
+
+func test_a_direction_held_from_the_run_does_not_change_the_letters() -> void:
+	var m := _main()
+	_tap(m)
+	_move = Vector2.UP
+	m._process(DT)
+	m.arena.run_finished.emit(50, &"no_lives")
+	for i in int(7.0 / DT): # the result times out with the stick still held
+		m._process(DT)
+	var flow := _flow(m)
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.NAME)
+	for i in 60:
+		m._process(DT)
+	assert_str(flow.picker.name()).is_equal("AAA")
+	_move = Vector2.ZERO
+	m._process(DT)
+	_move = Vector2.UP
+	m._process(DT)
+	assert_str(flow.picker.name()).is_equal("BAA")
+
+
+## A run with the button held until the duck is charging.
+func _charging_run(m: Main, quacks: Array) -> void:
+	_tap(m)
+	m.arena.run.quacked.connect(func(_p: Vector2, _r: float, _k: int) -> void: quacks.append(1))
+	_quack = true
+	_play_frames(m, 0.3)
+	assert_bool(m.arena.run.charge.is_charging()).is_true()
+
+
+func test_closing_the_operator_menu_does_not_fire_the_charge() -> void:
+	var m := _main()
+	var quacks := []
+	_charging_run(m, quacks)
+	m.open_operator_menu()
+	_quack = false # let go while the menu was open
+	m._process(DT)
+	m.close_operator_menu()
+	m.arena._physics_process(DT) # a physics step may come before the next frame
+	_play_frames(m, 0.3)
+	assert_int(quacks.size()).is_equal(0)
+
+
+func test_closing_the_menu_with_the_button_does_not_fire_the_charge() -> void:
+	var m := _main()
+	var quacks := []
+	_charging_run(m, quacks)
+	m.open_operator_menu()
+	_quack = false
+	m._process(DT)
+	(m.get("_menu") as OperatorMenu).selected = OperatorMenu.Item.CLOSE
+	_quack = true
+	m._process(DT)
+	assert_bool(m.is_operator_menu_open()).is_false()
+	m.arena._physics_process(DT)
+	_play_frames(m, 0.3)
+	_quack = false
+	_play_frames(m, 0.3)
+	assert_int(quacks.size()).is_equal(0)
+
+
+func test_after_the_menu_the_button_quacks_again() -> void:
+	var m := _main()
+	var quacks := []
+	_charging_run(m, quacks)
+	m.open_operator_menu()
+	_quack = false
+	m._process(DT)
+	m.close_operator_menu()
+	_play_frames(m, 0.3)
+	_quack = true
+	_play_frames(m, 0.3)
+	_quack = false
+	_play_frames(m, 0.3)
+	assert_int(quacks.size()).is_equal(1)
+
+
+func test_closing_the_game_on_the_name_screen_saves_the_letters_shown() -> void:
+	var m := _main()
+	_to_name_screen(m)
+	_move = Vector2.UP
+	m._process(DT)
+	m._notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	m._notification(Node.NOTIFICATION_WM_CLOSE_REQUEST) # asked twice, saved once
+	var saved := _saved()
+	assert_int(saved.size()).is_equal(1)
+	assert_str(saved[0]["name"]).is_equal("BAA")
+	assert_int(int(saved[0]["score"])).is_equal(50)
+
+
+func test_closing_the_game_on_a_top_ten_result_saves_the_score() -> void:
+	var m := _main()
+	_tap(m)
+	m.arena.run_finished.emit(50, &"no_lives")
+	m._notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	var saved := _saved()
+	assert_int(saved.size()).is_equal(1)
+	assert_str(saved[0]["name"]).is_equal("AAA")
+
+
+func test_closing_the_game_elsewhere_saves_no_score() -> void:
+	var m := _main()
+	m._notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	_tap(m)
+	m._notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	m.arena.run_finished.emit(0, &"no_lives")
+	m._notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	assert_array(_saved()).is_empty()
+
+
+## Each menu item really changes the running game, and the change is on disk.
+func test_every_menu_item_changes_the_game_and_is_saved() -> void:
+	var m := _main()
+	_tap(m) # a run, so there is music and an arena to change
+	var bus := AudioServer.get_bus_index(&"Master")
+	var sound: Sound = m.get("_sound")
+	m.open_operator_menu()
+	var menu: OperatorMenu = m.get("_menu")
+	menu.screen_count = 2
+	var flip := func(item: OperatorMenu.Item, arrow: Vector2) -> BoothConfig:
+		menu.selected = item
+		_move = Vector2.ZERO
+		m._process(DT)
+		_move = arrow
+		m._process(DT)
+		_move = Vector2.ZERO
+		return BoothConfig.load_from(BOOTH_PATH)
+	assert_float(flip.call(OperatorMenu.Item.VOLUME, Vector2.LEFT).volume).is_equal_approx(0.7, 0.001)
+	assert_float(AudioServer.get_bus_volume_db(bus)).is_equal_approx(linear_to_db(0.7), 0.01)
+	assert_bool(flip.call(OperatorMenu.Item.MUSIC, Vector2.RIGHT).music).is_false()
+	assert_bool(sound.music_enabled).is_false()
+	assert_bool(flip.call(OperatorMenu.Item.SHAKE, Vector2.RIGHT).shake).is_false()
+	assert_bool(m.arena.shake_enabled).is_false()
+	assert_bool(flip.call(OperatorMenu.Item.HOLD, Vector2.RIGHT).toggle_hold).is_true()
+	assert_bool((m.get("_hold") as HoldToggle).enabled).is_true()
+	assert_float(flip.call(OperatorMenu.Item.RUN_CAP, Vector2.RIGHT).run_cap).is_equal(120.0)
+	assert_float(m.tuning.run_time_cap).is_equal(120.0)
+	assert_int(flip.call(OperatorMenu.Item.SCREEN, Vector2.RIGHT).screen).is_equal(1)
+	assert_bool(flip.call(OperatorMenu.Item.FULLSCREEN, Vector2.RIGHT).fullscreen).is_false()
+	m.scores.submit("ANN", 9)
+	menu.selected = OperatorMenu.Item.RESET
+	for press in [true, false, true, false]:
+		_quack = press
+		m._process(DT)
+	assert_array(_saved()).is_empty()
+	menu.selected = OperatorMenu.Item.CLOSE
+	_quack = true
+	m._process(DT)
+	assert_bool(m.is_operator_menu_open()).is_false()
+	AudioServer.set_bus_volume_db(bus, 0.0)
+
+
+func test_the_next_player_starts_clean() -> void:
+	var m := _main()
+	var flow := _flow(m)
+	var sound: Sound = m.get("_sound")
+	m.booth.toggle_hold = true
+	m.call("_apply_booth")
+	# The first player: a latched button, a quack not yet read and a name.
+	_tap(m)
+	_tap(m)
+	m.arena.run_finished.emit(50, &"no_lives")
+	flow.tick(6.1, {"move": Vector2.ZERO, "quack": false})
+	m._process(DT)
+	_move = Vector2.UP
+	m._process(DT)
+	assert_str(flow.picker.name()).is_equal("BAA")
+	_move = Vector2.ZERO
+	flow.to_attract()
+	flow.tick(0.6, {"move": Vector2.ZERO, "quack": false})
+	# The second player.
+	_tap(m)
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.PLAY)
+	assert_bool(m.call("_read_arena_input")["quack"]).is_false()
+	_play_frames(m, 0.1)
+	assert_bool(m.arena.run.charge.is_charging()).is_false()
+	_tap(m) # one tap latches: nothing was left latched
+	_play_frames(m, 0.1)
+	assert_bool(m.arena.run.charge.is_charging()).is_true()
+	m.arena.run_finished.emit(40, &"no_lives")
+	flow.tick(6.1, {"move": Vector2.ZERO, "quack": false})
+	var blips := sound.played.count(&"blip")
+	m._process(DT)
+	m._process(DT)
+	assert_str(flow.picker.name()).is_equal("AAA")
+	assert_int(flow.picker.slot).is_equal(0)
+	assert_int(sound.played.count(&"blip")).is_equal(blips) # no blip for a name nobody changed
+
+
+func test_a_new_day_starts_while_the_game_is_on() -> void:
+	var m := _main()
+	var real := m.scores.today_start()
+	# Yesterday's answer, still cached, and its second is over.
+	m.scores.set("_today", real - 86400)
+	m.scores.set("_today_until_msec", Time.get_ticks_msec())
+	assert_int(m.scores.today_start()).is_equal(real)
+
+
+func test_the_title_follows_the_quack_button_setting() -> void:
+	var m := _main()
+	assert_bool((m.get("_view") as Attract).toggle_hold).is_false()
+	m.booth.toggle_hold = true
+	m.call("_apply_booth")
+	assert_bool((m.get("_view") as Attract).toggle_hold).is_true()
+	_flow(m).to_attract()
+	assert_bool((m.get("_view") as Attract).toggle_hold).is_true()

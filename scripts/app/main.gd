@@ -212,6 +212,8 @@ func _notification(what: int) -> void:
 	# Another window took the keyboard: the key-up will go there, not here.
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		Controls.release_keys()
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and flow != null:
+		flow.save_pending()
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
 		if grab_dir != "" and _sound != null:
 			_save_grab_sounds()
@@ -421,6 +423,12 @@ func close_operator_menu() -> void:
 	# The press that closed the menu must not reach the game as well.
 	flow.swallow_press()
 	_quack_blocked = true
+	# A charge the menu interrupted would fire as a quack now: drop it, and
+	# what the arena has not read yet with it.
+	_current_input["quack"] = false
+	_quack_unread = false
+	if is_instance_valid(arena) and arena.run != null:
+		arena.run.charge.cancel()
 
 
 func is_operator_menu_open() -> bool:
@@ -437,6 +445,8 @@ func _apply_booth() -> void:
 	_hold.enabled = booth.toggle_hold
 	if is_instance_valid(arena):
 		arena.shake_enabled = booth.shake
+	if is_instance_valid(_view) and _view is Attract:
+		(_view as Attract).toggle_hold = booth.toggle_hold
 	_apply_window()
 
 
@@ -485,6 +495,7 @@ func _show_screen(next: BoothFlow.Screen) -> void:
 			var attract := Attract.new()
 			attract.flow = flow
 			attract.scores = scores
+			attract.toggle_hold = booth.toggle_hold
 			attract.run_source = func() -> Run: return arena.run if is_instance_valid(arena) else null
 			_set_view(attract)
 		BoothFlow.Screen.PLAY:

@@ -22,10 +22,27 @@ var slot := 0
 var _letters: Array[String] = ["A", "A", "A"]
 var _previous_move := Vector2.ZERO
 var _repeat_left := 0.0
+## Directions still held from before the screen came up: they do nothing until
+## they are let go.
+var _held_x := false
+var _held_y := false
+
+
+## What is already held as the picker opens (the duck was walking) is not a
+## choice of letters.
+func ignore_held(move: Vector2) -> void:
+	_held_x = absf(move.x) > 0.5
+	_held_y = absf(move.y) > 0.5
 
 
 ## True when the button was pressed on the last letter: the name is done.
 func tick(dt: float, move: Vector2, pressed: bool) -> bool:
+	_held_x = _held_x and absf(move.x) > 0.5
+	_held_y = _held_y and absf(move.y) > 0.5
+	if _held_x:
+		move.x = 0.0
+	if _held_y:
+		move.y = 0.0
 	if absf(move.x) > 0.5 and absf(_previous_move.x) <= 0.5:
 		slot = posmod(slot + (1 if move.x > 0.0 else -1), 3)
 	var vertical := absf(move.y) > 0.5

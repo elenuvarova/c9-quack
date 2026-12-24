@@ -7,6 +7,8 @@ extends Node2D
 
 var flow: BoothFlow
 var scores: Scores
+## The booth's "press to start, press to quack" setting; the words follow it.
+var toggle_hold := false
 ## Returns the bot's Run (or null) for the demo caption.
 var run_source: Callable = func() -> Run: return null
 
@@ -24,11 +26,11 @@ const STRIP_DOWN_ABOVE := 75.0
 
 
 ## Caption for the demo strip: what the bot is doing right now.
-static func demo_caption(charging: bool, since_release: float, touch := false) -> String:
+static func demo_caption(charging: bool, since_release: float, touch := false, toggle := false) -> String:
 	if charging:
-		return "hold the button: the quack grows"
+		return "%s the button: the quack grows" % ("press" if toggle else "hold")
 	if since_release < 1.0:
-		return "let go: QUACK! the bugs freeze"
+		return "%s: QUACK! the bugs freeze" % ("press again" if toggle else "let go")
 	if since_release < 3.0:
 		return "grab them all: COMBO"
 	return "stick walks, the button quacks" if touch else "arrows walk, the button quacks"
@@ -36,6 +38,11 @@ static func demo_caption(charging: bool, since_release: float, touch := false) -
 
 static func walk_line(touch: bool) -> String:
 	return "stick: walk into bugs" if touch else "arrows: walk into bugs"
+
+
+## The game's main move, on the title.
+static func button_line(toggle: bool) -> String:
+	return "press, press again: QUACK!" if toggle else "hold the button, let go: QUACK!"
 
 
 ## Follows the bot's charge on the run's own clock.
@@ -72,7 +79,7 @@ static func title_layout(word_width: float) -> Vector2:
 
 
 func caption() -> String:
-	return demo_caption(_charging, _since_release, Controls.touch)
+	return demo_caption(_charging, _since_release, Controls.touch, toggle_hold)
 
 
 func _draw() -> void:
@@ -114,7 +121,7 @@ func _draw_title() -> void:
 	ScreenKit.text(self, "eat", Vector2(52, 92), 16, Style.GOOD, 108)
 	for i in 4:
 		ScreenKit.sprite(self, [&"beetle_m", &"squiggle_m", &"semicolon_m", &"null_m"][i], Vector2(70 + i * 24, 107))
-	ScreenKit.text(self, "avoid", Vector2(170, 92), 16, Style.DANGER, 96)
+	ScreenKit.text(self, "avoid: they hurt", Vector2(164, 92), 16, Style.DANGER, 112)
 	ScreenKit.sprite(self, &"feature", Vector2(180, 107), 1.0, -1, 14.0)
 	ScreenKit.sprite(self, &"cursor", Vector2(201, 107))
 	# The notification as it appears in the game: full size, with its words.
@@ -123,5 +130,5 @@ func _draw_title() -> void:
 	Arena.draw_notification_text(self, body, ScreenKit.screen_scale(self))
 	# Controls, then the prompt.
 	ScreenKit.text(self, walk_line(Controls.touch), Vector2(0, 126), 16, Style.MUTED, ScreenKit.W)
-	ScreenKit.text(self, "button: quack a swarm, combo", Vector2(0, 139), 16, Style.MUTED, ScreenKit.W)
+	ScreenKit.text(self, button_line(toggle_hold), Vector2(0, 139), 16, Style.MUTED, ScreenKit.W)
 	ScreenKit.prompt(self, "PRESS", "TO START", 157)

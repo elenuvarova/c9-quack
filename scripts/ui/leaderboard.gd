@@ -22,6 +22,8 @@ var table: ScoreTable
 var today_start := 0
 var last_rank := 0
 var footer := Footer.NONE
+## The window's prompt: false while a press would not start a game.
+var inviting := true
 ## Score of the run being played, or -1 when nobody is playing.
 var live_score := -1
 ## Score of the player who just finished, or -1; shown under the ten when it
@@ -30,7 +32,7 @@ var own_score := -1
 
 
 func _draw() -> void:
-	paint(self, table, today_start, last_rank, footer, live_score)
+	paint(self, table, today_start, last_rank, footer, live_score, 1.0, inviting)
 	if shows_own_row(last_rank, own_score):
 		_draw_own_row()
 
@@ -51,11 +53,11 @@ func _draw_own_row() -> void:
 		draw_rect(Rect2(x, y - 2.0, 1.0, 1.0), Color(Style.LINE_NO, 0.9))
 
 
-static func paint(ci: CanvasItem, table: ScoreTable, today_start: int, last_rank := 0, footer := Footer.NONE, live_score := -1, backdrop := 1.0) -> void:
+static func paint(ci: CanvasItem, table: ScoreTable, today_start: int, last_rank := 0, footer := Footer.NONE, live_score := -1, backdrop := 1.0, inviting := true) -> void:
 	ScreenKit.backdrop(ci, backdrop)
 	var box := Rect2(40, 6, 240, 168)
 	ScreenKit.panel(ci, box, "git log --today")
-	ScreenKit.title(ci, "TODAY’S FIXES", 30, 8, Style.QUACK)
+	ScreenKit.title(ci, "TODAY’S BEST", 30, 8, Style.QUACK)
 	if table == null:
 		return
 	var rows := table.top(10, today_start)
@@ -82,19 +84,21 @@ static func paint(ci: CanvasItem, table: ScoreTable, today_start: int, last_rank
 	if not best.is_empty():
 		ci.draw_line(Vector2(56, best_y - 11), Vector2(264, best_y - 11), Style.BAR_EDGE, 1.0)
 		ScreenKit.text(ci, "all-time best: %s  %d" % [best[0]["name"], best[0]["score"]], Vector2(0, best_y), 16, Style.MUTED, ScreenKit.W)
-	match footer_kind(footer, live_score):
+	match footer_kind(footer, live_score, inviting):
 		&"prompt":
 			ScreenKit.prompt(ci, "PRESS", "TO START" if footer == Footer.PROMPT else "TO PLAY", 167)
 		&"score":
-			ScreenKit.text(ci, "now playing: %d FIXED" % live_score, Vector2(0, 167), 16, Style.DUCK, ScreenKit.W)
+			ScreenKit.text(ci, "now playing: SCORE %d" % live_score, Vector2(0, 167), 16, Style.DUCK, ScreenKit.W)
 
 
 ## What goes under the table: &"prompt", &"score" or &"" (nothing). The
-## second-monitor window invites the queue while nobody is playing.
-static func footer_kind(footer: Footer, live_score: int) -> StringName:
+## second-monitor window invites the queue only while a press would start a game.
+static func footer_kind(footer: Footer, live_score: int, inviting := true) -> StringName:
 	match footer:
 		Footer.PROMPT:
 			return &"prompt"
 		Footer.LIVE:
-			return &"score" if live_score >= 0 else &"prompt"
+			if live_score >= 0:
+				return &"score"
+			return &"prompt" if inviting else &""
 	return &""

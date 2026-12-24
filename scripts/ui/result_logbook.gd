@@ -17,9 +17,8 @@ func _draw() -> void:
 	ScreenKit.backdrop(self)
 	var box := Rect2(16, 8, 288, 164)
 	ScreenKit.panel(self, box, "build.log")
-	var bad := cause in [&"build_failed", &"no_lives"]
-	ScreenKit.title(self, _cause_text(), 36, 8, Style.DANGER if bad else Style.QUACK)
-	ScreenKit.text(self, "%d BUGS FIXED" % score, Vector2(0, 54), 16, Style.DUCK, ScreenKit.W)
+	ScreenKit.title(self, cause_text(cause), 36, 8, cause_color(cause))
+	ScreenKit.text(self, tally_text(eaten.size(), score), Vector2(0, 54), 16, Style.DUCK, ScreenKit.W)
 	var count := mini(eaten.size(), COLUMNS * ROWS)
 	for i in count:
 		_draw_sticker(i, eaten[i])
@@ -43,13 +42,30 @@ func _draw_sticker(index: int, entry: Dictionary) -> void:
 	]), Color(1.0, 0.95, 0.8, 0.45))
 
 
-func _cause_text() -> String:
-	match cause:
+## Bugs are counted as they are taped in; the score is points (a large bug is
+## worth 4, a combo adds more), so the two are told apart.
+static func tally_text(bugs: int, points: int) -> String:
+	return "%d %s FIXED - SCORE %d" % [bugs, "BUG" if bugs == 1 else "BUGS", points]
+
+
+static func cause_text(why: StringName) -> String:
+	match why:
 		&"workday_over":
-			return "18:00. WORKDAY OVER"
+			# Lasting the whole day is the best ending there is.
+			return "18:00. YOU SHIPPED IT"
 		&"build_failed":
 			return "BUILD FAILED"
 		&"no_lives":
 			return "NO LIVES LEFT"
 		_:
 			return "RUN COMPLETE"
+
+
+static func cause_color(why: StringName) -> Color:
+	match why:
+		&"workday_over":
+			return Style.GOOD
+		&"build_failed", &"no_lives":
+			return Style.DANGER
+		_:
+			return Style.QUACK
