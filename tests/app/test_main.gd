@@ -2,9 +2,10 @@ extends GdUnitTestSuite
 ## The main node composes the booth flow, arenas, session log and score storage.
 
 const DT := 1.0 / 60.0
-const SESSIONS_PATH := "user://test_main_sessions.csv"
-const SCORES_PATH := "user://test_main_scores.json"
-const BOOTH_PATH := "user://test_main_booth.cfg"
+# Named after the process, so two test runs sharing user:// do not collide.
+var SESSIONS_PATH := "user://test_main_sessions_%d.csv" % OS.get_process_id()
+var SCORES_PATH := "user://test_main_scores_%d.json" % OS.get_process_id()
+var BOOTH_PATH := "user://test_main_booth_%d.cfg" % OS.get_process_id()
 
 var _quack := false
 var _move := Vector2.ZERO
@@ -786,6 +787,52 @@ func test_every_menu_item_changes_the_game_and_is_saved() -> void:
 	m._process(DT)
 	assert_bool(m.is_operator_menu_open()).is_false()
 	AudioServer.set_bus_volume_db(bus, 0.0)
+
+
+func test_the_next_player_starts_clean() -> void:
+	var m := _main()
+	var flow := _flow(m)
+	var sound: Sound = m.get("_sound")
+	m.booth.toggle_hold = true
+	m.call("_apply_booth")
+	# The first player: a latched button, a quack not yet read and a name.
+	_tap(m)
+	_tap(m)
+	m.arena.run_finished.emit(50, &"no_lives")
+	flow.tick(6.1, {"move": Vector2.ZERO, "quack": false})
+	m._process(DT)
+	_move = Vector2.UP
+	m._process(DT)
+	assert_str(flow.picker.name()).is_equal("BAA")
+	_move = Vector2.ZERO
+	flow.to_attract()
+	flow.tick(0.6, {"move": Vector2.ZERO, "quack": false})
+	# The second player.
+	_tap(m)
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.PLAY)
+	assert_bool(m.call("_read_arena_input")["quack"]).is_false()
+	_play_frames(m, 0.1)
+	assert_bool(m.arena.run.charge.is_charging()).is_false()
+	_tap(m) # one tap latches: nothing was left latched
+	_play_frames(m, 0.1)
+	assert_bool(m.arena.run.charge.is_charging()).is_true()
+	m.arena.run_finished.emit(40, &"no_lives")
+	flow.tick(6.1, {"move": Vector2.ZERO, "quack": false})
+	var blips := sound.played.count(&"blip")
+	m._process(DT)
+	m._process(DT)
+	assert_str(flow.picker.name()).is_equal("AAA")
+	assert_int(flow.picker.slot).is_equal(0)
+	assert_int(sound.played.count(&"blip")).is_equal(blips) # no blip for a name nobody changed
+
+
+func test_a_new_day_starts_while_the_game_is_on() -> void:
+	var m := _main()
+	var real := m.scores.today_start()
+	# Yesterday's answer, still cached, and its second is over.
+	m.scores.set("_today", real - 86400)
+	m.scores.set("_today_until_msec", Time.get_ticks_msec())
+	assert_int(m.scores.today_start()).is_equal(real)
 
 
 func test_the_title_follows_the_quack_button_setting() -> void:

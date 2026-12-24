@@ -2,7 +2,8 @@ extends GdUnitTestSuite
 ## Booth settings: sensible defaults, steps stay in range, the file round-trips
 ## and a broken file falls back to defaults.
 
-const PATH := "user://test_booth.cfg"
+# Named after the process, so two test runs sharing user:// do not collide.
+var PATH := "user://test_booth_%d.cfg" % OS.get_process_id()
 
 
 func after_test() -> void:
