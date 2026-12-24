@@ -1,8 +1,9 @@
 extends GdUnitTestSuite
 ## Loads and saves the persistent score table without stopping the booth on I/O errors.
 
-const PATH := "user://test_scores.json"
-const TEMP_PATH := PATH + ".tmp"
+## Named after this process, so two runs sharing user:// do not meet.
+var PATH := "user://test_scores_%d.json" % OS.get_process_id()
+var TEMP_PATH := PATH + ".tmp"
 
 
 func before_test() -> void:
@@ -42,7 +43,7 @@ func test_submit_persists_and_a_new_instance_loads_the_table() -> void:
 
 func test_unwritable_path_keeps_the_table_in_memory() -> void:
 	var scores := Scores.new()
-	scores.path = "user://missing-scores-directory/scores.json"
+	scores.path = "user://missing-scores-directory-test/scores.json"
 	scores.load_table()
 	scores.submit("ABC", 10)
 	assert_array(scores.table.top(1).map(func(row: Dictionary) -> int: return row["score"])).is_equal([10])
@@ -159,7 +160,13 @@ func test_an_emptied_or_damaged_file_falls_back_to_the_save_before() -> void:
 		before_test()
 
 
-func test_a_locked_file_is_not_overwritten() -> void:
+## Root (a Linux container) opens a file whatever its permissions say.
+static func _root() -> bool:
+	var out: Array = []
+	return OS.get_name() != "Windows" and OS.execute("id", ["-u"], out) == 0 and str(out[0]).strip_edges() == "0"
+
+
+func test_a_locked_file_is_not_overwritten(do_skip := _root(), skip_reason := "runs as root, which can read a locked file") -> void:
 	if OS.get_name() == "Windows":
 		return # no unix permissions there
 	_saved(["ABC", "DEF"])
