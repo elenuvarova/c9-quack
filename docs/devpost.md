@@ -51,7 +51,7 @@ The booth brief asked for something a fan can understand in seconds and finish i
 
 Godot 4.7 and GDScript in **JetBrains Rider**, with **JetBrains Air** running Claude as the main agent and **Junie** taking whole tasks from the written plan.
 
-The rules are one plain class, `Run.step(dt, move, quack_held)`, with no scene nodes. Scenes only draw its state. The same class is driven by the player, by 321 automated tests, by the attract-screen bot and by a soak harness that plays 1000 full booth cycles in a row and checks that nothing leaks.
+The rules are one plain class, `Run.step(dt, move, quack_held)`, with no scene nodes. Scenes only draw its state. The same class is driven by the player, by 392 automated tests, by the attract-screen bot and by a soak harness that plays 1000 full booth cycles in a row and checks that nothing leaks.
 
 Elena made every product decision: the ConSumo structure, the cast, pixel art over stickers, which sprites were final, the 90-second default. The agents wrote the code, the tests and the tools, and generated the art and sound with PixelLab from Higgsfield concepts. Every asset is listed with its source in `assets/ASSETS.md`. The full log of who did and decided what is `AI_SHOWCASE.md`.
 
@@ -64,7 +64,7 @@ Elena made every product decision: the ConSumo structure, the cast, pixel art ov
 ## Accomplishments that we're proud of
 
 - A complete booth loop from attract screen to leaderboard and back, with no reset needed between players.
-- 321 automated tests, all green; 1000 booth cycles in a row with no leaked nodes.
+- 392 automated tests, all green; 1000 booth cycles in a row with no leaked nodes.
 - A freeze found by the soak harness before any player could hit it at a booth.
 - A second-monitor leaderboard built to open and close itself when a monitor is plugged in or out (not yet tried on a real second monitor).
 - A custom web loading screen: the duck walks the real download progress and quacks the game open.

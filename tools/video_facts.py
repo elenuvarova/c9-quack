@@ -48,7 +48,7 @@ def main():
     names = []
     for path in sorted(ROOT.glob("tests/**/*.gd")):
         names += re.findall(r"^func (test_\w+)", path.read_text(), re.M)
-    lines = sum(len(p.read_text().splitlines()) for p in ROOT.glob("scripts/**/*.gd"))
+    lines = sum(p.read_text().count("\n") for p in ROOT.glob("scripts/**/*.gd"))
     assets = sum(len(list(ROOT.glob(g))) for g in ("assets/audio/sfx/*.wav", "assets/audio/music/*.wav",
                                                     "assets/audio/music/*.mp3", "assets/sprites/*.png"))
     junie = len(git("log", "--oneline", "--grep=Co-authored-by: Junie").splitlines())

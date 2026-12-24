@@ -167,3 +167,11 @@ Elena asked for a thorough test of how the game plays and of every user flow. Re
 - `tools/web_play.cjs` without scenario names now plays the flows too, so it takes several minutes.
 - Then Elena asked for everything in the report to be fixed. The rule change: **a combo starts at 2 bugs** (`combo_min` in `data/tuning.tres`). Seeded video takes recorded again now score differently, with DOUBLE FIX in them.
 - The page and the game talk both ways: the game sets `window.quackScreen`, the page sets `window.quackPad` when its touch controls show.
+
+## Full re-check and fixes, 24 Dec 2026 (Claude)
+
+What was found, fixed, checked and left: **`docs/qa-2026-12-24.md`**.
+
+- The live site still serves `3557526`: nothing of this day is published. `tools/publish_web.sh` now reads `QUACK_HOOK_ID` and `QUACK_APP_UUID` from the environment or from `~/.quack_publish`; create that file before the next publish.
+- Balance: with no bug on the field, the next arrival is a bug (`DriftSpawner.tick`). Seeds play differently from before, so the video's takes are chosen by `tools/pick_takes.py`, not by hand.
+- The HUD says SCORE, not FIXED; a pop says what cost the life. Pictures made before this day show the old words.
