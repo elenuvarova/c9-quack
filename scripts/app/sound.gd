@@ -70,6 +70,10 @@ func _ready() -> void:
 		if _want_music and music_enabled:
 			_music.play(LOOP_START))
 	add_child(_music)
+	# The browser decodes the whole track before it can play it, which takes over
+	# half a second: do that while loading, not on the first press.
+	if OS.has_feature("web") and _load_music():
+		AudioServer.register_stream_as_sample(_music.stream)
 
 
 func _effect_player() -> AudioStreamPlayer:
@@ -128,6 +132,12 @@ func stop_charge() -> void:
 		_charge_fade = CHARGE_FADE
 
 
+func _load_music() -> bool:
+	if _music.stream == null and ResourceLoader.exists(MUSIC_PATH):
+		_music.stream = load(MUSIC_PATH)
+	return _music.stream != null
+
+
 func music(on: bool) -> void:
 	if _music == null:
 		return
@@ -137,9 +147,7 @@ func music(on: bool) -> void:
 		return
 	if _music.playing:
 		return
-	if _music.stream == null and ResourceLoader.exists(MUSIC_PATH):
-		_music.stream = load(MUSIC_PATH)
-	if _music.stream != null:
+	if _load_music():
 		_music.play()
 		_music.stream_paused = hushed
 

@@ -198,3 +198,9 @@ func _loudness(sfx: String) -> float:
 
 func test_the_combo_reward_is_heard_over_eating() -> void:
 	assert_float(_loudness("combo")).is_greater(_loudness("eat"))
+
+
+func test_the_music_file_ends_soon_after_the_loop() -> void:
+	# The browser holds the whole track in memory, and the rest is almost never heard.
+	var stream: AudioStream = load(Sound.MUSIC_PATH)
+	assert_float(stream.get_length()).is_between(Sound.LOOP_END + 0.3, Sound.LOOP_END + 1.0)
