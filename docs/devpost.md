@@ -150,7 +150,7 @@ Upload in this order. All are real frames from seeded runs played by the game's 
 - **File:** `~/Movies/Quack video/renders/quack-v2.1.mp4` (1:42, 3840×2160, 60 fps, −14 LUFS).
 - **Visibility:** Public. Not "made for kids".
 - **Title:** `Quack: a booth game where a rubber duck fixes the bugs (Cloud9 × JetBrains hackathon)`
-- **Thumbnail:** `img/devpost/1-build-passed.png` cropped to 16:9, or the end card frame.
+- **Thumbnail:** `~/Movies/Quack video/renders/quack-youtube-thumbnail.png` (1280×720, the key art).
 - **Description:**
 
 ```
