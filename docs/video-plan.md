@@ -109,7 +109,7 @@ Not in this cut: a voice-over (script below; Elena's call) and footage of a real
 
 ## Cut v2.1 (24 Dec 2026): the submission cut
 
-File: `renders/quack-v2.1.mp4`, 1:42 as before. Scripts prepared; the takes are filmed and the cut rendered once the game's fixes are in. A review of v2.0 found wrong words and two faults in the picture:
+File: `renders/quack-v2.1.mp4`, 1:42 as before, 3840×2160, 60 fps, −14 LUFS. v2.0 is kept as `quack-video v2.0.aep`, `Atom/*.v2.0.jsx`, `audio-v2.0/` and `renders/quack-v2.0.mp4`. A review of v2.0 found wrong words and two faults in the picture:
 
 | In v2.0 | In v2.1 |
 |---|---|
@@ -127,6 +127,8 @@ File: `renders/quack-v2.1.mp4`, 1:42 as before. Scripts prepared; the takes are 
 | The two monitors side by side were not said to be a composite | labelled |
 | Half a second of empty screen at the end of the finale (09-swarm was too short) | 390 frames, and the build stops on a short take |
 | End card: no repository, no Higgsfield | both; "18:00. YOU SHIPPED IT", as the game now says |
+| The BUILD bar insets were kept from an earlier build of the project | made anew on every build |
+| BUILD FAILED in a close-up | the whole screen, so the bar runs empty in its own place and both words show |
 
 **To film and render (from the repository root, after the game is final):**
 
@@ -138,9 +140,32 @@ godot --headless --path . -s res://tools/find_takes.gd -- 800 > /tmp/events.tsv
 python3 tools/pick_takes.py /tmp/events.tsv "$V/Atom" "$V/footage-v4"
 "$V/Atom/film.sh"
 # then, with After Effects: Atom/run_v2.jsx, Atom/render_parts.sh 6144 <raw.mp4>, the mix, Atom/master_sound.py
+# before the render, look at the frames around every event: words land in new places in new takes
 ```
 
 `pick_takes.py` chooses a seed for each moment again, because a change to the rules changes what every seed plays; it keeps the v2.0 seed where it still fits. `film_booth.gd` writes `moments.csv`, and the booth's captions and camera are timed from it. Every take is filmed again.
+
+The takes (`footage-v4/`; the numbers after the length are frames into the take, except `knocked` and `best`):
+
+| Take | Seed | First frame | Frames | Moments |
+|---|---|---|---|---|
+| 01-open | 499 | 4054 | 400 | quack 240, knocked 4 |
+| 02-learn | 62 | 200 | 620 | quack 386, combo 475 |
+| 03-grow | 61 | 860 | 260 | combo 134 |
+| 04-feature | 1 | 2035 | 240 | feature 120 |
+| 05-pop | 3 | 3605 | 240 | pop 120 |
+| 06-bump | 2 | 3351 | 240 | bump 120 |
+| 07-buildfail | 474 | 3725 | 330 | fail 180 |
+| 08-combo | 53 | 5097 | 270 | combo 180 |
+| 09-swarm | 9 | 3106 | 390 | quack 160, combo 235 |
+| 10-big | 13 | 4524 | 300 | quack 120, level 168 |
+| 11-triple | 271 | 4762 | 240 | combo 140 |
+| 12-late | 284 | 4961 | 240 | quack 120 |
+| 13-feature2 | 7 | 1236 | 240 | feature 120, quack 164 |
+| 20-booth | 105 | 4895 | 1180 | best 146 |
+| 21-wall | 9 | 3106 | 480 |  |
+
+Filmed at `6d3c18d`; 05-pop and 07-buildfail again at `fc48d3b`, which only keeps the words of a lost life readable. **Facts on screen at `fc48d3b`:** 195 commits, merges included; 393 of 393 tests; 5397 lines in `scripts/`; 38 sounds and sprites; the 1000-run soak at `6d3c18d`.
 
 ## Cut v2.0 (23 Dec 2026)
 
