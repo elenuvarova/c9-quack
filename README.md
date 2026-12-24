@@ -45,7 +45,7 @@ Built in **JetBrains Rider** with Godot 4.7 and GDScript, by one person and two 
 
 Elena made the product decisions: the ConSumo structure, the cast, the look, which art was final, the run length. The story of how the agents and she worked together, with every task, what was kept and what was rejected: **[AI_SHOWCASE.md](AI_SHOWCASE.md)**.
 
-**Architecture.** The whole game is one plain class, `Run` in [scripts/core/run.gd](scripts/core/run.gd), stepped by `Run.step(dt, move, quack_held)` with no scene nodes. Scenes only draw its state. The same class is driven by the player, the tests, the attract bot and the soak harness. Balance numbers are defined in [scripts/core/tuning.gd](scripts/core/tuning.gd); [data/tuning.tres](data/tuning.tres) overrides some of them.
+**Architecture.** The rules are one plain class, `Run` in [scripts/core/run.gd](scripts/core/run.gd), stepped by `Run.step(dt, move, quack_held)` with no scene nodes. Scenes only draw its state. The same class is driven by the player, the tests, the attract bot and the soak harness. Balance numbers are defined in [scripts/core/tuning.gd](scripts/core/tuning.gd); [data/tuning.tres](data/tuning.tres) overrides some of them.
 
 **Inspiration.** The structure is borrowed from ConSumo, the arcade cabinet in Rockstar's *Bully* (2006): one screen, food drifting across in straight lines, a gauge that makes you bigger, three lives. Names, art, sound and code are our own.
 

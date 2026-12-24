@@ -8,7 +8,7 @@ Every number below comes from the repository and is listed with its source in [c
 |---|---|
 | Working project (judge-accessible build) | <https://quack.ontwrpn.com> in any browser; macOS and Windows builds will be attached to the v1.0 GitHub Release |
 | Code repository (public, open-source licence) | <https://github.com/elenuvarova/c9-quack>, MIT, `.idea` and `.junie` committed |
-| Demo video (public, YouTube, under 3 min) | `~/Movies/Quack video/renders/quack-v2.0.mp4`, 1:42; upload text below |
+| Demo video (public, YouTube, under 3 min) | `~/Movies/Quack video/renders/quack-v2.1.mp4`, 1:42; upload text below |
 | Methodology write-up | Section "Methodology" below |
 | Tooling explanation | Section "JetBrains tools" below |
 | Bonus: Best AI-Powered Workflow Story | [AI_SHOWCASE.md](../AI_SHOWCASE.md) (direct link below) |
@@ -51,7 +51,7 @@ The booth brief asked for something a fan can understand in seconds and finish i
 
 Godot 4.7 and GDScript in **JetBrains Rider**, with **JetBrains Air** running Claude as the main agent and **Junie** taking whole tasks from the written plan.
 
-The whole game is one plain class, `Run.step(dt, move, quack_held)`, with no scene nodes. Scenes only draw its state. The same class is driven by the player, by 321 automated tests, by the attract-screen bot and by a soak harness that plays 1000 full booth cycles in a row and checks that nothing leaks.
+The rules are one plain class, `Run.step(dt, move, quack_held)`, with no scene nodes. Scenes only draw its state. The same class is driven by the player, by 321 automated tests, by the attract-screen bot and by a soak harness that plays 1000 full booth cycles in a row and checks that nothing leaks.
 
 Elena made every product decision: the ConSumo structure, the cast, pixel art over stickers, which sprites were final, the 90-second default. The agents wrote the code, the tests and the tools, and generated the art and sound with PixelLab from Higgsfield concepts. Every asset is listed with its source in `assets/ASSETS.md`. The full log of who did and decided what is `AI_SHOWCASE.md`.
 
@@ -147,27 +147,28 @@ Upload in this order. All are real frames from seeded runs of the shipped build,
 
 ## YouTube upload
 
-- **File:** `~/Movies/Quack video/renders/quack-v2.0.mp4` (1:42, 3840×2160, 60 fps, −14 LUFS).
+- **File:** `~/Movies/Quack video/renders/quack-v2.1.mp4` (1:42, 3840×2160, 60 fps, −14 LUFS).
 - **Visibility:** Public. Not "made for kids".
 - **Title:** `Quack: a booth game where a rubber duck fixes the bugs (Cloud9 × JetBrains hackathon)`
 - **Thumbnail:** `img/devpost/1-build-passed.png` cropped to 16:9, or the end card frame.
 - **Description:**
 
 ```
-Quack is a one-button arcade game for event booths: a rubber duck walks around a code editor eating bugs before the build is due at 18:00. Runs last 90 seconds, the leaderboard works offline and can sit on a second monitor.
+Quack is a one-button arcade game for event booths: a rubber duck walks around a code editor eating bugs before the build is due at 18:00. Arrows to walk, one button to quack. Runs last 90 seconds, the leaderboard works offline and can sit on a second monitor.
 
 Play it in your browser: https://quack.ontwrpn.com
 Source (MIT): https://github.com/elenuvarova/c9-quack
 How AI and JetBrains tools built it: https://github.com/elenuvarova/c9-quack/blob/main/AI_SHOWCASE.md
 
-Built with Godot 4.7 in JetBrains Rider, with JetBrains Air (Claude) and Junie. Pixel art and sound made in PixelLab.
+Built with Godot 4.7 in JetBrains Rider, with JetBrains Air (Claude) and Junie. Art from Higgsfield concepts, made into pixel art in PixelLab; sounds from PixelLab, one computed by a script.
+In the booth part, the two monitors of one run are composited side by side.
 Entry for the Cloud9 × JetBrains "Sky's The Limit" hackathon 2026, Category 3: Event Mini Game.
 
 0:00 The quack and how to play
-0:21 The rush
-0:37 The booth: two screens, build log, leaderboard
-0:52 How it was made
-1:24 Play it
+0:22 The rush
+0:38 The booth: two screens, build log, leaderboard
+0:53 How it was made
+1:25 Play it
 ```
 
 - **Tags:** `godot, indie game, pixel art, booth game, arcade, jetbrains, rider, junie, ai agents, hackathon`
