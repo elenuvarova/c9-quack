@@ -66,7 +66,7 @@ REV="$(git -C "$GAME" rev-parse --short HEAD)"
 rm -rf "$GAME/build/web"
 "$GAME/tools/export.sh" web
 # Godot can exit 0 after logging errors (a missing export template, say): check the files that matter.
-for f in index.html index.js index.pck index.wasm; do
+for f in index.html index.js index.pck index.wasm og.png; do
 	if [ ! -s "$GAME/build/web/$f" ]; then
 		echo "Export produced no $f" >&2
 		exit 1
