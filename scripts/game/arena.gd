@@ -514,11 +514,11 @@ func _draw_bug(d: DrifterState) -> void:
 		if d.is_knocked_down():
 			# On its back, wriggling one sprite pixel side to side.
 			var wriggle := texel if fmod(_time * 8.0 + d.pos.x, 2.0) < 1.0 else -texel
-			_draw_sprite(texture, d.pos + Vector2(wriggle, 0), 0, texel, flip, -1.0)
+			_draw_sprite(texture, d.pos + Vector2(wriggle, 0), 0, texel, flip.x, flip.y)
 		else:
 			# Hops a sprite pixel or two as it flies, on the pixel grid.
 			var bob := roundf(sin(_time * 6.0 + d.pos.x * 0.3) * 2.0) * texel
-			_draw_sprite(texture, d.pos - Vector2(0, FLY_HEIGHT + bob), _bug_frame(d), texel, flip)
+			_draw_sprite(texture, d.pos - Vector2(0, FLY_HEIGHT + bob), _bug_frame(d), texel, flip.x, flip.y)
 		return
 	if d.is_knocked_down():
 		_draw_bug_legs(d.pos, r)
@@ -543,6 +543,16 @@ func _draw_bug(d: DrifterState) -> void:
 			_draw_bug_text(at, "NULL", (8 if r > 6.5 else 4))
 		DrifterState.Look.SEMICOLON:
 			_draw_bug_text(at, ";", (16 if r > 6.5 else 8))
+## How a bug's sprite is mirrored: it faces the way it flies and lies on its
+## back when knocked down. The NULL tag carries a word, so it is never
+## mirrored; knocked down it is turned half way round instead.
+static func bug_flip(d: DrifterState) -> Vector2:
+	var down := -1.0 if d.is_knocked_down() else 1.0
+	if d.look == DrifterState.Look.NULL_TAG:
+		return Vector2(down, down)
+	return Vector2(-1.0 if d.vel.x < 0.0 else 1.0, down)
+
+
 
 
 func _draw_bug_wings(at: Vector2, r: float) -> void:
