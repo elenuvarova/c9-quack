@@ -127,9 +127,12 @@ func _quack(radius: float) -> void:
 	var knocked := 0
 	var bugs: Array[DrifterState] = []
 	# Only bugs fall: they lie still and two or more eaten together make a combo.
-	# Hazards ignore the quack, so it never makes a run last longer.
+	# Hazards ignore the quack, so it never makes a run last longer. A bug whose
+	# middle is still outside the field is hardly on screen: it flies on, so a
+	# player who eats every bug in sight gets the combo.
 	for d in drifters:
-		if d.kind == DrifterState.Kind.BUG and d.is_airborne() and duck_pos.distance_to(d.pos) <= radius + d.radius:
+		if d.kind == DrifterState.Kind.BUG and d.is_airborne() and tuning.field.has_point(d.pos) \
+				and duck_pos.distance_to(d.pos) <= radius + d.radius:
 			d.knock_down(tuning.stun_time)
 			knocked += 1
 			bugs.append(d)

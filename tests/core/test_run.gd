@@ -260,6 +260,25 @@ func _knock_group(r: Run, count: int) -> void:
 	_quack(r)
 
 
+## A bug waiting outside the field is not one the player can see: it neither
+## falls nor counts, so eating every visible bug still pays.
+func test_a_quack_does_not_reach_a_bug_outside_the_field() -> void:
+	var r := _run()
+	r.duck_pos = Vector2(r.duck_radius(), 96)
+	var combos := []
+	var knocked := []
+	r.combo.connect(func(n: int) -> void: combos.append(n))
+	r.quacked.connect(func(_p: Vector2, _r: float, n: int) -> void: knocked.append(n))
+	var outside := _add(r, DrifterState.Kind.BUG, Vector2(-6, 96))
+	_add(r, DrifterState.Kind.BUG, r.duck_pos + Vector2(18, 0))
+	_add(r, DrifterState.Kind.BUG, r.duck_pos + Vector2(20, 0))
+	_quack(r)
+	assert_array(knocked).is_equal([2])
+	assert_bool(outside.is_airborne()).is_true()
+	_wait(r, 0.4, Vector2.RIGHT)
+	assert_array(combos).is_equal([2])
+
+
 func test_three_bugs_from_one_quack_make_a_combo() -> void:
 	var r := _run()
 	var combos := []
