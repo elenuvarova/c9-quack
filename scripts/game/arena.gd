@@ -1,6 +1,6 @@
 class_name Arena
 extends Node2D
-## Plays one Run: feeds it input every physics frame and draws it in the sticker
+## Plays one Run: feeds it input every physics frame and draws it in the pixel
 ## look (Style), falling back to plain shapes for any sprite that is missing.
 ## Knows nothing about menus or scores.
 

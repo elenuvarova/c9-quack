@@ -1,6 +1,7 @@
 class_name Palette
 extends Object
-## Grey-box colours: blue editor is still a placeholder; Elena has not chosen a probe.
+## Colours of the plain shapes drawn when a sprite is missing, and of the cursor
+## warning at the edge. The game's own palette is in Style.
 
 const PAPER := Color("#dff1ff")
 const CODE := Color("#b9dcf7")
