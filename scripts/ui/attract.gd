@@ -121,7 +121,7 @@ func _draw_title() -> void:
 	ScreenKit.text(self, "eat", Vector2(52, 92), 16, Style.GOOD, 108)
 	for i in 4:
 		ScreenKit.sprite(self, [&"beetle_m", &"squiggle_m", &"semicolon_m", &"null_m"][i], Vector2(70 + i * 24, 107))
-	ScreenKit.text(self, "avoid: they hurt", Vector2(164, 92), 16, Style.DANGER, 112)
+	ScreenKit.text(self, "avoid these", Vector2(164, 92), 16, Style.DANGER, 112)
 	ScreenKit.sprite(self, &"feature", Vector2(180, 107), 1.0, -1, 14.0)
 	ScreenKit.sprite(self, &"cursor", Vector2(201, 107))
 	# The notification as it appears in the game: full size, with its words.

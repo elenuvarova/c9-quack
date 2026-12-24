@@ -103,7 +103,9 @@ func start(tuning: Tuning, seed_value: int) -> void:
 	run.finished.connect(func(_s: int, cause: StringName) -> void:
 		if cause == &"workday_over":
 			_sfx(&"workday_over"))
-	run.level_up.connect(func(_l: int) -> void: _popup(above_duck(run, 22.0), "BUILD PASSED"))
+	run.level_up.connect(func(_l: int) -> void:
+		_lift_new_words()
+		_popup(above_duck(run, 22.0), "BUILD PASSED"))
 	run.life_lost.connect(_on_life_lost)
 	run.finished.connect(func(score: int, cause: StringName) -> void: run_finished.emit(score, cause))
 	_rings.clear()
@@ -293,6 +295,15 @@ func _popup(pos: Vector2, text: String, life := POPUP_TIME, avoid: Array[Rect2] 
 			to = end
 			break
 	_popups.append({"pos": Vector2(x, y), "to": to, "text": text, "age": 0.0, "life": life, "w": w})
+
+
+## The duck grows after the words of the same step were placed: place them again.
+func _lift_new_words() -> void:
+	var fresh := _popups.filter(func(p: Dictionary) -> bool: return p["age"] == 0.0)
+	for p: Dictionary in fresh:
+		_popups.erase(p)
+	for p: Dictionary in fresh:
+		_popup(Vector2(p["pos"].x, above_duck(run, 2.0).y), p["text"], p["life"])
 
 
 ## Whether a new word rising from `y` to `to` stays a line away from `p`.

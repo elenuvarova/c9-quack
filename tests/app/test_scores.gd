@@ -187,9 +187,10 @@ func test_a_reset_is_not_undone_by_the_copies() -> void:
 ## A nearly full disk: the write is cut short and no error is reported.
 class FullDisk:
 	extends Scores
+	var full := true
 
 	func _write(to: String, text: String) -> Error:
-		return super(to, text.left(text.length() / 2))
+		return super(to, text.left(text.length() / 2) if full else text)
 
 
 func _full_disk() -> Scores:
@@ -284,3 +285,14 @@ func test_a_reset_in_one_copy_is_not_undone_by_the_other() -> void:
 	second.reset()
 	first.submit("DEF", 20)
 	assert_array(_names()).is_equal(["DEF"])
+
+
+func test_a_copy_that_could_not_save_does_not_drop_the_others_scores() -> void:
+	_saved(["ABC"])
+	var full := _full_disk()
+	var other := _opened()
+	full.submit("AAA", 40) # not written
+	other.submit("BBB", 41)
+	full.set("full", false) # room again
+	full.submit("CCC", 42)
+	assert_array(_names()).is_equal(["CCC", "BBB", "AAA", "ABC"])

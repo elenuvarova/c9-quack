@@ -226,20 +226,26 @@ func test_the_music_file_ends_soon_after_the_loop() -> void:
 func test_in_the_browser_the_menu_holds_the_music_without_pausing_it() -> void:
 	var s := _sound()
 	s.set("_web", true)
+	var played := 0.0
+	var since := Time.get_ticks_msec()
 	s.music(true)
 	await _wait(0.6)
 	s.hushed = true
+	played += (Time.get_ticks_msec() - since) / 1000.0
 	var player: AudioStreamPlayer = s.get("_music")
 	# Stopped, not paused: there a paused stream comes back at the wrong place.
 	assert_bool(player.playing or player.stream_paused).is_false()
 	await _wait(0.6)
 	for i in 2:
+		since = Time.get_ticks_msec()
 		s.hushed = false
 		assert_bool(s.music_playing()).is_true()
 		assert_bool(player.stream_paused).is_false()
 		await _wait(0.1)
 		s.hushed = true
-	assert_float(s.get("_held")).is_between(0.4, 1.2)
+		played += (Time.get_ticks_msec() - since) / 1000.0
+	# As far as it has played, without the time in the menu.
+	assert_float(s.get("_held")).is_equal_approx(played, 0.1)
 	s.music(false)
 	s.hushed = false
 

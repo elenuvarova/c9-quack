@@ -52,7 +52,7 @@ Level goal: 12 points, +4 per level. Four duck sizes (radius 7.5, 11, 14.5, 18 p
 
 ## Lives and run length
 
-Three lives. After a loss the duck reappears in the centre and for 1.5 s neither a butterfly nor a cursor can hurt it (a notification can still push it). The aim is a typical run of 60–90 s; only scripted and simulated players have been measured so far (`docs/qa-2026-12-23.md`). Run cap 1:30 by default (the operator menu offers 1:00–2:30): "18:00, workday over", the run ends and is scored. A player meets every hazard at level 4; in simulation the skilled player got there at about 38 s and the novice at about 54 s (23 Dec, before the combo change). 20 s without any input also ends the run (the player walked away).
+Three lives. After a loss the duck reappears in the centre and for 1.5 s neither a butterfly nor a cursor can hurt it (a notification can still push it). The aim is a typical run of 60–90 s; only scripted and simulated players have been measured so far (`docs/qa-2026-12-23.md`). Run cap 1:30 by default (the operator menu offers 1:00–2:30): "18:00. YOU SHIPPED IT", the run ends and is scored. A player meets every hazard at level 4; in simulation the skilled player got there at about 38 s and the novice at about 54 s (23 Dec, before the combo change). 20 s without any input also ends the run (the player walked away).
 
 ## Fairness
 

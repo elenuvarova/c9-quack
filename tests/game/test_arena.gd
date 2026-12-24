@@ -408,3 +408,24 @@ func test_an_overheld_charge_says_squeak_and_a_tap_says_quack() -> void:
 		assert_int(arena.ring_count()).is_equal(1)
 		assert_bool(arena.get("_rings")[0]["squeak"]).is_equal(pair[1])
 		assert_bool(_words(arena).has("squeak..")).is_equal(pair[1])
+
+
+## The duck grows in the step it eats the bug: "+4" must not end up inside it.
+func test_words_clear_a_duck_that_grew_in_the_same_step() -> void:
+	var arena := _arena()
+	var r := arena.run
+	r.spawning = false
+	r.duck_size = 2
+	r.gauge.level = 3
+	r.gauge.points = r.gauge.goal() - 1
+	var bug := DrifterState.new()
+	bug.kind = DrifterState.Kind.BUG
+	bug.radius = 8.0
+	bug.value = 4
+	bug.pos = r.duck_pos
+	r.drifters.append(bug)
+	arena._physics_process(1.0 / 60.0)
+	assert_int(r.duck_size).is_equal(3)
+	assert_array(_words(arena)).contains(["+4", "BUILD PASSED"])
+	for box in arena.popup_boxes():
+		assert_bool(_ink(box).intersects(arena.duck_box())).override_failure_message("%s on the duck %s" % [box, arena.duck_box()]).is_false()

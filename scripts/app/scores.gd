@@ -7,6 +7,8 @@ signal changed
 var path := "user://scores.json"
 var table: ScoreTable = ScoreTable.new()
 ## today_start() is read from the clock at most once a second; screens ask every frame.
+## Scores since the last save that worked, to add again to a newer file.
+var _unsaved: Array[Dictionary] = []
 var _today := 0
 var _today_until_msec := 0
 
@@ -50,6 +52,8 @@ func _take_newer_from_disk() -> void:
 	var disk := _newest([path, path + ".tmp"])
 	if disk != null and disk.revision > table.revision:
 		table.copy_from(disk)
+		for row in _unsaved:
+			table.submit(row["name"], row["score"], row["time"], today_start())
 
 
 const LOCKED := "locked"
@@ -86,7 +90,9 @@ func _rename(from: String, to: String) -> Error:
 
 func submit(name: String, score: int) -> int:
 	_take_newer_from_disk()
-	var place := table.submit(name, score, int(Time.get_unix_time_from_system()), today_start())
+	var now := int(Time.get_unix_time_from_system())
+	var place := table.submit(name, score, now, today_start())
+	_unsaved.append({"name": name, "score": score, "time": now})
 	_save()
 	changed.emit()
 	return place
@@ -95,6 +101,7 @@ func submit(name: String, score: int) -> int:
 func reset() -> void:
 	_take_newer_from_disk()
 	table.clear()
+	_unsaved.clear()
 	_save()
 	changed.emit()
 
@@ -117,7 +124,9 @@ func _save() -> void:
 	if _write(temp_path, json) != OK or _read(temp_path) != json:
 		push_warning("score table write failed: %s" % path)
 		_remove_temp(temp_path)
+		table.revision -= 1
 		return
+	_unsaved.clear()
 	# Windows deletes the old file before moving the new one in, so the last
 	# save is kept as .bak: at every moment one whole copy is on the disk. A
 	# damaged file must not replace that copy.
