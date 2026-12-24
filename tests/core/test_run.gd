@@ -480,3 +480,83 @@ func test_a_feature_does_nothing_during_grace() -> void:
 	r.step(DT, Vector2.ZERO, false)
 	assert_int(r.lives).is_equal(r.tuning.lives)
 	assert_int(r.drifters.size()).is_equal(1)
+
+
+func test_holding_the_button_is_not_walking_away() -> void:
+	var r := _run()
+	_wait(r, r.tuning.idle_limit + 5.0, Vector2.ZERO, true)
+	assert_bool(r.is_over).is_false()
+
+
+func test_grace_lasts_as_long_as_it_says() -> void:
+	var r := _run()
+	_add(r, DrifterState.Kind.CURSOR, r.duck_pos)
+	r.step(DT, Vector2.ZERO, false)
+	_wait(r, r.tuning.respawn_grace - 0.1)
+	_add(r, DrifterState.Kind.CURSOR, r.duck_pos)
+	r.step(DT, Vector2.ZERO, false)
+	assert_int(r.lives).is_equal(r.tuning.lives - 1)
+	_wait(r, 0.2)
+	assert_int(r.lives).is_equal(r.tuning.lives - 2)
+
+
+func test_only_what_is_past_the_margin_is_removed() -> void:
+	var r := _run()
+	var f := r.tuning.field
+	var near := _add(r, DrifterState.Kind.BUG, Vector2(f.position.x - r.tuning.despawn_margin + 1.0, 96))
+	var far := _add(r, DrifterState.Kind.BUG, Vector2(f.position.x - r.tuning.despawn_margin - 1.0, 96))
+	r.step(DT, Vector2.ZERO, false)
+	assert_bool(r.drifters.has(near)).is_true()
+	assert_bool(r.drifters.has(far)).is_false()
+
+
+func test_a_notification_never_costs_a_life_or_build() -> void:
+	var r := _run()
+	r.lives = 1
+	_add(r, DrifterState.Kind.NOTIFICATION, r.duck_pos)
+	_wait(r, 1.0)
+	assert_int(r.lives).is_equal(1)
+	assert_bool(r.is_over).is_false()
+
+
+func test_a_life_lost_forgets_a_press_waiting_for_the_bump_to_end() -> void:
+	var r := _run()
+	_add(r, DrifterState.Kind.NOTIFICATION, r.duck_pos + Vector2(8, 0))
+	r.step(DT, Vector2.ZERO, false)
+	_wait(r, 0.1, Vector2.ZERO, true)
+	r.drifters.clear() # or it would push again at the respawn spot
+	_add(r, DrifterState.Kind.CURSOR, r.duck_pos)
+	_wait(r, 1.0, Vector2.ZERO, true)
+	assert_int(r.lives).is_equal(r.tuning.lives - 1)
+	assert_float(r.bump_left).is_equal(0.0)
+	assert_bool(r.charge.is_charging()).is_false()
+
+
+func _events(r: Run) -> Array:
+	var seen := []
+	r.bug_eaten.connect(func(_d: DrifterState) -> void: seen.append("bug"))
+	r.level_up.connect(func(_l: int) -> void: seen.append("level"))
+	r.life_lost.connect(func(_c: StringName) -> void: seen.append("life"))
+	r.charge_lost.connect(func() -> void: seen.append("charge"))
+	r.finished.connect(func(_s: int, cause: StringName) -> void: seen.append(String(cause)))
+	return seen
+
+
+func test_events_come_in_the_order_the_screens_expect() -> void:
+	var r := _run()
+	var seen := _events(r)
+	_add(r, DrifterState.Kind.BUG, r.duck_pos).value = 12
+	r.step(DT, Vector2.ZERO, false)
+	_add(r, DrifterState.Kind.CURSOR, r.duck_pos)
+	r.step(DT, Vector2.ZERO, false)
+	assert_array(seen).is_equal(["bug", "level", "life", "charge"])
+
+
+func test_the_last_life_lost_as_the_day_ends_counts_as_the_life() -> void:
+	var r := _run()
+	var seen := _events(r)
+	r.lives = 1
+	r.elapsed = r.tuning.run_time_cap - DT * 0.5
+	_add(r, DrifterState.Kind.CURSOR, r.duck_pos)
+	r.step(DT, Vector2.ZERO, false)
+	assert_array(seen).is_equal(["life", "no_lives"])
