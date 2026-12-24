@@ -7,7 +7,7 @@
 #                                                 cycles, six at a time; FIRST_SEED=N starts there
 # A watchdog kills a run that has printed nothing for too long and fails it: a frozen game would
 # otherwise hang here for ever (it did for 43 hours on 10 Dec 2026).
-# Exit code: 0 clean, 1 a leak or a broken rule, 3 frozen.
+# Exit code: 0 clean, 1 a leak, a broken rule or a script error, 3 frozen.
 # Log: user://soak.log, or soak_hours.log for --hours
 # (macOS: ~/Library/Application Support/Godot/app_userdata/Quack/)
 set -euo pipefail
@@ -19,7 +19,7 @@ is_number() { case "$1" in ""|*[!0-9]*) return 1 ;; esac; }
 
 # guarded <seconds of silence allowed> <scene> <args...>: runs the scene, prints its results.
 guarded() {
-	local stall="$1" scene="$2" fifo pid line last="" code=0
+	local stall="$1" scene="$2" fifo pid line last="" code=0 errors=0
 	shift 2
 	fifo="$(mktemp -u)"
 	mkfifo "$fifo"
@@ -29,8 +29,11 @@ guarded() {
 	rm -f "$fifo"
 	while true; do
 		if IFS= read -r -t "$stall" line <&3; then
+			case "$line" in *"SCRIPT ERROR"*) errors=$((errors + 1)) ;; esac
 			case "$line" in
 				*"Remote Debugger"*|*"remote port"*) ;;
+				# The scene cannot see the engine's errors: after one, its "clean" is not true.
+				"RESULT clean"*) [ "$errors" = 0 ] && echo "$line" ;;
 				START*|run=*|RESULT*|*"SCRIPT ERROR"*|*"ERROR:"*) echo "$line" ;;
 				beat*) last="$line" ;;
 			esac
@@ -48,6 +51,10 @@ guarded() {
 	done
 	exec 3<&-
 	if [ "$code" = 0 ]; then wait "$pid" || code=$?; else wait "$pid" 2>/dev/null || true; fi
+	if [ "$errors" != 0 ]; then
+		echo "RESULT broken: $errors script error(s) ($*)"
+		[ "$code" != 0 ] || code=1
+	fi
 	return "$code"
 }
 
