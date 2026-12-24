@@ -26,7 +26,7 @@ func _draw() -> void:
 		var alive := i < run.lives
 		if _duck_head != null:
 			var scale := maxf(1.0, get_viewport().get_final_transform().get_scale().x)
-			var size := _duck_head.get_size() * Style.texel_for(1.0, scale)
+			var size := _duck_head.get_size() * Style.texel_for(1.0)
 			var tint := Color.WHITE if alive else Color(1, 1, 1, 0.18)
 			draw_texture_rect(_duck_head, Rect2(Style.snap(at - size * 0.5, scale), size), false, tint)
 		else:

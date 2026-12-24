@@ -6,8 +6,9 @@ extends Object
 ##
 ## Pixel grid: game logic is 320×180 units and the window scales by a whole
 ## number (×6 at 1080p). One sprite pixel (texel) is half a unit, so 3 screen
-## pixels at 1080p. Sprites are drawn at whole-texel positions so every pixel
-## stays square.
+## pixels at 1080p. Sprites keep that size in units in every window, because
+## the hitboxes are in units: where it is not a whole number of screen pixels
+## (×4 at 720p) some sprite pixels are a screen pixel wider than others.
 
 ## Monospace pixel font for HUD, labels and code. Crisp at multiples of 8.
 const BODY: FontFile = preload("res://assets/fonts/monogram.ttf")
@@ -98,12 +99,14 @@ static func size_key(radius: float) -> String:
 	return "l"
 
 
-## Units per texel for a sprite grown by `growth` (1 = normal), rounded so a
-## texel covers a whole number of screen pixels at `screen_scale` (×6 at 1080p).
-static func texel_for(growth: float, screen_scale: float) -> float:
-	var base_px := TEXEL * screen_scale
-	var px := maxf(1.0, roundf(base_px * maxf(growth, 0.0)))
-	return px / screen_scale
+## The scale sprite sizes are drawn for: there a texel is a whole number of
+## screen pixels.
+const ART_SCALE := 6.0
+
+
+## Units per texel for a sprite grown by `growth` (1 = normal).
+static func texel_for(growth: float) -> float:
+	return maxf(1.0, roundf(TEXEL * ART_SCALE * maxf(growth, 0.0))) / ART_SCALE
 
 
 ## Units per texel for the duck at build level `level` (1-based): 2 screen
@@ -112,9 +115,8 @@ static func texel_for(growth: float, screen_scale: float) -> float:
 const DUCK_SIZES := 4
 
 
-static func duck_texel(level: int, screen_scale: float) -> float:
-	var px := maxf(1.0, roundf(screen_scale * float(1 + clampi(level, 1, DUCK_SIZES)) / 6.0))
-	return px / screen_scale
+static func duck_texel(level: int) -> float:
+	return float(1 + clampi(level, 1, DUCK_SIZES)) / ART_SCALE
 
 
 ## Snaps a point to the screen-pixel grid so sprites never straddle pixels.

@@ -3,18 +3,18 @@ extends GdUnitTestSuite
 
 
 func test_normal_texel_is_three_screen_pixels_at_1080p() -> void:
-	assert_float(Style.texel_for(1.0, 6.0) * 6.0).is_equal_approx(3.0, 0.0001)
+	assert_float(Style.texel_for(1.0) * 6.0).is_equal_approx(3.0, 0.0001)
 
 
-func test_duck_grows_one_screen_pixel_per_level() -> void:
+func test_duck_grows_one_screen_pixel_per_level_at_1080p() -> void:
 	var steps := []
 	for level in [1, 2, 3, 4]:
-		steps.append(roundi(Style.duck_texel(level, 6.0) * 6.0))
+		steps.append(roundi(Style.duck_texel(level) * 6.0))
 	assert_array(steps).is_equal([2, 3, 4, 5])
 
 
 func test_duck_stops_growing_after_the_fourth_size() -> void:
-	assert_float(Style.duck_texel(7, 6.0)).is_equal(Style.duck_texel(4, 6.0))
+	assert_float(Style.duck_texel(7)).is_equal(Style.duck_texel(4))
 
 
 ## The duck sprite is 46 sprite pixels wide at its widest (beak to tail). Its
@@ -23,13 +23,13 @@ func test_duck_stops_growing_after_the_fourth_size() -> void:
 func test_duck_hitbox_matches_the_drawn_body_at_every_size() -> void:
 	var tuning: Tuning = load("res://data/tuning.tres")
 	for size in tuning.duck_radius.size():
-		var half_width := 23.0 * Style.duck_texel(size + 1, 6.0)
+		var half_width := 23.0 * Style.duck_texel(size + 1)
 		var r := tuning.duck_radius[size]
 		assert_float(r).is_between(half_width * 0.85, half_width * 1.05)
 
 
 func test_texel_never_drops_below_one_screen_pixel() -> void:
-	assert_float(Style.texel_for(0.0, 6.0) * 6.0).is_equal_approx(1.0, 0.0001)
+	assert_float(Style.texel_for(0.0) * 6.0).is_equal_approx(1.0, 0.0001)
 
 
 func test_bug_radius_picks_sprite_size() -> void:
@@ -64,3 +64,13 @@ func test_every_bug_look_has_three_sizes_and_hazards_have_sprites() -> void:
 func test_wide_bubble_is_one_frame() -> void:
 	var sprites := Style.load_sprites()
 	assert_int(Style.frame_count(sprites[&"bubble"])).is_equal(1)
+
+
+## A sprite stands for a hitbox, so it must cover the same ground in game units
+## in every window: rounding to whole screen pixels drew the level-1 duck a
+## quarter too small at 1280x720 and the title icons on top of each other on
+## phones. The size takes no window scale at all; this pins the sizes in units.
+func test_sprite_sizes_are_fixed_in_game_units() -> void:
+	assert_float(Style.texel_for(1.0)).is_equal_approx(0.5, 0.0001)
+	for level in [1, 2, 3, 4]:
+		assert_float(Style.duck_texel(level)).is_equal_approx((1.0 + level) / 6.0, 0.0001)

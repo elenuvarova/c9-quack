@@ -396,8 +396,8 @@ func _screen_scale() -> float:
 
 
 ## Draws one frame of a pixel sprite strip centred on `at`. `texel` is units per
-## sprite pixel; the corner is snapped to the screen grid so pixels stay square.
-## Flips mirror around the centre and never resample.
+## sprite pixel; the corner is snapped to the screen grid. Flips mirror around
+## the centre.
 func _draw_sprite(texture: Texture2D, at: Vector2, frame: int, texel: float, flip_x := 1.0, flip_y := 1.0) -> void:
 	var frames := Style.frame_count(texture)
 	var fh := texture.get_size().y
@@ -420,8 +420,8 @@ func _draw_duck() -> void:
 	if run.grace_left > 0.0 and fmod(_time, 0.4) < 0.2: # under 3 flashes a second
 		return
 	if _duck_texture != null:
-		# Grows a whole screen pixel per sprite pixel with each build level.
-		var texel := Style.duck_texel(run.duck_size + 1, _screen_scale())
+		# Grows with each build level: a screen pixel per sprite pixel at 1080p.
+		var texel := Style.duck_texel(run.duck_size + 1)
 		# Shadow under the feet, which sit about 0.4 of the frame below the centre.
 		_draw_shadow(at + Vector2(0, _duck_texture.get_size().y * texel * 0.38), r * 0.8)
 		_draw_charge(at, run.duck_radius())
@@ -509,8 +509,8 @@ func _draw_bug(d: DrifterState) -> void:
 	var key := StringName("%s_%s" % [_LOOK_SPRITES.get(d.look, ""), Style.size_key(r)])
 	if _sprites.has(key):
 		var texture: Texture2D = _sprites[key]
-		var texel := Style.texel_for(1.0, _screen_scale())
-		var flip := -1.0 if d.vel.x < 0.0 else 1.0
+		var texel := Style.texel_for(1.0)
+		var flip := bug_flip(d)
 		if d.is_knocked_down():
 			# On its back, wriggling one sprite pixel side to side.
 			var wriggle := texel if fmod(_time * 8.0 + d.pos.x, 2.0) < 1.0 else -texel
@@ -610,7 +610,7 @@ func _draw_feature(d: DrifterState) -> void:
 	if not _sprites.has(&"feature"):
 		_draw_winged(d, Palette.FEATURE, Palette.WHITE)
 		return
-	var texel := Style.texel_for(1.0, _screen_scale())
+	var texel := Style.texel_for(1.0)
 	if d.is_knocked_down():
 		_draw_sprite(_sprites[&"feature"], d.pos, 0, texel, 1.0, -1.0)
 	else:
@@ -639,7 +639,7 @@ func _draw_cursor(d: DrifterState) -> void:
 		_draw_edge_warning(d.pos)
 		return
 	if _sprites.has(&"cursor"):
-		var texel := Style.texel_for(1.0, _screen_scale())
+		var texel := Style.texel_for(1.0)
 		var twitch := texel if fmod(_time * 6.0, 2.0) < 1.0 else 0.0
 		_draw_sprite(_sprites[&"cursor"], d.pos + Vector2(twitch, 0), _bug_frame(d), texel)
 		return
@@ -672,7 +672,7 @@ const NOTIFICATION_SPRITE_OFFSET := Vector2(0, 2)
 func _draw_notification(d: DrifterState) -> void:
 	var body := notification_body(d.pos)
 	if _sprites.has(&"bubble"):
-		var texel := Style.texel_for(1.0, _screen_scale())
+		var texel := Style.texel_for(1.0)
 		_draw_sprite(_sprites[&"bubble"], body.get_center() + NOTIFICATION_SPRITE_OFFSET, 0, texel)
 	else:
 		draw_rect(body.grow(1.0), Palette.INK)

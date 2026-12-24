@@ -83,7 +83,7 @@ static func prompt(ci: CanvasItem, before: String, after: String, y: float, blin
 
 
 ## One frame of a pixel sprite strip, centred, at `growth` times normal size
-## (rounded to whole screen pixels), animated by the clock unless `frame` is set.
+## (the same size in units in every window), animated by the clock unless `frame` is set.
 static func sprite(ci: CanvasItem, key: StringName, centre: Vector2, growth := 1.0, frame := -1, fps := 8.0) -> Vector2:
 	var all := sprites()
 	if not all.has(key):
@@ -93,7 +93,7 @@ static func sprite(ci: CanvasItem, key: StringName, centre: Vector2, growth := 1
 	var fh := texture.get_size().y
 	var fw := texture.get_size().x / frames
 	var scale := screen_scale(ci)
-	var size := Vector2(fw, fh) * Style.texel_for(growth, scale)
+	var size := Vector2(fw, fh) * Style.texel_for(growth)
 	var f := frame if frame >= 0 else int(now() * fps)
 	var corner := Style.snap(centre - size * 0.5, scale)
 	ci.draw_texture_rect_region(texture, Rect2(corner, size), Rect2(fw * (f % frames), 0, fw, fh))
