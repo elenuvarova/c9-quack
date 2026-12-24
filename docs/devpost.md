@@ -123,7 +123,7 @@ Devpost asks for "a brief explanation of which JetBrains tools you used and what
 
 ```markdown
 - **JetBrains Rider**: the IDE for the whole project. Godot project and GDScript editing, running and debugging the game from the IDE, version control. The `.idea` folder is committed.
-- **JetBrains Air, with Claude as the agent, inside Rider**: the main builder. From a written, dated plan it wrote the game core test-first, the booth screens, the second-monitor leaderboard, the operator menu, the soak harness, the export and publishing scripts, and the web loading screen. It also generated and animated the pixel-art cast and the sound in PixelLab, which Elena reviewed and approved as final. `AI_SHOWCASE.md` logs every task, what was kept, what was rejected and who decided.
+- **JetBrains Air, with Claude as the agent, inside Rider**: the main builder. From a written, dated plan it wrote the game core test-first, the booth screens, the second-monitor leaderboard, the operator menu, the soak harness, the export and publishing scripts, and the web loading screen. It also generated and animated the pixel-art cast and the sound in PixelLab, which Elena reviewed and approved as final; the combo sound is computed by a script. `AI_SHOWCASE.md` logs every task, what was kept, what was rejected and who decided.
 - **Junie**: took the project over mid-way from a written handoff (`docs/handoff.md`, `.junie/guidelines.md`) and delivered the offline leaderboard and eight smaller tasks: nine commits co-authored by Junie, its plan in `.junie/plans/`.
 ```
 
