@@ -32,11 +32,11 @@ func _draw() -> void:
 		else:
 			draw_circle(at, 3.0, Style.DANGER if alive else Style.LINE_NO)
 	draw_string(Style.BODY, Vector2(40, 9.5), clock_text(run.elapsed, run.tuning.run_time_cap), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Style.TEXT)
-	draw_string(Style.BODY, Vector2(BAR.position.x - 24, 8.5), "BUILD", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Style.MUTED)
+	draw_string(Style.BODY, Vector2(BAR.position.x - 34, 9.5), "BUILD", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Style.MUTED)
 	draw_rect(BAR, Style.BAR_EDGE)
 	var fill := Rect2(BAR.position, Vector2(BAR.size.x * run.gauge.fill(), BAR.size.y))
 	draw_rect(fill, Style.GOOD)
-	draw_string(Style.BODY, Vector2(BAR.end.x + 4, 8.5), "L%d" % run.gauge.level, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Style.MUTED)
+	draw_string(Style.BODY, Vector2(BAR.end.x + 4, 9.5), "L%d" % run.gauge.level, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Style.MUTED)
 	draw_string(Style.BODY, Vector2(0, 9.5), "%d FIXED" % run.score, HORIZONTAL_ALIGNMENT_RIGHT, 316, 16, Style.DUCK)
 
 
