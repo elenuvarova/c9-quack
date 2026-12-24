@@ -39,10 +39,10 @@ The booth brief asked for something a fan can understand in seconds and finish i
 
 ## What it does
 
-- **Walk into bugs to fix them.** Arrow keys (or a stick) walk the duck over the code. Each bug you touch fills the BUILD bar; a full bar means BUILD PASSED and the duck grows a size.
+- **Walk into bugs to fix them.** Arrow keys (or a stick) walk the duck over the code. Each bug you touch fills the BUILD bar; a full bar means BUILD PASSED and the duck grows, up to four sizes.
 - **One button: QUACK.** Hold it to charge, let go to knock every bug in the wave onto its back. Eat them all before they wake for a combo: DOUBLE FIX, TRIPLE FIX.
 - **Things to avoid.** Feature butterflies drain the build ("THAT WAS A FEATURE"; on an empty bar, BUILD FAILED). Mouse cursors cost a life. "Got a min?" notifications shove it around. New hazards arrive one level at a time, so the game teaches itself.
-- **A workday, not an endless run.** The clock in the corner runs from 09:00 to 18:00 over 90 seconds. At 18:00 the run ends and every bug you ate is taped into a build log.
+- **A workday, not an endless run.** The clock in the corner runs from 09:00 to 18:00 over 90 seconds. At 18:00 the run ends and your bugs are taped into a build log.
 - **Made for a booth.** Three letters for the top ten ("sign the commit"), today's leaderboard, then back to the attract screen, where a bot demonstrates the game. Nothing needs resetting between players. With a second monitor plugged in, the leaderboard opens on it by itself and shows the score of the run in progress, so the queue watches along. Scores live in a local file, so it all works with Wi-Fi off.
 - **Operator menu.** Hold Esc for two seconds: volume, music, screen shake, run length (1:00–2:30), a press-to-hold mode for players who cannot hold a button, display choice, score reset.
 - **Plays in a browser too.** The web build adds an on-screen stick and QUACK button on phones.
@@ -77,17 +77,17 @@ A good reference game saves weeks. Copying ConSumo's structure meant every rule 
 
 - A playtest with people at a real booth, and balancing from the session logs the game already writes.
 - The second-monitor leaderboard seen on real hardware, and a real phone check of the touch controls.
-- Frame times from a two-hour soak on a quiet machine; the last one shared the Mac with a video render.
+- Frame times from a two-hour soak on a quiet machine; the last one ran without a window on a busy Mac, so it timed only the game’s logic.
 ```
 
 ### Open issues the text above must keep honest
 
-These are true on 12 Dec 2026. Update the "Challenges" and "What's next" paragraphs if any is resolved before you submit.
+Checked again on 24 Dec 2026. Update the "Challenges" and "What's next" paragraphs if any is resolved before you submit.
 
 - No playtest with people at a booth has been run. One tester's remark changed the eating rule; that is feedback, not a test.
 - The second-monitor leaderboard has never been seen on a real second monitor.
 - Touch controls were checked in a browser phone emulator only.
-- The quiet two-hour soak of 10 Dec froze after 44 runs. The cause (word stacking near the top edge) was found and fixed on 12 Dec in `9115627`; three replayed cycles that froze now finish, a 1000-run soak is clean, and the fixed build ran 76 booth cycles over two hours at normal speed (12 Dec, 00:26–02:27): `RESULT clean`, nodes 19, orphans 0, objects flat at 1739, memory 34.2 MB, average frame 16.7 ms. Its long frames are not trustworthy: the Mac was rendering video at the same time. See [handoff.md](handoff.md).
+- The quiet two-hour soak of 10 Dec froze after 44 runs. The cause (word stacking near the top edge) was found and fixed on 12 Dec in `9115627`; three replayed cycles that froze now finish, a 1000-run soak is clean, and the fixed build ran 76 booth cycles over two hours at normal speed (12 Dec, 00:26–02:27): `RESULT clean`, nodes 19, orphans 0, objects flat at 1739, memory 34.2 MB, average frame 16.7 ms. Its long frames are not trustworthy: the Mac was rendering video at the same time. See [handoff.md](handoff.md). A second two-hour run on 23 Dec (`f91c816`, 77 cycles) was clean too, without a window and on a busy Mac (`qa-2026-12-22.md`).
 
 ## Built with
 
@@ -137,11 +137,11 @@ Upload in this order. All are real frames from seeded runs of the shipped build,
 
 | File | Caption |
 |---|---|
-| `img/devpost/1-build-passed.png` | Walk into bugs to fill the build bar. BUILD PASSED: the duck grows. |
+| `img/devpost/1-build-passed.png` | Walk into bugs to fill the build bar. BUILD PASSED: the duck grows, up to four sizes. |
 | `img/devpost/2-big-quack.png` | Hold the button and let go: the quack knocks a swarm onto its back. |
 | `img/devpost/3-that-was-a-feature.png` | Don't eat the features. |
 | `img/devpost/4-level-six.png` | Level 6: cursors, "Got a min?" and a very big duck. |
-| `img/devpost/5-build-log.png` | 18:00. Every bug you fixed, taped into the build log. |
+| `img/devpost/5-build-log.png` | 18:00. Your bugs, taped into the build log. |
 | `img/devpost/6-todays-board.png` | Today's top ten, stored locally: no Wi-Fi needed. |
 | `img/devpost/quack.gif` | Six seconds of play (640×360). |
 
@@ -184,7 +184,7 @@ Each step is Elena's; none of them has been done. The order matters: the release
 5. Make a fresh clone of `main`, import it once (`godot --headless --path . --import`), do not open it in the editor, and run `tools/export.sh`.
 6. Start the builds on a real Mac and a real Windows computer. The operator menu must show the commit without `-dirty`.
 7. Tag that commit `v1.0`. Attach `build/macos/Quack.zip` and `build/windows/Quack-windows.zip` to a GitHub Release, with the first-start steps for unsigned apps from the [booth guide](booth-guide.md).
-8. Remove the `X-Robots-Tag` header in the private `quack-web` repository and push it. From the fresh clone run `tools/publish_web.sh`; it needs a clone of `quack-web` next to it, or its path in `SITE_REPO`. Wait for "Live:".
+8. Remove the `X-Robots-Tag` header in the private `quack-web` repository and push it. From the fresh clone run `tools/publish_web.sh`; it needs a clone of `quack-web` next to it, or its path in `SITE_REPO`, and the two deploy ids in `~/.quack_publish` (the script says which when they are missing). Wait for "Live:".
 9. Upload the video to YouTube as Public with the text above.
 10. On Devpost: create the project, choose Category 3 and opt into the Best AI-Powered Workflow Story bonus. Paste each section above, upload the gallery, add the YouTube link, and submit by 11 Jan.
 11. Open every link from a private browser window: the game, the repository, the release, the video, `AI_SHOWCASE.md`. Follow "Run it locally" in the README from a fresh download.

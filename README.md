@@ -15,10 +15,10 @@ Quack is a one-button arcade game for event booths, made for the Cloud9 × JetBr
 | **Walk** | Arrow keys, WASD, a gamepad stick, or the on-screen stick on a phone |
 | **Quack** | One button: Space, Enter, Z, gamepad A, or QUACK on a phone. Hold to charge, let go |
 
-- Walk into **bugs** to fix them. Each fills the BUILD bar; a full bar is BUILD PASSED and the duck grows.
+- Walk into **bugs** to fix them. Each fills the BUILD bar; a full bar is BUILD PASSED and the duck grows, up to four sizes.
 - **Quack** knocks the bugs in its wave onto their backs. Eat them all before they wake for a combo: DOUBLE FIX, TRIPLE FIX.
 - Avoid **feature butterflies** (they drain the build), **mouse cursors** (they pop the duck) and **"Got a min?"** notifications (they shove it around). Three lives.
-- At **18:00** the workday is over: every bug you ate is taped into the build log, and a top-ten score gets three letters.
+- At **18:00** the workday is over: your bugs are taped into the build log, and a top-ten score gets three letters.
 
 New hazards arrive one level at a time, so there is no tutorial. Full rules: [docs/design.md](docs/design.md).
 

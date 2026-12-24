@@ -53,6 +53,7 @@ func _start() -> void:
 			grab = arg.trim_prefix("--grab=")
 	_board_dir = grab + "-board"
 	DirAccess.make_dir_recursive_absolute(_board_dir)
+	DirAccess.make_dir_recursive_absolute(grab)
 	_moments = FileAccess.open(grab.path_join("moments.csv"), FileAccess.WRITE)
 	_main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	root.add_child(_main)
