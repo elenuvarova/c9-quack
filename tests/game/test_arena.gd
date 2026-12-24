@@ -267,3 +267,139 @@ func test_a_feature_says_what_it_cost_the_build() -> void:
 		arena.run.gauge.points = pair[0]
 		arena.run.feature_eaten.emit(DrifterState.new())
 		assert_array(_words(arena)).contains_exactly(pair[1])
+
+
+## A mirrored NULL reads "JJUN": that bug never flips. Knocked down it is turned
+## half way round, upside down but still in the right order.
+func test_null_is_never_mirrored() -> void:
+	var d := DrifterState.new()
+	d.look = DrifterState.Look.NULL_TAG
+	for vx: float in [-20.0, 20.0]:
+		d.vel = Vector2(vx, 0)
+		assert_vector(Arena.bug_flip(d)).is_equal(Vector2(1, 1))
+	d.knock_down(2.0)
+	for vx: float in [-20.0, 20.0]:
+		d.vel = Vector2(vx, 0)
+		assert_vector(Arena.bug_flip(d)).is_equal(Vector2(-1, -1))
+
+
+func test_other_bugs_still_face_the_way_they_fly() -> void:
+	var d := DrifterState.new()
+	d.look = DrifterState.Look.BEETLE
+	d.vel = Vector2(-20, 0)
+	assert_vector(Arena.bug_flip(d)).is_equal(Vector2(-1, 1))
+	d.knock_down(2.0)
+	d.vel = Vector2(20, 0)
+	assert_vector(Arena.bug_flip(d)).is_equal(Vector2(1, -1))
+
+
+## A lost life is said in words, with its cause, where the duck was hit, and
+## stays long enough to read.
+func test_a_lost_life_says_why_where_the_duck_was_hit() -> void:
+	for pair: Array in [[&"cursor", "CURSOR! -1 LIFE"], [&"build_failed", "BUILD FAILED -1 LIFE"]]:
+		var arena := _arena()
+		var r := arena.run
+		r.spawning = false
+		r.duck_pos = Vector2(70, 120)
+		r.call("_lose_life", pair[0])
+		assert_array(_words(arena)).contains_exactly([pair[1]])
+		var word: Dictionary = arena.qa_popups()[0]
+		assert_float(word["x"]).is_between(40.0, 110.0)
+		assert_float(word["y"]).is_less(120.0)
+		for i in 100: # 1.67 s
+			arena._physics_process(DT)
+		assert_array(_words(arena)).contains_exactly([pair[1]])
+		for i in 30:
+			arena._physics_process(DT)
+		assert_array(_words(arena)).is_empty()
+
+
+func test_the_lost_life_is_marked_in_the_hud_for_a_moment() -> void:
+	var arena := _arena()
+	var hud: Hud = arena.get_node("Hud")
+	arena.run.spawning = false
+	assert_float(hud.lost_left).is_equal(0.0)
+	arena.run.call("_lose_life", &"cursor")
+	assert_float(hud.lost_left).is_greater(1.0)
+	for i in 180:
+		arena._physics_process(DT)
+	assert_float(hud.lost_left).is_equal(0.0)
+	arena.run.call("_lose_life", &"cursor")
+	arena.start(Tuning.new(), 4)
+	assert_float(hud.lost_left).is_equal(0.0)
+
+
+## The word's ink, without the air above and below its line.
+func _ink(box: Rect2) -> Rect2:
+	return box.grow_individual(0.0, -1.5, 0.0, -1.5)
+
+
+## Under the top edge there is no room over the duck: words go below its feet,
+## not across its face.
+func test_words_never_cover_the_duck_that_caused_them() -> void:
+	for level in [0, 3]:
+		for at: Vector2 in [Vector2(30, 14), Vector2(160, 34), Vector2(302, 45), Vector2(160, 100), Vector2(20, 170)]:
+			var arena := _arena()
+			var r := arena.run
+			r.spawning = false
+			r.duck_size = level
+			r.duck_pos = at
+			r.gauge.points = 8
+			r.feature_eaten.emit(DrifterState.new())
+			r.life_lost.emit(&"build_failed")
+			var duck := arena.duck_box()
+			for frame in 50:
+				var boxes := arena.popup_boxes()
+				for i in boxes.size():
+					var where := "level %d at %s frame %d: %s against %s" % [level, at, frame, boxes[i], duck]
+					assert_bool(_ink(boxes[i]).intersects(duck)).override_failure_message("on the duck: " + where).is_false()
+					assert_bool(r.tuning.field.encloses(boxes[i])).override_failure_message("off the field: " + where).is_true()
+					for j in range(i + 1, boxes.size()):
+						assert_bool(boxes[i].grow(-0.01).intersects(boxes[j].grow(-0.01))).override_failure_message("overlap: " + where).is_false()
+				arena._physics_process(DT)
+
+
+## Stacked words are a line apart, so none may swell past its own size.
+func test_floating_words_never_grow_past_their_size() -> void:
+	for i in 40:
+		assert_float(Arena.popup_scale(i * 0.02)).is_less_equal(1.0)
+	assert_float(Arena.popup_scale(Arena.POPUP_TIME)).is_equal(1.0)
+
+
+func test_the_quack_word_keeps_off_other_words_and_the_duck() -> void:
+	for at: Vector2 in [Vector2(160, 100), Vector2(30, 14), Vector2(302, 30)]:
+		var arena := _arena()
+		var r := arena.run
+		r.spawning = false
+		r.duck_pos = at
+		var ring := {"pos": at, "radius": 40.0, "age": 0.1, "glow": 1.0, "squeak": false}
+		var alone := arena.quack_word_box(ring)
+		assert_bool(alone.has_area()).is_true()
+		assert_bool(alone.intersects(arena.duck_box())).override_failure_message("%s on the duck at %s" % [alone, at]).is_false()
+		r.gauge.points = 8
+		r.feature_eaten.emit(DrifterState.new())
+		for age: float in [0.02, 0.1, 0.2]:
+			ring["age"] = age
+			var word := arena.quack_word_box(ring)
+			for box in arena.popup_boxes():
+				assert_bool(word.has_area() and word.intersects(box)).override_failure_message("%s over %s at %s" % [word, box, at]).is_false()
+
+
+## Every sound has a visual twin: a charge held too long squeaks, and its word
+## says so. A quick tap has the same small radius but is a real quack.
+func test_an_overheld_charge_says_squeak_and_a_tap_says_quack() -> void:
+	for pair: Array in [[2.0, true], [0.05, false]]:
+		var arena: Arena = auto_free(load("res://scenes/game/arena.tscn").instantiate())
+		add_child(arena)
+		var held := [true]
+		arena.input_source = func() -> Dictionary: return {"move": Vector2.ZERO, "quack": held[0]}
+		arena.start(Tuning.new(), 3)
+		arena.run.spawning = false
+		var time := 0.0
+		while arena.ring_count() == 0 and time < 3.0:
+			arena._physics_process(DT)
+			time += DT
+			held[0] = time < float(pair[0])
+		assert_int(arena.ring_count()).is_equal(1)
+		assert_bool(arena.get("_rings")[0]["squeak"]).is_equal(pair[1])
+		assert_bool(_words(arena).has("squeak..")).is_equal(pair[1])

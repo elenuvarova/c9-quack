@@ -7,7 +7,12 @@ extends Node2D
 const STRIP := Rect2(0, 0, 320, 12)
 const BAR := Rect2(132, 3.5, 92, 5)
 
+## How long a lost life stays marked among the lives (s). Steady, not blinking.
+const LOST_TIME := 2.0
+
 var run: Run
+## Set by the arena when a life goes; counts down.
+var lost_left := 0.0
 var _duck_head: Texture2D
 
 
@@ -28,6 +33,10 @@ func _draw() -> void:
 			var scale := maxf(1.0, get_viewport().get_final_transform().get_scale().x)
 			var size := _duck_head.get_size() * Style.texel_for(1.0)
 			var tint := Color.WHITE if alive else Color(1, 1, 1, 0.18)
+			if i == run.lives and lost_left > 0.0:
+				# The one just lost: red, in a red frame.
+				tint = Style.DANGER
+				draw_rect(Rect2(at - Vector2(5.5, 5.5), Vector2(11, 11)), Style.DANGER, false, 1.0)
 			draw_texture_rect(_duck_head, Rect2(Style.snap(at - size * 0.5, scale), size), false, tint)
 		else:
 			draw_circle(at, 3.0, Style.DANGER if alive else Style.LINE_NO)

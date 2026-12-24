@@ -14,6 +14,11 @@ const RING_TIME := 0.25
 const BRIGHT_EVERY := 0.36
 const FAINT := 0.2
 const POPUP_TIME := 0.9
+## Why a life was lost stays up longer: it is the one line that must be read.
+const LOST_WORD_TIME := 1.8
+## The duck's sprite frame and the part of it the standing duck fills (texels).
+const DUCK_FRAME := 66.0
+const DUCK_BODY := Vector2(46, 58)
 ## Airborne things float this many px above their shadow.
 const FLY_HEIGHT := 5.0
 ## Walk animation speed (frames per second).
@@ -109,6 +114,7 @@ func start(tuning: Tuning, seed_value: int) -> void:
 	_quack_pose_left = 0.0
 	_eat_pose_left = 0.0
 	_last_fill = 0.0
+	_hud.lost_left = 0.0
 	_eat_streak = 0
 	_warned.clear()
 	_hurt_pose_left = 0.0
@@ -126,6 +132,7 @@ func _physics_process(delta: float) -> void:
 	_time += delta
 	_age(_rings, delta, RING_TIME)
 	_age(_popups, delta, POPUP_TIME)
+	_hud.lost_left = maxf(0.0, _hud.lost_left - delta)
 	_age(_glyphs, delta, GLYPH_TIME)
 	for g in _glyphs:
 		g["pos"] += g["vel"] * delta
@@ -154,13 +161,16 @@ func _physics_process(delta: float) -> void:
 func _age(list: Array[Dictionary], delta: float, life: float) -> void:
 	for item in list.duplicate():
 		item["age"] += delta
-		if item["age"] >= life:
+		if item["age"] >= item.get("life", life):
 			list.erase(item)
 
 
 func _on_quacked(pos: Vector2, radius: float, knocked: int) -> void:
 	var t := run.tuning
-	if radius <= t.quack_radius_min + 0.01 and _last_fill >= 1.0:
+	# Held too long: the smallest wave, from a full charge. A tap is as small.
+	var squeak := radius <= t.quack_radius_min + 0.01 and _last_fill >= 1.0
+	if squeak:
+		_popup(above_duck(run, 2.0), "squeak..")
 		_sfx(&"squeak")
 	elif radius >= (t.quack_radius_min + t.quack_radius_max) * 0.5:
 		_sfx(&"quack_big")
@@ -171,7 +181,7 @@ func _on_quacked(pos: Vector2, radius: float, knocked: int) -> void:
 	var bright := _time - _last_bright >= BRIGHT_EVERY
 	if bright:
 		_last_bright = _time
-	_rings.append({"pos": pos, "radius": radius, "age": 0.0, "glow": 1.0 if bright else FAINT})
+	_rings.append({"pos": pos, "radius": radius, "age": 0.0, "glow": 1.0 if bright else FAINT, "squeak": squeak})
 	_quack_pose_left = QUACK_POSE_TIME
 	# Only a hit shakes: a quack into empty air is just a quack.
 	if knocked > 0:
@@ -214,7 +224,12 @@ func glyph_count() -> int:
 func _on_life_lost(cause: StringName) -> void:
 	_sfx(&"build_failed" if cause == &"build_failed" else &"hurt")
 	_hurt_pose_left = HURT_POSE_TIME
-	_popup(above_duck(run, 12.0), "BUILD FAILED" if cause == &"build_failed" else "POP!")
+	_hud.lost_left = Hud.LOST_TIME
+	# The duck is still where it was hit; the words also keep clear of the
+	# middle, where it reappears.
+	var why := "BUILD FAILED" if cause == &"build_failed" else "CURSOR!"
+	var respawn: Array[Rect2] = [duck_box(run.tuning.field.get_center())]
+	_popup(above_duck(run, 12.0), why + " -1 LIFE", LOST_WORD_TIME, respawn)
 
 
 ## A point `gap` units above the top of the duck's sprite, whatever its size,
@@ -229,37 +244,53 @@ const POPUP_LINE := 13.0
 const POPUP_RISE := 14.0
 
 
+## Height of the letters themselves, outline included: what must miss the duck.
+const POPUP_INK := 10.0
 ## Centre of the highest line a word may float on, below the field's top edge.
 const POPUP_TOP := 11.6
 const POPUP_MARGIN := 2.0
 
 
-## Adds a floating word, kept on the field. Words that would meet are stacked
-## where they are drawn: the new one goes above the others, or below them when
-## there is no room left under the top edge. Older words are further along
-## their rise, which eases out, so an order set now holds until they fade.
-func _popup(pos: Vector2, text: String) -> void:
+## Adds a floating word, kept on the field and off the duck (and `avoid`).
+## It takes the free line nearest `pos`, upwards first; under the top edge
+## that is below the duck's feet. Words are stacked where they are drawn. All
+## rise for POPUP_TIME, easing out, so an older word is always further along
+## and an order set now holds until they fade.
+func _popup(pos: Vector2, text: String, life := POPUP_TIME, avoid: Array[Rect2] = []) -> void:
 	var f := run.tuning.field
 	var top := f.position.y + POPUP_TOP
 	var w := Style.BODY.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 	var x := clampf(pos.x, f.position.x + w * 0.5 + POPUP_MARGIN, f.end.x - w * 0.5 - POPUP_MARGIN)
-	var y := clampf(pos.y, top, f.end.y - POPUP_LINE)
-	var to := maxf(y - POPUP_RISE, top)
+	var start := clampf(pos.y, top, f.end.y - POPUP_LINE)
+	var ducks: Array[Rect2] = [duck_box()]
+	ducks.append_array(avoid)
 	var near := _popups.filter(func(p: Dictionary) -> bool: return absf(p["pos"].x - x) < (w + float(p["w"])) * 0.5)
-	if not near.all(func(p: Dictionary) -> bool: return _keeps_clear(p, y, to)):
-		var highest := INF
-		var lowest := -INF
-		var lowest_to := -INF
-		for p in near:
-			highest = minf(highest, _popup_y(p))
-			lowest = maxf(lowest, _popup_y(p))
-			lowest_to = maxf(lowest_to, p["to"])
-		y = highest - POPUP_LINE
-		to = y - POPUP_RISE
-		if to < top:
-			y = lowest + POPUP_LINE
-			to = maxf(y - POPUP_RISE, lowest_to + POPUP_LINE)
-	_popups.append({"pos": Vector2(x, y), "to": to, "text": text, "age": 0.0, "w": w})
+	var lines: Array[float] = []
+	var line := start
+	while line > top:
+		lines.append(line)
+		line -= 1.0
+	lines.append(top)
+	line = start + 1.0
+	while line <= f.end.y - POPUP_LINE:
+		lines.append(line)
+		line += 1.0
+	var y := start
+	var to := maxf(start - POPUP_RISE, top)
+	for candidate in lines:
+		var end := maxf(candidate - POPUP_RISE, top)
+		# A word under the duck stops rising at its feet.
+		for d in ducks:
+			if candidate - POPUP_INK * 0.5 >= d.end.y and x + w * 0.5 > d.position.x and x - w * 0.5 < d.end.x:
+				end = maxf(end, d.end.y + POPUP_INK * 0.5)
+		var swept := Rect2(x - w * 0.5, end - POPUP_INK * 0.5, w, candidate - end + POPUP_INK)
+		if ducks.any(func(d: Rect2) -> bool: return d.intersects(swept)):
+			continue
+		if near.all(func(p: Dictionary) -> bool: return _keeps_clear(p, candidate, end)):
+			y = candidate
+			to = end
+			break
+	_popups.append({"pos": Vector2(x, y), "to": to, "text": text, "age": 0.0, "life": life, "w": w})
 
 
 ## Whether a new word rising from `y` to `to` stays a line away from `p`.
@@ -414,6 +445,20 @@ func _outlined_circle(at: Vector2, radius: float, fill: Color) -> void:
 	draw_circle(at, radius, fill)
 
 
+## Where a duck sprite `size_y` units tall is drawn for a duck at `at`: centred
+## on the hitbox, so touching looks like touching; near the top and bottom edges
+## nudged in to stay fully visible.
+func _duck_centre(at: Vector2, size_y: float) -> Vector2:
+	var f := run.tuning.field
+	return Vector2(at.x, minf(maxf(at.y, f.position.y + size_y * 0.44), f.end.y - size_y * 0.42))
+
+
+## The ground the drawn duck covers, now or standing at `at`.
+func duck_box(at := run.duck_pos) -> Rect2:
+	var texel := Style.duck_texel(run.duck_size + 1)
+	return Rect2(_duck_centre(at, DUCK_FRAME * texel) - DUCK_BODY * texel * 0.5, DUCK_BODY * texel)
+
+
 func _draw_duck() -> void:
 	var r := run.duck_radius() * (1.0 + 0.3 * run.charge.fill())
 	var at := run.duck_pos
@@ -435,13 +480,7 @@ func _draw_duck() -> void:
 		elif _moving and _sprites.has(&"duck_walk"):
 			texture = _sprites[&"duck_walk"]
 			frame = int(_time * WALK_FPS)
-		var size_y := texture.get_size().y * texel
-		# The sprite is centred on the hitbox, so touching looks like touching.
-		# Near the top and bottom edges it is nudged in to stay fully visible.
-		var centre := at
-		centre.y = maxf(centre.y, run.tuning.field.position.y + size_y * 0.44)
-		centre.y = minf(centre.y, run.tuning.field.end.y - size_y * 0.42)
-		_draw_sprite(texture, centre, frame, texel, _facing)
+		_draw_sprite(texture, _duck_centre(at, texture.get_size().y * texel), frame, texel, _facing)
 		return
 	_draw_shadow(at + Vector2(0, r * 0.75), r)
 	# Side view, like a bath duck: tail, body in a hoodie, head with glasses, beak.
@@ -504,6 +543,16 @@ func _bug_frame(d: DrifterState) -> int:
 	return int(_time * BUG_FPS + absf(d.pos.x + d.pos.y) * 0.1)
 
 
+## How a bug's sprite is mirrored: it faces the way it flies and lies on its
+## back when knocked down. The NULL tag carries a word, so it is never
+## mirrored; knocked down it is turned half way round instead.
+static func bug_flip(d: DrifterState) -> Vector2:
+	var down := -1.0 if d.is_knocked_down() else 1.0
+	if d.look == DrifterState.Look.NULL_TAG:
+		return Vector2(down, down)
+	return Vector2(-1.0 if d.vel.x < 0.0 else 1.0, down)
+
+
 func _draw_bug(d: DrifterState) -> void:
 	var r := maxf(3.0, d.radius)
 	var key := StringName("%s_%s" % [_LOOK_SPRITES.get(d.look, ""), Style.size_key(r)])
@@ -543,16 +592,6 @@ func _draw_bug(d: DrifterState) -> void:
 			_draw_bug_text(at, "NULL", (8 if r > 6.5 else 4))
 		DrifterState.Look.SEMICOLON:
 			_draw_bug_text(at, ";", (16 if r > 6.5 else 8))
-## How a bug's sprite is mirrored: it faces the way it flies and lies on its
-## back when knocked down. The NULL tag carries a word, so it is never
-## mirrored; knocked down it is turned half way round instead.
-static func bug_flip(d: DrifterState) -> Vector2:
-	var down := -1.0 if d.is_knocked_down() else 1.0
-	if d.look == DrifterState.Look.NULL_TAG:
-		return Vector2(down, down)
-	return Vector2(-1.0 if d.vel.x < 0.0 else 1.0, down)
-
-
 
 
 func _draw_bug_wings(at: Vector2, r: float) -> void:
@@ -714,9 +753,38 @@ func _draw_ring(ring: Dictionary) -> void:
 	draw_arc(pos, r, 0.0, TAU, 64, Color(Style.INK, glow), width + 2.0)
 	draw_arc(pos, r, 0.0, TAU, 64, Color(Style.QUACK, glow), width)
 	draw_arc(pos, r * 0.8, 0.0, TAU, 64, Color(Style.QUACK, 0.35 * (1.0 - t) * glow), width * 0.6)
-	# The word itself, popping in above the duck.
-	var s := Juice.pop(minf(1.0, t * 2.5)) * (1.0 + 0.4 * clampf(ring["radius"] / 64.0, 0.0, 1.0))
-	_draw_word("QUACK!", pos + Vector2(0, -run.duck_radius() * 2.2 - 6.0), 8, Style.QUACK, s, (1.0 - t * t) * glow)
+	var word := quack_word_box(ring)
+	if word.has_area():
+		_draw_word(QUACK_WORD, word.get_center(), 8, Style.QUACK, _quack_word_scale(ring), (1.0 - t * t) * glow)
+
+
+const QUACK_WORD := "QUACK!"
+
+
+## The word pops in, larger for a wider wave.
+func _quack_word_scale(ring: Dictionary) -> float:
+	return Juice.pop(minf(1.0, ring["age"] / RING_TIME * 2.5)) * (1.0 + 0.4 * clampf(ring["radius"] / 64.0, 0.0, 1.0))
+
+
+## Where a ring's "QUACK!" is drawn: above the duck, or below it under the top
+## edge. Empty when the wave says nothing (a squeak has its own word) or when
+## it would land on a floating word, which says more.
+func quack_word_box(ring: Dictionary) -> Rect2:
+	var s := _quack_word_scale(ring)
+	if ring["squeak"] or s <= 0.0:
+		return Rect2()
+	var f := run.tuning.field
+	var size := Vector2(Style.DISPLAY.get_string_size(QUACK_WORD, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x, 11.0) * s
+	var pos: Vector2 = ring["pos"]
+	var x := clampf(pos.x, f.position.x + size.x * 0.5 + 2.0, f.end.x - size.x * 0.5 - 2.0)
+	var y := maxf(pos.y - run.duck_radius() * 2.2 - 6.0, f.position.y + size.y * 0.5 + 2.0)
+	var duck := duck_box()
+	var box := Rect2(Vector2(x, y) - size * 0.5, size)
+	if box.intersects(duck):
+		box.position.y = duck.end.y + 1.0
+	if box.intersects(duck) or box.end.y > f.end.y or popup_boxes().any(func(b: Rect2) -> bool: return b.intersects(box)):
+		return Rect2()
+	return box
 
 
 ## Outlined word centred on `at`, scaled by `s`. Pixel fonts stay crisp at
@@ -737,9 +805,21 @@ func _draw_word(text: String, at: Vector2, size: int, color: Color, s := 1.0, al
 
 
 func _draw_popup(p: Dictionary) -> void:
-	var t: float = p["age"] / POPUP_TIME
 	var at := Vector2(p["pos"].x, _popup_y(p))
 	var text: String = p["text"]
-	var bad := text in ["BUILD FAILED", "POP!", "THAT WAS A FEATURE"] or text.begins_with("BUILD -")
+	var bad := text.ends_with("-1 LIFE") or text == "THAT WAS A FEATURE" or text.begins_with("BUILD -")
 	var color := Style.DANGER if bad else (Style.GOOD if text.begins_with("+") else Style.WHITE)
-	_draw_word(text, at, 16, color, Juice.pop(minf(1.0, t * 4.0)), 1.0 - pow(t, 4.0), Style.BODY)
+	if text == "squeak..":
+		color = Style.MUTED
+	var alpha := 1.0 - pow(p["age"] / float(p["life"]), 4.0)
+	# The duck walked under the word: let the duck show through.
+	var w: float = p["w"]
+	if duck_box().intersects(Rect2(at.x - w * 0.5, at.y - POPUP_INK * 0.5, w, POPUP_INK)):
+		alpha *= 0.35
+	_draw_word(text, at, 16, color, popup_scale(p["age"]), alpha, Style.BODY)
+
+
+## A word grows in and stops at its own size: stacked words are only a line
+## apart, so an overshoot would run them into each other.
+static func popup_scale(age: float) -> float:
+	return minf(1.0, Juice.pop(minf(1.0, age / POPUP_TIME * 4.0)))
