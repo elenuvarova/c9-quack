@@ -51,13 +51,18 @@ Elena made the product decisions: the ConSumo structure, the cast, the look, whi
 
 ## Run it locally
 
-Requires Godot 4.7.2.
+1. Download [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) (the standard version, not .NET).
+2. Open it, choose **Import**, pick `project.godot` from this folder and wait until the files are imported.
+3. Press **F5**.
+
+From a terminal, import once and then start:
 
 ```
+godot --headless --path . --import
 godot --path .
 ```
 
-Or open the folder in Godot, or in Rider with Godot support.
+Without the import the window stays grey. If `godot` is not a command on your computer, use the path of the Godot file you downloaded. Rider with Godot support opens the folder too, after the same import.
 
 ## Tests
 
@@ -97,7 +102,7 @@ tools/export.sh          # web, macOS and Windows into build/
 tools/export.sh web      # one target
 ```
 
-Needs the Godot 4.7.2 export templates. `tools/publish_web.sh` publishes the web build.
+Needs the Godot 4.7.2 export templates, Bash, `python3` and `zip`. `tools/publish_web.sh` publishes the web build and works only for the owner.
 
 ## Known gaps
 
@@ -115,7 +120,9 @@ Needs the Godot 4.7.2 export templates. `tools/publish_web.sh` publishes the web
 | `tests/` | GdUnit4 suites |
 | `tools/` | Test, soak, export, publish and video-take scripts |
 | `web/` | The web build's loading screen and touch pad |
-| `docs/` | Design, plan, handoff, booth guide, QA report, video plan, [Devpost text](docs/devpost.md) |
+| `docs/` | Design, booth guide, [Devpost text](docs/devpost.md), QA reports; also the working papers: plan, handoff between the agents, video plan |
+| `addons/gdUnit4/` | The test framework, not our code |
+| `.junie/`, `.idea/` | Junie's guidelines and plan, Rider's project settings |
 
 ## Licence
 

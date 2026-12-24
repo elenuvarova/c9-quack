@@ -174,15 +174,19 @@ Entry for the Cloud9 × JetBrains "Sky's The Limit" hackathon 2026, Category 3: 
 
 ## Submission-day checklist
 
-Each step is Elena's; none of them has been done.
+Each step is Elena's; none of them has been done. The order matters: the release tag has to match what the website serves.
 
-1. Re-run `tools/test.sh` and `tools/soak.sh 1000`; update the numbers in this file, the README, `AI_SHOWCASE.md` and `case/claims.md` if they changed.
-2. Merge `proto/greybox` into `main`.
-3. Make the GitHub repository public. Check that the About panel shows "MIT license", set the website to https://quack.ontwrpn.com and add topics.
-4. Build with `tools/export.sh`, tag `v1.0`, and attach `build/macos/Quack.zip` and the Windows build to a GitHub Release.
-5. Remove `noindex` from quack.ontwrpn.com (the `X-Robots-Tag` header in the `quack-web` repo and the robots meta tag in `web/shell.src.html`) and republish with `tools/publish_web.sh`.
-6. Upload the video to YouTube as Public with the text above.
-7. On Devpost: create the project, choose Category 3 and opt into the Best AI-Powered Workflow Story bonus. Paste each section above, upload the gallery, add the YouTube link, and submit by 11 Jan.
-8. Open every link from a private browser window: the game, the repository, the release, the video, `AI_SHOWCASE.md`.
+1. In `web/shell.src.html` remove the `noindex` robots tag, run `python3 tools/make_web_shell.py` and commit both files.
+2. Run `tools/test.sh` and `tools/soak.sh 1000` (about six minutes). If the numbers changed, update them here and in the README, `AI_SHOWCASE.md` and `case/claims.md`. Commit and push `proto/greybox`.
+3. Fast-forward `main` to `proto/greybox` and push. Do not squash: that would drop the nine commits co-authored by Junie. Check that GitHub shows the real README on `main`.
+4. Make the GitHub repository public. Check that the About panel shows "MIT license", set the website to https://quack.ontwrpn.com and add topics.
+5. Make a fresh clone of `main`, import it once (`godot --headless --path . --import`), do not open it in the editor, and run `tools/export.sh`.
+6. Start the builds on a real Mac and a real Windows computer. The operator menu must show the commit without `-dirty`.
+7. Tag that commit `v1.0`. Attach `build/macos/Quack.zip` and `build/windows/Quack-windows.zip` to a GitHub Release, with the first-start steps for unsigned apps from the [booth guide](booth-guide.md).
+8. Remove the `X-Robots-Tag` header in the private `quack-web` repository and push it. From the fresh clone run `tools/publish_web.sh`; it needs a clone of `quack-web` next to it, or its path in `SITE_REPO`. Wait for "Live:".
+9. Upload the video to YouTube as Public with the text above.
+10. On Devpost: create the project, choose Category 3 and opt into the Best AI-Powered Workflow Story bonus. Paste each section above, upload the gallery, add the YouTube link, and submit by 11 Jan.
+11. Open every link from a private browser window: the game, the repository, the release, the video, `AI_SHOWCASE.md`. Follow "Run it locally" in the README from a fresh download.
+12. Keep the website, the repository and the video online until judging ends (3 Feb 2027, 15:00 PT).
 
-**One rule to keep in mind:** Busy Cat and Moo are separate entries by the same author, and the rules ask that each be "substantially different". Moo reuses Quack's booth code (listed in its `docs/ported-from-quack.md`); the games themselves differ. Saying so openly in each entry is safer than leaving judges to find it.
+Busy Cat and Moo are separate entries by the same author. Moo reuses Quack's booth code (listed in its `docs/ported-from-quack.md`); the games themselves differ. Say so in each entry.

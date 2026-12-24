@@ -10,11 +10,27 @@ For whoever runs the booth. Read "Before the event" at home; the rest fits on on
 2. **Start it once at home on the very computer you will use.** The app is not signed by a registered developer, so the first start is blocked:
    - **macOS:** open `Quack.app`. The warning says "Quack" Not Opened: choose **Done**, not the blue Move to Trash. Then System Settings → Privacy & Security → **Open Anyway**. Once is enough.
    - **Windows:** if "Windows protected your PC" appears, choose More info → Run anyway.
+   - **Windows with Smart App Control** (some newer Windows 11 computers) can block the app with no way to allow it. Find out at home: download the zip in a browser on that computer and start it. If it is blocked, use another computer or the browser version.
 3. **Set up the computer:** mains power; no sleep, screen saver or auto-lock; Do Not Disturb on; automatic updates paused; sound going to the speakers you want.
 4. **Unplug gamepads you do not use.** Every connected gamepad plays. A drifting stick on a spare one walks the duck.
 5. **Bring a keyboard** even if visitors play with a gamepad: only its Esc key opens the operator menu.
-6. **Second monitor:** set the displays to extend, not mirror. Mirrored, the game sees one monitor and the leaderboard gets none.
+6. **Second monitor:** set the displays to extend, not mirror. Mirrored, the game sees one monitor and the leaderboard gets none. On Windows give both displays the same scale (100 %). On a Mac leave "Displays have separate Spaces" on.
 7. **Screen size:** to be read from three metres the game needs 43 inches or more. On a 24-inch monitor visitors have to stand within about two metres.
+8. **Do the 15-minute check** below with everything you will bring.
+
+## The 15-minute check
+
+With the booth's own computer, screens, buttons and speakers.
+
+1. Download the zip in a browser on the booth computer, unpack it and start the game. Write down every warning.
+2. Press every button that is wired up; push the stick in all four directions. Unplug the gamepad and plug it back in.
+3. Second screen: the leaderboard opens by itself and covers the whole screen, with no taskbar or menu bar over it.
+4. Switch to another app for ten seconds and back. Is the leaderboard still there?
+5. Unplug the second screen during a run and plug it back in. Turn the TV off and on.
+6. Leave the game alone for longer than the computer's sleep time. The screen must stay on.
+7. iPhone, in the browser: one run with the silent switch on and one with it off. Is there sound both times?
+8. Same iPhone: six runs in a row. Does it freeze or reload? Lock and unlock it in the middle of a run.
+9. Android, in the browser: one run, then switch to another app and back. Is the sound still there?
 
 ## Morning
 
@@ -72,7 +88,7 @@ Hold **Esc** for **2 seconds**. The game pauses. Arrows choose and change, the b
 - **The leaderboard is suddenly empty:** a damaged `scores.json` is moved to `scores.json.damaged-<number>`, and the game goes on with the save before it if there is one. Keep the damaged file.
 - **Scores reset by mistake:** close the game before anyone enters a name, then rename `scores.json.bak` to `scores.json`, replacing it.
 - **A name has to go:** close the game, delete its record from `scores.json`, start again.
-- **The computer dies:** https://quack.ontwrpn.com in Chrome, Edge, Firefox or Safari. It needs a network to load, keeps its own scores in that browser and has no second-monitor board.
+- **The computer dies:** https://quack.ontwrpn.com in Chrome, Edge, Firefox or Safari. It needs a network to load, keeps its own scores in that browser and has no second-monitor board. Press F11 for full screen and turn off the computer's sleep.
 
 ## Where files live
 
