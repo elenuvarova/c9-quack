@@ -1,7 +1,8 @@
 extends GdUnitTestSuite
 ## One CSV line per run, for tuning from real play.
 
-const PATH := "user://test_sessions.csv"
+## Named after this process, so two runs sharing user:// do not meet.
+var PATH := "user://test_sessions_%d.csv" % OS.get_process_id()
 
 
 func before_test() -> void:

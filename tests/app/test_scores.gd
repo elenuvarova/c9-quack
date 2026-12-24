@@ -1,8 +1,9 @@
 extends GdUnitTestSuite
 ## Loads and saves the persistent score table without stopping the booth on I/O errors.
 
-const PATH := "user://test_scores.json"
-const TEMP_PATH := PATH + ".tmp"
+## Named after this process, so two runs sharing user:// do not meet.
+var PATH := "user://test_scores_%d.json" % OS.get_process_id()
+var TEMP_PATH := PATH + ".tmp"
 
 
 func before_test() -> void:
@@ -42,7 +43,7 @@ func test_submit_persists_and_a_new_instance_loads_the_table() -> void:
 
 func test_unwritable_path_keeps_the_table_in_memory() -> void:
 	var scores := Scores.new()
-	scores.path = "user://missing-scores-directory/scores.json"
+	scores.path = "user://missing-scores-directory-test/scores.json"
 	scores.load_table()
 	scores.submit("ABC", 10)
 	assert_array(scores.table.top(1).map(func(row: Dictionary) -> int: return row["score"])).is_equal([10])
@@ -159,7 +160,13 @@ func test_an_emptied_or_damaged_file_falls_back_to_the_save_before() -> void:
 		before_test()
 
 
-func test_a_locked_file_is_not_overwritten() -> void:
+## Root (a Linux container) opens a file whatever its permissions say.
+static func _root() -> bool:
+	var out: Array = []
+	return OS.get_name() != "Windows" and OS.execute("id", ["-u"], out) == 0 and str(out[0]).strip_edges() == "0"
+
+
+func test_a_locked_file_is_not_overwritten(do_skip := _root(), skip_reason := "runs as root, which can read a locked file") -> void:
 	if OS.get_name() == "Windows":
 		return # no unix permissions there
 	_saved(["ABC", "DEF"])
@@ -175,3 +182,105 @@ func test_a_locked_file_is_not_overwritten() -> void:
 func test_a_reset_is_not_undone_by_the_copies() -> void:
 	_saved(["ABC", "DEF"]).reset()
 	assert_array(_names()).is_empty()
+
+
+## A nearly full disk: the write is cut short and no error is reported.
+class FullDisk:
+	extends Scores
+
+	func _write(to: String, text: String) -> Error:
+		return super(to, text.left(text.length() / 2))
+
+
+func _full_disk() -> Scores:
+	var scores := FullDisk.new()
+	scores.path = PATH
+	scores.load_table()
+	return scores
+
+
+func _put(to: String, text: String) -> void:
+	var file := FileAccess.open(to, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+
+
+func test_a_write_cut_short_keeps_the_old_file() -> void:
+	_saved(["ABC", "DEF"])
+	var good := FileAccess.get_file_as_string(PATH)
+	var before := FileAccess.get_file_as_string(PATH + ".bak")
+	var scores := _full_disk()
+	scores.submit("NEW", 50)
+	scores.submit("NEX", 51)
+	assert_str(FileAccess.get_file_as_string(PATH)).is_equal(good)
+	assert_str(FileAccess.get_file_as_string(PATH + ".bak")).is_equal(before)
+	assert_bool(FileAccess.file_exists(TEMP_PATH)).is_false()
+	# The booth still shows them until it closes.
+	assert_int(scores.table.top(10).size()).is_equal(4)
+
+
+func test_a_damaged_file_never_replaces_the_good_copy_before_it() -> void:
+	var scores := _saved(["ABC", "DEF"])
+	var before := FileAccess.get_file_as_string(PATH + ".bak")
+	_put(PATH, '{"entries":[')
+	scores.submit("NEW", 50)
+	assert_str(FileAccess.get_file_as_string(PATH + ".bak")).is_equal(before)
+	assert_array(_names()).is_equal(["NEW", "DEF", "ABC"])
+
+
+## The rename failed: the old table is still in place and the new one is in .tmp.
+func _left_in_temp(change: Callable) -> void:
+	var scores := _saved(["ABC"])
+	var old := FileAccess.get_file_as_string(PATH)
+	change.call(scores)
+	var new := FileAccess.get_file_as_string(PATH)
+	_put(TEMP_PATH, new)
+	_put(PATH, old)
+
+
+func test_a_newer_table_left_in_temp_is_not_lost() -> void:
+	_left_in_temp(func(s: Scores) -> void: s.submit("DEF", 99))
+	assert_array(_names()).is_equal(["DEF", "ABC"])
+
+
+func test_a_reset_left_in_temp_is_not_undone() -> void:
+	_left_in_temp(func(s: Scores) -> void: s.reset())
+	assert_array(_names()).is_empty()
+
+
+func test_an_old_leftover_temp_does_not_win() -> void:
+	var scores := _saved(["ABC"])
+	var old := FileAccess.get_file_as_string(PATH)
+	scores.submit("DEF", 99)
+	_put(TEMP_PATH, old)
+	assert_array(_names()).is_equal(["DEF", "ABC"])
+	scores.reset()
+	_put(TEMP_PATH, old)
+	assert_array(_names()).is_empty()
+
+
+func _opened() -> Scores:
+	var scores := Scores.new()
+	scores.path = PATH
+	scores.load_table()
+	return scores
+
+
+func test_two_copies_of_the_game_keep_each_others_scores() -> void:
+	var first := _opened()
+	var second := _opened()
+	var shown := second.table # the screens keep hold of this object
+	first.submit("ABC", 10)
+	assert_int(second.submit("DEF", 20)).is_equal(1)
+	assert_int(first.submit("GHI", 15)).is_equal(2)
+	assert_array(_names()).is_equal(["DEF", "GHI", "ABC"])
+	assert_bool(is_same(second.table, shown)).is_true()
+
+
+func test_a_reset_in_one_copy_is_not_undone_by_the_other() -> void:
+	var first := _opened()
+	first.submit("ABC", 10)
+	var second := _opened()
+	second.reset()
+	first.submit("DEF", 20)
+	assert_array(_names()).is_equal(["DEF"])
