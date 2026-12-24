@@ -40,7 +40,7 @@ Everything in this section, except the ConSumo skeleton and the already agreed "
 | Weight gauge | **Build bar** | When full: "BUILD PASSED", the duck gets fatter, the bar starts from zero |
 | Pounds | **Bugs fixed** | Small moth 1, medium 2, large 4 |
 
-**Changed 9 Dec:** bugs and features now act on touch, as in ConSumo; the quack only knocks bugs down (combo), see `docs/design.md`. The original text follows.
+**Changed 9 Dec:** bugs and features now act on touch, as in ConSumo; the quack only knocks bugs down (combo), see `docs/design.md`. Since 23 Dec a combo takes 2 bugs, not 3. The original text follows.
 
 **What "QUACK" does.** The moth flies, the duck walks on the ground. A quack knocks everything airborne within the wave radius down onto the code: the moth lies on its back for 2.5 s and kicks its legs, then flies away. The duck walks up and eats it. A short press gives a 22 px wave, holding for up to 1 s gives up to 64 px. While the duck inflates, it stands still. If you hold for another 0.6 s, you get a pathetic squeak at 22 px.
 

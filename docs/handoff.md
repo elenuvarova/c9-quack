@@ -1,5 +1,7 @@
 # Handoff: 8 Dec 2026, from Claude (Air in Rider) to Junie
 
+> **Note, 24 Dec 2026: this is a historical handoff.** The text up to the first later dated section describes the project as it stood on 8 Dec (branch state, dates, "not done yet") and is kept as written. For the current state read the dated sections at the end of this file, the latest report `docs/qa-2026-12-23.md`, the rules in `docs/design.md` and `git log`.
+
 Branch `proto/greybox` started with 13 commits at the original handoff. Nothing is merged into `main`; the branch is pushed to GitHub (9 Dec). The bug-look work had **86/86 green**; after the duck sketch slot, **88/88**; after T8, the full `tools/test.sh` suite gives **99/99 green**.
 
 The approved plan is `docs/plan.md` (Elena approved it on 8 Dec). The game rules are `docs/design.md`. Your working rules are `.junie/guidelines.md`.

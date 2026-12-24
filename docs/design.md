@@ -22,8 +22,8 @@ Eating works as in ConSumo: by touch. What Quack adds: the quack button (an opti
 | Fresh food | **Bugs**, three sizes | Flies over the code. Eaten on touch; look does not affect the rules |
 | Rotten food | **Butterfly ("it's not a bug, it's a feature")** | Also flies. Touching one costs 3 build points; on an empty bar, a life ("BUILD FAILED") |
 | Puffer fish | **Mouse cursor** | Crawls across the code. Sharp: the duck pops and loses a life |
-| Other wrestlers | **"Got a minute?" notification** | Bumps the duck away for half a second and cancels a charging quack; a button held or pressed during the push starts a fresh charge when it ends |
-| Weight gauge | **Build bar** | Full: "BUILD PASSED", the duck gets bigger, the bar starts over |
+| Other wrestlers | **"Got a minute?" notification** (the bubble reads "Got a min?") | Bumps the duck away for half a second and cancels a charging quack; a button held or pressed during the push starts a fresh charge when it ends |
+| Weight gauge | **Build bar** | Full: "BUILD PASSED", the duck gets bigger, the bar starts over and keeps any surplus points |
 | Pounds | **Bugs fixed** | Small bug 1, medium 2, large 4 |
 
 ## The quack
@@ -40,11 +40,11 @@ Until 9 Dec bugs could only be eaten after a quack knocked them down. A tester s
 
 ## Growth and difficulty
 
-Level goal: 12 points, +4 per level. Four duck sizes (radius 7.5, 11, 14.5, 18 px, matching the drawn body; the sprite is centred on the hitbox); after the fourth, levels keep rising without growth of either. New things arrive one at a time, which replaces a tutorial.
+Level goal: 12 points, +4 per level. Four duck sizes (radius 7.5, 11, 14.5, 18 px, matching the drawn body; the sprite is centred on the hitbox); after the fourth size the duck stops growing, while levels and their goals keep rising. New things arrive one at a time, which replaces a tutorial.
 
 | Level | What flies | Share, % |
 |---|---|---|
-| 1 | bugs only (first 8 s are beetles; the first one flies over the duck) | 100 |
+| 1 | bugs only (the first 8 s are slow beetles with no large ones; the first one flies over the duck) | 100 |
 | 2 | + butterfly | 75 / 25 |
 | 3 | + cursor | 60 / 25 / 15 |
 | 4 | + notification | 50 / 25 / 15 / 10 |
@@ -52,34 +52,36 @@ Level goal: 12 points, +4 per level. Four duck sizes (radius 7.5, 11, 14.5, 18 p
 
 ## Lives and run length
 
-Three lives. After a loss the duck reappears in the centre and is safe for 1.5 s. Difficulty is tuned so a typical run lasts 60–90 s. Run cap 1:30 by default (the operator menu offers 1:00–2:30): "18:00, workday over", the run ends and is scored. A good player meets every hazard before it: level 4 comes at about 50 s. 20 s without any input also ends the run (the player walked away).
+Three lives. After a loss the duck reappears in the centre and for 1.5 s neither a butterfly nor a cursor can hurt it (a notification can still push it). The aim is a typical run of 60–90 s; only scripted and simulated players have been measured so far (`docs/qa-2026-12-23.md`). Run cap 1:30 by default (the operator menu offers 1:00–2:30): "18:00, workday over", the run ends and is scored. A player meets every hazard at level 4; in simulation the skilled player got there at about 38 s and the novice at about 54 s (23 Dec, before the combo change). 20 s without any input also ends the run (the player walked away).
 
 ## Fairness
 
 - A cursor is marked at the screen edge 0.6 s before it enters.
-- Hazard hitboxes are 80 % of the sprite; food hitboxes 120 %. Food is caught by the whole drawn duck; hazards must reach a smaller core (radius 7, 9, 12, 15 px), so grazing the edge of the duck does not hurt.
+- Hazards count at 80 % of their radius in `Tuning`, food at 120 %. Food is caught by the whole drawn duck; hazards must reach a smaller core (radius 7, 9, 12, 15 px), so grazing the edge of the duck does not hurt.
 - Every sound has a visual twin (the booth is loud).
-- No more than three flashes per second (WCAG 2.3.1).
+- No more than three flashes per second (WCAG 2.3.1). Bright quack rings come at most every 0.36 s; the 22 Dec check measured one borderline second under full-speed mashing and accepted it (`docs/qa-2026-12-22.md`).
 - Operator option: toggle-hold for players who cannot hold a button.
 
 ## Screens
 
 ```
- ♥♥♥      [█████░░░░░] BUILD        BUGS FIXED 37
+ duck×3  09:00   BUILD [█████░░░░░] L1        37 FIXED
  ─────────────────────────────────────────────────
    ▬▬▬ ▬▬▬▬▬   ▬▬          bug→       "Got a
-     ▬▬▬▬ ▬▬▬▬▬▬     ( quack )           minute?"→
+     ▬▬▬▬ ▬▬▬▬▬▬     ( quack )           min?"→
    ▬▬ ▬▬▬    butterfly→  duck   x_x bug
      ▬▬▬▬▬▬ ▬▬                       ↖cursor
 ```
 
-HUD strip 12 px at the top, like ConSumo: lives left, build bar centre, score right. Play field 320×168.
+HUD strip 12 px at the top, like ConSumo: lives (small ducks) left, a workday clock (09:00 to 18:00 over the run cap), build bar with the level in the centre, score right. Play field 320×168.
 
-Flow: attract (7 s title over a bot's run, 8 s of the bot charging big quacks on its own with a caption of what it does, 5 s of today's leaderboard) → play → logbook page with the eaten bugs taped in (a nod to the first "bug" of 1947, which was a moth; our own words and drawing) → three-letter name with arrows (only if top 10) → top 10 → attract. The result and the board last 6 s each and the button skips them. The name screen saves the letters shown after 15 quiet seconds (60 s at most), with "auto-save in N" for the last 5 s. A run nobody plays ends after 20 s.
+Flow: attract (7 s title over a bot's run, 8 s of the bot charging big quacks on its own with a caption of what it does, 5 s of today's leaderboard) → play → logbook page with the eaten bugs taped in (a nod to the first "bug" of 1947, which was a moth; our own words and drawing) → three-letter name with arrows (only if the score makes today's top ten) → today's top ten → attract. The leaderboard part of attract is skipped when there are no scores today or the board has its own window on a second monitor. The logbook shows up to 30 stickers, then "+N more". The top-ten screen adds the player's own score when it did not make the ten, and the all-time best.
+
+The result and the board last 6 s each and the button skips them; a new screen takes the button only after it has been let go for 0.5 s, and the result not during its first second. The name screen is headed NEW HIGH SCORE for the best of the day and "#N TODAY" otherwise; it saves the letters shown after 15 quiet seconds (60 s at most), with "auto-save in N" for the last 5 s. Rude three-letter names are saved as QCK. A run nobody plays ends after 20 s and goes straight back to attract.
 
 ## Humour
 
-Deadpan face. The duck inflates while you hold. When popped it shows its hurt pose and the word POP!. "THAT WAS A FEATURE" stamp. The squeak is a generated sound. After the opening beetles, some bugs are programmer jokes: a red squiggle, `NULL`, or a missing semicolon.
+Deadpan face. The duck inflates while you hold. When a cursor pops it, it shows its hurt pose and the word POP!. A butterfly brings "THAT WAS A FEATURE" and "BUILD -3" (less if the bar holds less), or "BUILD FAILED" on an empty bar. The squeak is a generated sound. After the opening beetles, some bugs are programmer jokes: a red squiggle, `NULL`, or a missing semicolon.
 
 ## Not ours, not used
 
