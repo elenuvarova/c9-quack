@@ -92,7 +92,8 @@ def candidates(take, events):
     elif take == "09-swarm":
         for q, _ in big:
             for c, _ in combos3:
-                if 60 <= c - q <= 130:
+                # A grown duck: the wall of 36 runs starts at the same moment.
+                if 60 <= c - q <= 130 and level_at(events, q) >= 5:
                     yield q, {"quack": 160, "combo": 160 + c - q}
     elif take == "10-big":
         for q, _ in big:
