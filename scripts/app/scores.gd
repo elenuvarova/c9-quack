@@ -83,27 +83,36 @@ func today_start() -> int:
 	return _today
 
 
+## A nearly full disk can cut a write short and still report no error, so the
+## copy is read back before it replaces anything.
 func _save() -> void:
+	var json := table.to_json()
 	var temp_path := path + ".tmp"
-	var file := FileAccess.open(temp_path, FileAccess.WRITE)
-	if file == null:
-		push_warning("score table not writable: %s" % path)
-		return
-	file.store_string(table.to_json())
-	file.flush()
-	var write_error := file.get_error()
-	file.close()
-	if write_error != OK:
+	if _write(temp_path, json) != OK or _read(temp_path) != json:
 		push_warning("score table write failed: %s" % path)
 		_remove_temp(temp_path)
 		return
 	# Windows deletes the old file before moving the new one in, so the last
-	# save is kept as .bak: at every moment one whole copy is on the disk.
+	# save is kept as .bak: at every moment one whole copy is on the disk. A
+	# damaged file must not replace that copy.
 	if FileAccess.file_exists(path):
-		_rename(path, path + ".bak")
+		var old := _read(path)
+		if old == LOCKED or ScoreTable.is_table(old):
+			_rename(path, path + ".bak")
 	var error := _rename(temp_path, path)
 	if error != OK:
 		push_warning("score table replace failed, kept as %s" % temp_path)
+
+
+func _write(to: String, text: String) -> Error:
+	var file := FileAccess.open(to, FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	file.store_string(text)
+	file.flush()
+	var error := file.get_error()
+	file.close()
+	return error
 
 
 func _remove_temp(temp_path: String) -> void:

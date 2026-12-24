@@ -182,3 +182,47 @@ func test_a_locked_file_is_not_overwritten(do_skip := _root(), skip_reason := "r
 func test_a_reset_is_not_undone_by_the_copies() -> void:
 	_saved(["ABC", "DEF"]).reset()
 	assert_array(_names()).is_empty()
+
+
+## A nearly full disk: the write is cut short and no error is reported.
+class FullDisk:
+	extends Scores
+
+	func _write(to: String, text: String) -> Error:
+		return super(to, text.left(text.length() / 2))
+
+
+func _full_disk() -> Scores:
+	var scores := FullDisk.new()
+	scores.path = PATH
+	scores.load_table()
+	return scores
+
+
+func _put(to: String, text: String) -> void:
+	var file := FileAccess.open(to, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+
+
+func test_a_write_cut_short_keeps_the_old_file() -> void:
+	_saved(["ABC", "DEF"])
+	var good := FileAccess.get_file_as_string(PATH)
+	var before := FileAccess.get_file_as_string(PATH + ".bak")
+	var scores := _full_disk()
+	scores.submit("NEW", 50)
+	scores.submit("NEX", 51)
+	assert_str(FileAccess.get_file_as_string(PATH)).is_equal(good)
+	assert_str(FileAccess.get_file_as_string(PATH + ".bak")).is_equal(before)
+	assert_bool(FileAccess.file_exists(TEMP_PATH)).is_false()
+	# The booth still shows them until it closes.
+	assert_int(scores.table.top(10).size()).is_equal(4)
+
+
+func test_a_damaged_file_never_replaces_the_good_copy_before_it() -> void:
+	var scores := _saved(["ABC", "DEF"])
+	var before := FileAccess.get_file_as_string(PATH + ".bak")
+	_put(PATH, '{"entries":[')
+	scores.submit("NEW", 50)
+	assert_str(FileAccess.get_file_as_string(PATH + ".bak")).is_equal(before)
+	assert_array(_names()).is_equal(["NEW", "DEF", "ABC"])
