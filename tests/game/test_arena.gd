@@ -314,6 +314,19 @@ func test_a_lost_life_says_why_where_the_duck_was_hit() -> void:
 		assert_array(_words(arena)).is_empty()
 
 
+## Score words let the duck show through; why a life was lost stays readable,
+## and nothing can hurt the duck while it says so.
+func test_the_duck_dims_score_words_but_not_why_a_life_was_lost() -> void:
+	for pair: Array in [["+1", 0.35], ["CURSOR! -1 LIFE", 1.0], ["BUILD FAILED -1 LIFE", 1.0]]:
+		var arena := _arena()
+		arena.run.spawning = false
+		arena._popup(Vector2(160, 60), pair[0])
+		var word: Dictionary = arena.qa_popups()[0]
+		assert_float(word["alpha"]).is_equal_approx(1.0, 0.001)
+		arena.run.duck_pos = Vector2(word["x"], word["y"])
+		assert_float(arena.qa_popups()[0]["alpha"]).override_failure_message(pair[0]).is_equal_approx(pair[1], 0.001)
+
+
 func test_the_hud_calls_the_points_a_score() -> void:
 	# Points, not bugs: the result screen tells the two apart.
 	assert_str(Hud.score_text(114)).is_equal("SCORE 114")

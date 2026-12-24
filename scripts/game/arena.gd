@@ -321,7 +321,7 @@ func _popup_y(p: Dictionary) -> float:
 func qa_popups() -> Array:
 	var out := []
 	for p in _popups:
-		out.append({text = p["text"], x = p["pos"].x, y = _popup_y(p), w = p["w"]})
+		out.append({text = p["text"], x = p["pos"].x, y = _popup_y(p), w = p["w"], alpha = _popup_alpha(p)})
 	return out
 
 
@@ -824,12 +824,17 @@ func _draw_popup(p: Dictionary) -> void:
 	var color := Style.DANGER if bad else (Style.GOOD if text.begins_with("+") else Style.WHITE)
 	if text == "squeak..":
 		color = Style.MUTED
+	_draw_word(text, at, 16, color, popup_scale(p["age"]), _popup_alpha(p), Style.BODY)
+
+
+func _popup_alpha(p: Dictionary) -> float:
 	var alpha := 1.0 - pow(p["age"] / float(p["life"]), 4.0)
-	# The duck walked under the word: let the duck show through.
 	var w: float = p["w"]
-	if duck_box().intersects(Rect2(at.x - w * 0.5, at.y - POPUP_INK * 0.5, w, POPUP_INK)):
+	# The duck walked under the word: let the duck show through. Why a life was
+	# lost stays readable: nothing can hurt the duck for that moment.
+	if not p["text"].ends_with("-1 LIFE") and duck_box().intersects(Rect2(p["pos"].x - w * 0.5, _popup_y(p) - POPUP_INK * 0.5, w, POPUP_INK)):
 		alpha *= 0.35
-	_draw_word(text, at, 16, color, popup_scale(p["age"]), alpha, Style.BODY)
+	return alpha
 
 
 ## A word grows in and stops at its own size: stacked words are only a line
