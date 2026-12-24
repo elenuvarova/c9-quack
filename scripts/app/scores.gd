@@ -44,6 +44,13 @@ func _newest(files: Array) -> ScoreTable:
 	return best
 
 
+## Another copy of the game may have saved since this one read the file. The
+## table object stays the same one: the screens hold on to it.
+func _take_newer_from_disk() -> void:
+	var disk := _newest([path, path + ".tmp"])
+	if disk != null and disk.revision > table.revision:
+		table.copy_from(disk)
+
 
 const LOCKED := "locked"
 
@@ -78,6 +85,7 @@ func _rename(from: String, to: String) -> Error:
 
 
 func submit(name: String, score: int) -> int:
+	_take_newer_from_disk()
 	var place := table.submit(name, score, int(Time.get_unix_time_from_system()), today_start())
 	_save()
 	changed.emit()
@@ -85,6 +93,7 @@ func submit(name: String, score: int) -> int:
 
 
 func reset() -> void:
+	_take_newer_from_disk()
 	table.clear()
 	_save()
 	changed.emit()

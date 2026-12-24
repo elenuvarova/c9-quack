@@ -257,3 +257,30 @@ func test_an_old_leftover_temp_does_not_win() -> void:
 	scores.reset()
 	_put(TEMP_PATH, old)
 	assert_array(_names()).is_empty()
+
+
+func _opened() -> Scores:
+	var scores := Scores.new()
+	scores.path = PATH
+	scores.load_table()
+	return scores
+
+
+func test_two_copies_of_the_game_keep_each_others_scores() -> void:
+	var first := _opened()
+	var second := _opened()
+	var shown := second.table # the screens keep hold of this object
+	first.submit("ABC", 10)
+	assert_int(second.submit("DEF", 20)).is_equal(1)
+	assert_int(first.submit("GHI", 15)).is_equal(2)
+	assert_array(_names()).is_equal(["DEF", "GHI", "ABC"])
+	assert_bool(is_same(second.table, shown)).is_true()
+
+
+func test_a_reset_in_one_copy_is_not_undone_by_the_other() -> void:
+	var first := _opened()
+	first.submit("ABC", 10)
+	var second := _opened()
+	second.reset()
+	first.submit("DEF", 20)
+	assert_array(_names()).is_equal(["DEF"])

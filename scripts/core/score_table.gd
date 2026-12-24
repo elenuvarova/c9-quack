@@ -72,6 +72,12 @@ func clear() -> void:
 	_entries.clear()
 
 
+## Takes over another table's scores, keeping this object.
+func copy_from(other: ScoreTable) -> void:
+	_entries = other._entries.duplicate(true)
+	revision = other.revision
+
+
 ## With `since_unix` (the start of today) only that one day counts: a score from
 ## a clock that was ahead must not stay on today's board for ever.
 static func _counts(entry: Dictionary, since_unix: int) -> bool:
