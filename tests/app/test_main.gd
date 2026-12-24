@@ -7,6 +7,7 @@ const SCORES_PATH := "user://test_main_scores.json"
 const BOOTH_PATH := "user://test_main_booth.cfg"
 
 var _quack := false
+var _move := Vector2.ZERO
 
 
 func _main(initial_pressed := false) -> Main:
@@ -15,7 +16,8 @@ func _main(initial_pressed := false) -> Main:
 	m.booth_path = BOOTH_PATH
 	m.scores_path = SCORES_PATH # never the booth's real table
 	_quack = initial_pressed
-	m.input_source = func() -> Dictionary: return {"move": Vector2.ZERO, "quack": _quack}
+	_move = Vector2.ZERO
+	m.input_source = func() -> Dictionary: return {"move": _move, "quack": _quack}
 	add_child(m)
 	m._process(DT)
 	return m
@@ -618,6 +620,26 @@ func test_the_name_screen_and_the_board_know_the_place_and_the_score() -> void:
 	flow.tick(6.1, {"move": Vector2.ZERO, "quack": false})
 	assert_int(flow.screen).is_equal(BoothFlow.Screen.BOARD)
 	assert_int((m.get("_view") as Leaderboard).own_score).is_equal(34)
+func test_a_direction_held_from_the_run_does_not_change_the_letters() -> void:
+	var m := _main()
+	_tap(m)
+	_move = Vector2.UP
+	m._process(DT)
+	m.arena.run_finished.emit(50, &"no_lives")
+	for i in int(7.0 / DT): # the result times out with the stick still held
+		m._process(DT)
+	var flow := _flow(m)
+	assert_int(flow.screen).is_equal(BoothFlow.Screen.NAME)
+	for i in 60:
+		m._process(DT)
+	assert_str(flow.picker.name()).is_equal("AAA")
+	_move = Vector2.ZERO
+	m._process(DT)
+	_move = Vector2.UP
+	m._process(DT)
+	assert_str(flow.picker.name()).is_equal("BAA")
+
+
 func test_the_title_follows_the_quack_button_setting() -> void:
 	var m := _main()
 	assert_bool((m.get("_view") as Attract).toggle_hold).is_false()

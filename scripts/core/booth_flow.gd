@@ -29,6 +29,8 @@ var _idle_time := 0.0
 ## The direction last seen on the name screen, rounded so a worn stick that
 ## trembles does not look like a player.
 var _name_dir := Vector2i.ZERO
+## The direction on the last tick, so a new name screen knows what is held.
+var _move := Vector2.ZERO
 var _was_pressed := true
 ## Seconds the button has been let go on this screen, and whether the screen
 ## takes it yet (press_rest, plus result_lock on the result).
@@ -46,6 +48,7 @@ func tick(dt: float, input: Dictionary) -> void:
 	var delta := maxf(dt, 0.0)
 	screen_time += delta
 	var move: Vector2 = input.get("move", Vector2.ZERO)
+	_move = move
 	var pressed := bool(input.get("quack", false))
 	var just_pressed := pressed and not _was_pressed
 	_was_pressed = pressed
@@ -168,4 +171,5 @@ func _show(next: Screen) -> void:
 	_armed = false
 	if next == Screen.NAME:
 		picker = NamePicker.new()
+		picker.ignore_held(_move)
 	screen_changed.emit(screen)
