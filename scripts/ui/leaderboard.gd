@@ -55,7 +55,7 @@ static func paint(ci: CanvasItem, table: ScoreTable, today_start: int, last_rank
 	ScreenKit.backdrop(ci, backdrop)
 	var box := Rect2(40, 6, 240, 168)
 	ScreenKit.panel(ci, box, "git log --today")
-	ScreenKit.title(ci, "TODAY’S FIXES", 30, 8, Style.QUACK)
+	ScreenKit.title(ci, "TODAY’S BEST", 30, 8, Style.QUACK)
 	if table == null:
 		return
 	var rows := table.top(10, today_start)
@@ -86,7 +86,7 @@ static func paint(ci: CanvasItem, table: ScoreTable, today_start: int, last_rank
 		&"prompt":
 			ScreenKit.prompt(ci, "PRESS", "TO START" if footer == Footer.PROMPT else "TO PLAY", 167)
 		&"score":
-			ScreenKit.text(ci, "now playing: %d FIXED" % live_score, Vector2(0, 167), 16, Style.DUCK, ScreenKit.W)
+			ScreenKit.text(ci, "now playing: SCORE %d" % live_score, Vector2(0, 167), 16, Style.DUCK, ScreenKit.W)
 
 
 ## What goes under the table: &"prompt", &"score" or &"" (nothing). The
