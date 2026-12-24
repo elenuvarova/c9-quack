@@ -560,3 +560,29 @@ func test_the_last_life_lost_as_the_day_ends_counts_as_the_life() -> void:
 	_add(r, DrifterState.Kind.CURSOR, r.duck_pos)
 	r.step(DT, Vector2.ZERO, false)
 	assert_array(seen).is_equal(["life", "no_lives"])
+
+
+## Growing must not be what hurts: the new rim of a bigger duck does nothing for
+## a moment, the body the player already had still does.
+func test_growing_into_a_hazard_leaves_a_moment_to_step_away() -> void:
+	var r := _run()
+	r.gauge.add(11)
+	var reach_before := r.duck_hurt_radius() + 6.0 * r.tuning.hazard_hit_scale
+	_add(r, DrifterState.Kind.BUG, r.duck_pos)
+	_add(r, DrifterState.Kind.CURSOR, r.duck_pos + Vector2(reach_before + 1.0, 0))
+	r.step(DT, Vector2.ZERO, false)
+	assert_int(r.level()).is_equal(2)
+	assert_int(r.lives).is_equal(r.tuning.lives)
+	_wait(r, 0.2)
+	assert_int(r.lives).is_equal(r.tuning.lives)
+	_wait(r, 0.2)
+	assert_int(r.lives).is_equal(r.tuning.lives - 1)
+
+
+func test_growing_does_not_protect_the_body_the_duck_already_had() -> void:
+	var r := _run()
+	r.gauge.add(11)
+	_add(r, DrifterState.Kind.BUG, r.duck_pos)
+	_add(r, DrifterState.Kind.CURSOR, r.duck_pos)
+	r.step(DT, Vector2.ZERO, false)
+	assert_int(r.lives).is_equal(r.tuning.lives - 1)

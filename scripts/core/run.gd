@@ -18,6 +18,9 @@ signal finished(score: int, cause: StringName)
 
 ## Drawn duck height over width (57 / 46 sprite pixels), for the field edges.
 const DUCK_TALL := 1.25
+## Seconds after growing in which hazards still have to reach the smaller core,
+## so that growing next to one is not what hurts.
+const GROWTH_EASE := 0.3
 
 var tuning: Tuning
 var gauge: BuildGauge
@@ -39,6 +42,7 @@ var grace_left := 0.0
 ## Seconds left being pushed by a notification.
 var bump_left := 0.0
 
+var _grown_left := 0.0
 var _bump_vel := Vector2.ZERO
 var _was_held := false
 ## A press that came while a notification was pushing the duck (or was held
@@ -78,6 +82,7 @@ func step(dt: float, move: Vector2, quack_held: bool) -> void:
 		return
 	elapsed += dt
 	grace_left = maxf(grace_left - dt, 0.0)
+	_grown_left = maxf(_grown_left - dt, 0.0)
 	_track_idle(dt, move, quack_held)
 	_handle_quack(dt, quack_held)
 	_move_duck(dt, move)
@@ -165,7 +170,10 @@ func _touches(d: DrifterState, scale: float) -> bool:
 
 
 func _hurts(d: DrifterState) -> bool:
-	return duck_pos.distance_to(d.pos) <= duck_hurt_radius() + d.radius * tuning.hazard_hit_scale
+	var core: float = duck_hurt_radius()
+	if _grown_left > 0.0:
+		core = tuning.duck_hurt_radius[duck_size - 1]
+	return duck_pos.distance_to(d.pos) <= core + d.radius * tuning.hazard_hit_scale
 
 
 func _collide() -> void:
@@ -195,7 +203,10 @@ func _eat_bug(d: DrifterState) -> void:
 	bug_eaten.emit(d)
 	_count_for_combo(d)
 	if gauge.add(d.value) == BuildGauge.Outcome.LEVEL_UP:
+		var size_before := duck_size
 		duck_size = mini(gauge.level - 1, tuning.duck_radius.size() - 1)
+		if duck_size > size_before:
+			_grown_left = GROWTH_EASE
 		_clamp_duck()
 		level_up.emit(gauge.level)
 
