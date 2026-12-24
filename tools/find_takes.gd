@@ -6,8 +6,11 @@ extends SceneTree
 ##
 ## Usage: godot --headless --path . -s res://tools/find_takes.gd -- [seeds=200] [first=1]
 ## Output: one line per event, `seed frame event detail`, then a summary per seed.
+## In the last seconds of a day every change of the score is an event too, so a
+## booth take can be chosen by when it passes another run (tools/pick_takes.py).
 
 const DT := 1.0 / 60.0
+const SCORE_FROM := 60 * 80
 
 var run_aborted := false
 var _done := false
@@ -75,8 +78,12 @@ func _play(seed_value: int, tuning: Tuning) -> String:
 	run.finished.connect(func(score: int, cause: StringName) -> void:
 		stats["cause"] = cause
 		log.call("finished", "%s score=%d" % [cause, score]))
+	var seen := -1
 	while not run.is_over and frame[0] < 60 * 200:
 		arena._physics_process(DT)
+		if frame[0] >= SCORE_FROM and run.score != seen:
+			seen = run.score
+			log.call("score", str(seen))
 		frame[0] += 1
 	var line := "%d\t%d\t%d\t%d\t%s\t%d\t%d\t%d\t%d" % [seed_value, run.score, run.level(), frame[0], stats["cause"], stats["combos"], stats["features"], stats["pops"], stats["big"]]
 	arena.free()
