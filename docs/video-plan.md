@@ -165,7 +165,7 @@ The takes (`footage-v4/`; the numbers after the length are frames into the take,
 | 20-booth | 105 | 4895 | 1180 | best 146 |
 | 21-wall | 9 | 3106 | 480 |  |
 
-Filmed at `6d3c18d`; 05-pop and 07-buildfail again at `fc48d3b`, which only keeps the words of a lost life readable. **Facts on screen at `fc48d3b`:** 195 commits, merges included; 393 of 393 tests; 5397 lines in `scripts/`; 38 sounds and sprites; the 1000-run soak at `6d3c18d`.
+Filmed at `6d3c18d`; 05-pop and 07-buildfail again at `fc48d3b`, which only keeps the words of a lost life readable. **Facts on screen at `fc48d3b`:** 195 commits, merges included; 393 of 393 tests; 5397 lines in `scripts/`; 38 sounds and sprites; the 1000-run soak clean.
 
 ## Cut v2.0 (23 Dec 2026)
 

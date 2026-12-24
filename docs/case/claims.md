@@ -15,7 +15,7 @@ The 24 Dec check used only `git`, `grep` and reading: no test, soak, browser or 
 | E5 | `git log --grep="Co-authored-by: Junie" --oneline`: 9 commits on 8 Dec, 10:35 to 12:05 (`069a98c` … `b213afc`) |
 | E6 | `assets/ASSETS.md`: every sprite and sound, its tool and job, Elena's approval of PixelLab sprites as final (8 Dec) |
 | E7 | `git grep -h '^func test_' HEAD -- tests \| wc -l`: 393 at `fc48d3b`. Recorded run of `tools/test.sh`: 393 of 393 on 24 Dec, on Elena's Mac (`docs/qa-2026-12-24.md`); 321 of 321 on 23 Dec (`docs/qa-2026-12-23.md`). Earlier: 304 of 304 on Mac and Windows (`docs/qa-2026-12-22.md`) |
-| E8 | `tools/soak.sh 1000`, recorded `RESULT clean after 1000 runs` on 24 Dec at `6d3c18d` (`docs/qa-2026-12-24.md`) and on 23 Dec at `4ee1c6e`; 3000 runs clean on 22 Dec (`docs/qa-2026-12-22.md`) |
+| E8 | `tools/soak.sh 1000`, recorded `RESULT clean after 1000 runs` on 24 Dec at `fc48d3b` (`docs/qa-2026-12-24.md`) and on 23 Dec at `4ee1c6e`; 3000 runs clean on 22 Dec (`docs/qa-2026-12-22.md`) |
 | E9 | `docs/qa-2026-12-09.md` and `docs/qa-2026-12-23.md`: 13 window sizes (`tools/web_sizes.cjs`), flows in headless browsers |
 | E10 | `scripts/core/booth_config.gd`: `run_cap := 90.0`, `RUN_CAPS` 60 to 150 s |
 | E11 | `git show 9cd7b7c`: a tester's remark (9 Dec), bugs and features act on touch, the quack only knocks bugs down |
