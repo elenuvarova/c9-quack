@@ -887,6 +887,9 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 			if (t.identifier === stickTouch) releaseStick();
 			if (t.identifier === quackTouch) { quackTouch = null; qbtn.classList.remove("down"); key("quack", false); }
 		}
+		// Firefox does not count a tap whose events were stopped until the sound is asked for from
+		// inside it: without this a phone there stays silent until the second tap.
+		for (const c of audio) if (c.state === "suspended" && !document.hidden) c.resume();
 	}
 	pad.addEventListener("touchstart", onStart, { passive: false });
 	pad.addEventListener("touchmove", onMove, { passive: false });
