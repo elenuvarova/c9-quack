@@ -120,3 +120,19 @@ func test_a_new_effect_takes_a_free_player_before_cutting_one() -> void:
 	s.play(&"blip")
 	var long: AudioStreamPlayer = s.get("_players")[0]
 	assert_str(long.stream.resource_path).ends_with("build_failed.wav")
+
+
+func test_letting_go_stops_the_charge_sound() -> void:
+	var pair := _arena_with_sound()
+	var arena: Arena = pair[0]
+	var sound: Sound = pair[1]
+	var held := [true]
+	arena.input_source = func() -> Dictionary: return {"move": Vector2.ZERO, "quack": held[0]}
+	for i in 12:
+		arena._physics_process(DT)
+	var charge: AudioStreamPlayer = sound.get("_charge")
+	assert_bool(charge.playing).is_true()
+	held[0] = false
+	arena._physics_process(DT)
+	await _wait(0.3) # the fade is short; the file would run for another 0.5 s
+	assert_bool(charge.playing).is_false()

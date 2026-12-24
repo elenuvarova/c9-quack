@@ -16,10 +16,14 @@ const LOOP_END := 123.707
 ## 1.7 times full scale, so a limiter on the Master bus holds the peaks.
 const SFX_DB := -4.0
 const MUSIC_DB := -12.0
+## How long the charge sound takes to die away once the charge is over.
+const CHARGE_FADE := 0.06
 
 var _players: Array[AudioStreamPlayer] = []
 var _next := 0
 var _streams := {}
+var _charge: AudioStreamPlayer
+var _charge_fade := 0.0
 var _music: AudioStreamPlayer
 var _want_music := false
 ## Names actually played, newest last; tests read it.
@@ -56,10 +60,8 @@ var music_enabled := true:
 func _ready() -> void:
 	_limit_master()
 	for i in POOL:
-		var p := AudioStreamPlayer.new()
-		p.volume_db = SFX_DB
-		add_child(p)
-		_players.append(p)
+		_players.append(_effect_player())
+	_charge = _effect_player()
 	_music = AudioStreamPlayer.new()
 	_music.volume_db = MUSIC_DB
 	# The file does not loop by itself: if a hitch lets it run past the loop
@@ -68,6 +70,13 @@ func _ready() -> void:
 		if _want_music and music_enabled:
 			_music.play(LOOP_START))
 	add_child(_music)
+
+
+func _effect_player() -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.volume_db = SFX_DB
+	add_child(p)
+	return p
 
 
 ## Without it a big combo with music crackles on loud speakers. Effects do not
@@ -93,7 +102,9 @@ func play(sfx: StringName, pitch := 1.0, volume_db := 0.0) -> void:
 	var stream := _stream(sfx)
 	if stream == null or _players.is_empty():
 		return
-	var p := _free_player()
+	var p := _charge if sfx == &"charge" else _free_player()
+	if p == _charge:
+		_charge_fade = 0.0
 	p.stream = stream
 	p.pitch_scale = clampf(pitch, 0.5, 2.0)
 	p.volume_db = SFX_DB + volume_db
@@ -109,6 +120,12 @@ func _free_player() -> AudioStreamPlayer:
 			break
 	_next = (at + 1) % POOL
 	return _players[at]
+
+
+## The charge is over (let go, bumped or popped): its sound dies away at once.
+func stop_charge() -> void:
+	if _charge != null and _charge.playing and _charge_fade <= 0.0:
+		_charge_fade = CHARGE_FADE
 
 
 func music(on: bool) -> void:
@@ -132,7 +149,13 @@ func music_playing() -> bool:
 	return _music != null and _music.playing and not _music.stream_paused
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _charge_fade > 0.0:
+		_charge_fade -= delta
+		if _charge_fade <= 0.0:
+			_charge.stop()
+		else:
+			_charge.volume_db = SFX_DB + linear_to_db(_charge_fade / CHARGE_FADE)
 	if _music != null and _music.playing:
 		var pos := _music.get_playback_position()
 		if pos >= LOOP_END:
