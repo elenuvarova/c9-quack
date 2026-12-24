@@ -8,7 +8,7 @@ Every number below comes from the repository and is listed with its source in [c
 |---|---|
 | Working project (judge-accessible build) | <https://quack.ontwrpn.com> in any browser; macOS and Windows builds will be attached to the v1.0 GitHub Release |
 | Code repository (public, open-source licence) | <https://github.com/elenuvarova/c9-quack>, MIT, `.idea` and `.junie` committed |
-| Demo video (public, YouTube, under 3 min) | `~/Movies/Quack video/renders/quack-v2.0.mp4`, 1:42; upload text below |
+| Demo video (public, YouTube, under 3 min) | `~/Movies/Quack video/renders/quack-v2.1.mp4`, 1:42; upload text below |
 | Methodology write-up | Section "Methodology" below |
 | Tooling explanation | Section "JetBrains tools" below |
 | Bonus: Best AI-Powered Workflow Story | [AI_SHOWCASE.md](../AI_SHOWCASE.md) (direct link below) |
@@ -51,7 +51,7 @@ The booth brief asked for something a fan can understand in seconds and finish i
 
 Godot 4.7 and GDScript in **JetBrains Rider**, with **JetBrains Air** running Claude as the main agent and **Junie** taking whole tasks from the written plan.
 
-The whole game is one plain class, `Run.step(dt, move, quack_held)`, with no scene nodes. Scenes only draw its state. The same class is driven by the player, by 321 automated tests, by the attract-screen bot and by a soak harness that plays 1000 full booth cycles in a row and checks that nothing leaks.
+The rules are one plain class, `Run.step(dt, move, quack_held)`, with no scene nodes. Scenes only draw its state. The same class is driven by the player, by 321 automated tests, by the attract-screen bot and by a soak harness that plays 1000 full booth cycles in a row and checks that nothing leaks.
 
 Elena made every product decision: the ConSumo structure, the cast, pixel art over stickers, which sprites were final, the 90-second default. The agents wrote the code, the tests and the tools, and generated the art and sound with PixelLab from Higgsfield concepts. Every asset is listed with its source in `assets/ASSETS.md`. The full log of who did and decided what is `AI_SHOWCASE.md`.
 
@@ -123,7 +123,7 @@ Devpost asks for "a brief explanation of which JetBrains tools you used and what
 
 ```markdown
 - **JetBrains Rider**: the IDE for the whole project. Godot project and GDScript editing, running and debugging the game from the IDE, version control. The `.idea` folder is committed.
-- **JetBrains Air, with Claude as the agent, inside Rider**: the main builder. From a written, dated plan it wrote the game core test-first, the booth screens, the second-monitor leaderboard, the operator menu, the soak harness, the export and publishing scripts, and the web loading screen. It also generated and animated the pixel-art cast and the sound in PixelLab, which Elena reviewed and approved as final. `AI_SHOWCASE.md` logs every task, what was kept, what was rejected and who decided.
+- **JetBrains Air, with Claude as the agent, inside Rider**: the main builder. From a written, dated plan it wrote the game core test-first, the booth screens, the second-monitor leaderboard, the operator menu, the soak harness, the export and publishing scripts, and the web loading screen. It also generated and animated the pixel-art cast and the sound in PixelLab, which Elena reviewed and approved as final; the combo sound is computed by a script. `AI_SHOWCASE.md` logs every task, what was kept, what was rejected and who decided.
 - **Junie**: took the project over mid-way from a written handoff (`docs/handoff.md`, `.junie/guidelines.md`) and delivered the offline leaderboard and eight smaller tasks: nine commits co-authored by Junie, its plan in `.junie/plans/`.
 ```
 
@@ -147,42 +147,47 @@ Upload in this order. All are real frames from seeded runs of the shipped build,
 
 ## YouTube upload
 
-- **File:** `~/Movies/Quack video/renders/quack-v2.0.mp4` (1:42, 3840×2160, 60 fps, −14 LUFS).
+- **File:** `~/Movies/Quack video/renders/quack-v2.1.mp4` (1:42, 3840×2160, 60 fps, −14 LUFS).
 - **Visibility:** Public. Not "made for kids".
 - **Title:** `Quack: a booth game where a rubber duck fixes the bugs (Cloud9 × JetBrains hackathon)`
 - **Thumbnail:** `img/devpost/1-build-passed.png` cropped to 16:9, or the end card frame.
 - **Description:**
 
 ```
-Quack is a one-button arcade game for event booths: a rubber duck walks around a code editor eating bugs before the build is due at 18:00. Runs last 90 seconds, the leaderboard works offline and can sit on a second monitor.
+Quack is a one-button arcade game for event booths: a rubber duck walks around a code editor eating bugs before the build is due at 18:00. Arrows to walk, one button to quack. Runs last 90 seconds, the leaderboard works offline and can sit on a second monitor.
 
 Play it in your browser: https://quack.ontwrpn.com
 Source (MIT): https://github.com/elenuvarova/c9-quack
 How AI and JetBrains tools built it: https://github.com/elenuvarova/c9-quack/blob/main/AI_SHOWCASE.md
 
-Built with Godot 4.7 in JetBrains Rider, with JetBrains Air (Claude) and Junie. Pixel art and sound made in PixelLab.
+Built with Godot 4.7 in JetBrains Rider, with JetBrains Air (Claude) and Junie. Art from Higgsfield concepts, made into pixel art in PixelLab; sounds from PixelLab, one computed by a script.
+In the booth part, the two monitors of one run are composited side by side.
 Entry for the Cloud9 × JetBrains "Sky's The Limit" hackathon 2026, Category 3: Event Mini Game.
 
 0:00 The quack and how to play
-0:21 The rush
-0:37 The booth: two screens, build log, leaderboard
-0:52 How it was made
-1:24 Play it
+0:22 The rush
+0:38 The booth: two screens, build log, leaderboard
+0:53 How it was made
+1:25 Play it
 ```
 
 - **Tags:** `godot, indie game, pixel art, booth game, arcade, jetbrains, rider, junie, ai agents, hackathon`
 
 ## Submission-day checklist
 
-Each step is Elena's; none of them has been done.
+Each step is Elena's; none of them has been done. The order matters: the release tag has to match what the website serves.
 
-1. Re-run `tools/test.sh` and `tools/soak.sh 1000`; update the numbers in this file, the README, `AI_SHOWCASE.md` and `case/claims.md` if they changed.
-2. Merge `proto/greybox` into `main`.
-3. Make the GitHub repository public. Check that the About panel shows "MIT license", set the website to https://quack.ontwrpn.com and add topics.
-4. Build with `tools/export.sh`, tag `v1.0`, and attach `build/macos/Quack.zip` and the Windows build to a GitHub Release.
-5. Remove `noindex` from quack.ontwrpn.com (the `X-Robots-Tag` header in the `quack-web` repo and the robots meta tag in `web/shell.src.html`) and republish with `tools/publish_web.sh`.
-6. Upload the video to YouTube as Public with the text above.
-7. On Devpost: create the project, choose Category 3 and opt into the Best AI-Powered Workflow Story bonus. Paste each section above, upload the gallery, add the YouTube link, and submit by 11 Jan.
-8. Open every link from a private browser window: the game, the repository, the release, the video, `AI_SHOWCASE.md`.
+1. In `web/shell.src.html` remove the `noindex` robots tag, run `python3 tools/make_web_shell.py` and commit both files.
+2. Run `tools/test.sh` and `tools/soak.sh 1000` (about six minutes). If the numbers changed, update them here and in the README, `AI_SHOWCASE.md` and `case/claims.md`. Commit and push `proto/greybox`.
+3. Fast-forward `main` to `proto/greybox` and push. Do not squash: that would drop the nine commits co-authored by Junie. Check that GitHub shows the real README on `main`.
+4. Make the GitHub repository public. Check that the About panel shows "MIT license", set the website to https://quack.ontwrpn.com and add topics.
+5. Make a fresh clone of `main`, import it once (`godot --headless --path . --import`), do not open it in the editor, and run `tools/export.sh`.
+6. Start the builds on a real Mac and a real Windows computer. The operator menu must show the commit without `-dirty`.
+7. Tag that commit `v1.0`. Attach `build/macos/Quack.zip` and `build/windows/Quack-windows.zip` to a GitHub Release, with the first-start steps for unsigned apps from the [booth guide](booth-guide.md).
+8. Remove the `X-Robots-Tag` header in the private `quack-web` repository and push it. From the fresh clone run `tools/publish_web.sh`; it needs a clone of `quack-web` next to it, or its path in `SITE_REPO`. Wait for "Live:".
+9. Upload the video to YouTube as Public with the text above.
+10. On Devpost: create the project, choose Category 3 and opt into the Best AI-Powered Workflow Story bonus. Paste each section above, upload the gallery, add the YouTube link, and submit by 11 Jan.
+11. Open every link from a private browser window: the game, the repository, the release, the video, `AI_SHOWCASE.md`. Follow "Run it locally" in the README from a fresh download.
+12. Keep the website, the repository and the video online until judging ends (3 Feb 2027, 15:00 PT).
 
-**One rule to keep in mind:** Busy Cat and Moo are separate entries by the same author, and the rules ask that each be "substantially different". Moo reuses Quack's booth code (listed in its `docs/ported-from-quack.md`); the games themselves differ. Saying so openly in each entry is safer than leaving judges to find it.
+Busy Cat and Moo are separate entries by the same author. Moo reuses Quack's booth code (listed in its `docs/ported-from-quack.md`); the games themselves differ. Say so in each entry.

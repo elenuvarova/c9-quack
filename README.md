@@ -40,24 +40,29 @@ Built in **JetBrains Rider** with Godot 4.7 and GDScript, by one person and two 
 | Tool | What it did |
 |---|---|
 | **JetBrains Rider** | The IDE: Godot project, GDScript, running and debugging the game, version control. `.idea` is committed |
-| **JetBrains Air with Claude** | The main builder, inside Rider: the game core test-first, booth screens, second-monitor board, operator menu, soak harness, export and publish scripts, web loading screen. It also made the pixel art and sound in PixelLab, which Elena approved |
+| **JetBrains Air with Claude** | The main builder, inside Rider: the game core test-first, booth screens, second-monitor board, operator menu, soak harness, export and publish scripts, web loading screen. It also made the pixel art and sound in PixelLab, which Elena approved, and computed the combo sound with a script |
 | **Junie** | Took the project over from a written handoff and delivered the offline leaderboard and eight smaller tasks (9 commits co-authored by Junie; its plan is in `.junie/plans/`) |
 
 Elena made the product decisions: the ConSumo structure, the cast, the look, which art was final, the run length. The story of how the agents and she worked together, with every task, what was kept and what was rejected: **[AI_SHOWCASE.md](AI_SHOWCASE.md)**.
 
-**Architecture.** The whole game is one plain class, `Run` in [scripts/core/run.gd](scripts/core/run.gd), stepped by `Run.step(dt, move, quack_held)` with no scene nodes. Scenes only draw its state. The same class is driven by the player, the tests, the attract bot and the soak harness. Balance numbers are defined in [scripts/core/tuning.gd](scripts/core/tuning.gd); [data/tuning.tres](data/tuning.tres) overrides some of them.
+**Architecture.** The rules are one plain class, `Run` in [scripts/core/run.gd](scripts/core/run.gd), stepped by `Run.step(dt, move, quack_held)` with no scene nodes. Scenes only draw its state. The same class is driven by the player, the tests, the attract bot and the soak harness. Balance numbers are defined in [scripts/core/tuning.gd](scripts/core/tuning.gd); [data/tuning.tres](data/tuning.tres) overrides some of them.
 
 **Inspiration.** The structure is borrowed from ConSumo, the arcade cabinet in Rockstar's *Bully* (2006): one screen, food drifting across in straight lines, a gauge that makes you bigger, three lives. Names, art, sound and code are our own.
 
 ## Run it locally
 
-Requires Godot 4.7.2.
+1. Download [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) (the standard version, not .NET).
+2. Open it, choose **Import**, pick `project.godot` from this folder and wait until the files are imported.
+3. Press **F5**.
+
+From a terminal, import once and then start:
 
 ```
+godot --headless --path . --import
 godot --path .
 ```
 
-Or open the folder in Godot, or in Rider with Godot support.
+Without the import the window stays grey. If `godot` is not a command on your computer, use the path of the Godot file you downloaded. Rider with Godot support opens the folder too, after the same import.
 
 ## Tests
 
@@ -97,7 +102,7 @@ tools/export.sh          # web, macOS and Windows into build/
 tools/export.sh web      # one target
 ```
 
-Needs the Godot 4.7.2 export templates. `tools/publish_web.sh` publishes the web build.
+Needs the Godot 4.7.2 export templates, Bash, `python3` and `zip`. `tools/publish_web.sh` publishes the web build and works only for the owner.
 
 ## Known gaps
 
@@ -115,7 +120,9 @@ Needs the Godot 4.7.2 export templates. `tools/publish_web.sh` publishes the web
 | `tests/` | GdUnit4 suites |
 | `tools/` | Test, soak, export, publish and video-take scripts |
 | `web/` | The web build's loading screen and touch pad |
-| `docs/` | Design, plan, handoff, booth guide, QA report, video plan, [Devpost text](docs/devpost.md) |
+| `docs/` | Design, booth guide, [Devpost text](docs/devpost.md), QA reports; also the working papers: plan, handoff between the agents, video plan |
+| `addons/gdUnit4/` | The test framework, not our code |
+| `.junie/`, `.idea/` | Junie's guidelines and plan, Rider's project settings |
 
 ## Licence
 
