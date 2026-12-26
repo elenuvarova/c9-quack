@@ -108,9 +108,9 @@ Needs the Godot 4.7.2 export templates, Bash, `python3` and `zip`. `tools/publis
 
 ## Known gaps
 
-- No playtest with people at a real booth yet.
+- About five people played it during development, on a laptop and on phones, and the game was changed after their remarks (as told by Elena on 26 Dec 2026; no session notes were kept). It has not stood at a real booth yet.
 - The second-monitor leaderboard has not been seen on a real second monitor.
-- Phone controls were checked in a browser emulator, not on a real phone.
+- Our own scripted checks of the phone controls ran in a browser emulator; on real phones the game was played by testers.
 
 ## Repository map
 

@@ -55,7 +55,7 @@ The 24 Dec check used only `git`, `grep` and reading: no test, soak, browser or 
 | The soak harness found a freeze (word stacking near the top edge); fixed with a test | E19 | change after evidence | ✔ |
 | A clean two-hour soak at normal speed (77 runs, no growth), on the build before the game changes of 23 Dec | E22 | shipped fact, with that limit | ✔ recorded |
 | The second-monitor leaderboard passed on a virtual monitor on Windows; it has never been seen on a real second monitor | E15 | open issue | ✔ |
-| No playtest has been recorded; the session planned for 13 Dec has no record | E16, E3 | open issue | ✔ |
-| Touch controls were checked only in browser emulation, not on a real phone | `docs/qa-2026-12-22.md`, `docs/qa-2026-12-23.md`, "Not checked" | open issue | ✔ |
+| About five people played it on a laptop and on phones, and the game was changed after their remarks; no session notes exist, and the session planned for 13 Dec has no record | Elena, 26 Dec 2026; E16, E3 | told by Elena, not recorded | ✔ |
+| The scripted checks of the touch controls ran only in browser emulation; on real phones testers played | `docs/qa-2026-12-22.md`, `docs/qa-2026-12-23.md`, "Not checked"; Elena, 26 Dec 2026 | shipped fact, with that limit | ✔ |
 
 Not claimed: any player numbers, fun, or retention; nothing has been measured with players yet. Not claimed either: frame times on booth hardware (the two-hour runs had no window, so they time the game's logic only), or a two-hour soak of the current build.

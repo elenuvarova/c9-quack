@@ -33,62 +33,48 @@ Paste into the "About the project" field (Markdown).
 ```markdown
 ## Inspiration
 
-Every programmer has explained a bug to a rubber duck. We wondered what would happen if the duck fixed the bugs itself.
-
-The booth brief asked for something a fan can understand in seconds and finish in under three minutes, so we borrowed the structure of a game that already does that: **ConSumo**, the arcade cabinet inside Rockstar's *Bully*. In ConSumo a sumo wrestler eats the food that drifts across one screen, avoids the bad stuff and grows. We kept only that skeleton and moved it into a code editor: the food became bugs, the rotten food became "it's not a bug, it's a feature" butterflies, and the weight gauge became a build bar.
+Every programmer has explained a bug to a rubber duck. We wondered what would happen if the duck fixed the bugs itself. The structure comes from **ConSumo**, the arcade cabinet inside Rockstar's *Bully*: eat the good things that drift across one screen, avoid the bad ones, grow. We moved it into a code editor.
 
 ## What it does
 
-- **Walk into bugs to fix them.** Arrow keys (or a stick) walk the duck over the code. Each bug you touch fills the BUILD bar; a full bar means BUILD PASSED and the duck grows, up to four sizes.
-- **One button: QUACK.** Hold it to charge, let go to knock every bug in the wave onto its back. Eat them all before they wake for a combo: DOUBLE FIX, TRIPLE FIX.
-- **Things to avoid.** Feature butterflies drain the build ("THAT WAS A FEATURE"; on an empty bar, BUILD FAILED). Mouse cursors cost a life. "Got a min?" notifications shove it around. New hazards arrive one level at a time, so the game teaches itself.
-- **A workday, not an endless run.** The clock in the corner runs from 09:00 to 18:00 over 90 seconds. At 18:00 the run ends and your bugs are taped into a build log.
-- **Made for a booth.** Three letters for the top ten (the window is called `git commit -m`), today's leaderboard, then back to the attract screen, where a bot demonstrates the game. Nothing needs resetting between players. In the macOS and Windows builds a second monitor gets the leaderboard by itself, with the score of the run in progress, so the queue can watch along. Scores live in a local file, so it all works with Wi-Fi off.
-- **Operator menu.** Hold Esc for two seconds: volume, music, screen shake, run length (1:00–2:30), a press-to-hold mode for players who cannot hold a button, display choice (desktop builds), score reset.
-- **Plays in a browser too.** The web build adds an on-screen stick and QUACK button on phones.
+- **Walk into bugs to fix them.** Each one fills the BUILD bar; a full bar means BUILD PASSED and a bigger duck.
+- **One button: QUACK.** Hold it, let go, and the wave knocks bugs onto their backs. Eat them before they wake for a combo.
+- **Things to avoid.** "It's not a bug, it's a feature" butterflies drain the build, mouse cursors cost a life, "Got a min?" notifications shove you around.
+- **A workday in 90 seconds**, from 09:00 to 18:00. Then your bugs are taped into a build log and you sign today's top ten.
+
+## Why it suits a booth
+
+New hazards arrive one level at a time, so there is no tutorial. Between players the game resets itself and a bot shows how to play. Scores are kept in a local file, so it works without Wi-Fi. The desktop builds can put the leaderboard and the live score on a second monitor for the queue. It also runs in a browser, with touch controls on phones.
 
 ## How we built it
 
-Godot 4.7 and GDScript in **JetBrains Rider**, with **JetBrains Air** running Claude as the main agent and **Junie** taking over from a written handoff on the first day, for nine commits.
-
-The rules are one plain class, `Run.step(dt, move, quack_held)`, with no scene nodes. Scenes only draw its state. The same class is driven by the player, by the rule tests (the whole suite is 400 tests), by the attract-screen bot and by a soak harness that plays 1000 full booth cycles in a row and checks that nothing leaks.
-
-Elena made the main product decisions: the ConSumo structure, the cast, pixel art over stickers, eating on touch, which sprites were final. The agents settled smaller ones, such as most of the tuning numbers. They wrote the code, the tests and the tools. Claude turned Higgsfield concepts into animated pixel art in PixelLab and made the sound there too, except the combo sound, which a script computes. Every asset is listed with its source in `assets/ASSETS.md`. The log of who did and decided what is `AI_SHOWCASE.md`.
-
-The booth shell (screen flow, offline leaderboard, operator menu, second-monitor window, soak harness, web page) was first built for Quack. Elena's other booth games for this hackathon, Moo and Busy Cat, start from a copy of it; their rules and art are their own.
+Godot 4.7 and GDScript in **JetBrains Rider**. **JetBrains Air** ran Claude as the main agent, and **Junie** took over from a written handoff on the first day. Elena made the main product decisions; the agents wrote the code, the tests and the tools. The art was made with Higgsfield and PixelLab. `AI_SHOWCASE.md` in the repository logs who did and decided what.
 
 ## Challenges we ran into
 
-- **The first rule was tiring.** Originally a bug could only be eaten after a quack knocked it down. A tester said pressing the button for every single bug was exhausting, so on day two bugs became edible on touch, as in ConSumo, and the quack became an optional combo move.
-- **Measuring a leak that was not there.** The first 1000-run soak reported growing object counts. The cause was the measurement: the game kept stepping while the harness waited to sample, and sounds are released a few frames late. We fixed the harness, not the game. Then a quiet two-hour soak stopped responding after 44 clean runs, and this time it was the game: when floating score words stacked near the top edge, a rounding error kept the stacking loop moving a word to the same height forever, and the game froze. We traced it step by step through replayed booth cycles, wrote a test that froze the same way, and fixed it.
-- **Pixel art against hitboxes.** The game is 320×180 units scaled by whole numbers. We first rounded every sprite pixel to whole screen pixels, which looked right at 1080p and drew the duck up to a quarter too small in smaller windows: cursors hurt it from a visible distance. Now sprites keep their size in game units in every window, and a few uneven pixels are the price.
+- **The first rule was tiring.** A bug could only be eaten after a quack knocked it down. A tester said pressing the button for every bug was exhausting, so bugs became edible on touch and the quack became an optional combo move.
+- **A freeze no player had met.** In a two-hour endurance run the game stopped after 44 clean booth cycles: a rounding error kept moving a floating score word to the same height forever. We wrote a test that froze the same way, then fixed it.
 
-## Accomplishments that we're proud of
+## Tested by people and by machines
 
-- A complete booth loop from attract screen to leaderboard and back, with no reset needed between players.
-- 400 automated tests, all green; 1000 booth cycles in a row with no leaked nodes.
-- A freeze found by the soak harness before any player could hit it at a booth.
-- A second-monitor leaderboard built to open and close itself when a monitor is plugged in or out (not yet tried on a real second monitor).
-- A custom web loading screen: the duck walks the real download progress and quacks the game open.
+About five people played Quack, on a laptop and on phones, and we changed the game after their remarks. Behind them stand 400 automated tests and 1000 booth cycles in a row with no leaked nodes.
 
 ## What we learned
 
-A good reference game saves time. ConSumo's structure had already worked in a shipped game, so our own effort went into the quack, the jokes and the booth. And with agents writing the code, the scarce resource is decisions, so we kept a written plan and a log of who decided what from the first morning.
+With agents writing the code, the scarce resource is decisions. We kept a written plan and a log of who decided what from the first morning.
 
 ## What's next
 
-- A playtest with people at a real booth, and balancing from the session logs the game already writes.
-- The second-monitor leaderboard seen on real hardware, and a real phone check of the touch controls.
-- Frame times from a two-hour soak on a quiet machine; the last one ran without a window on a busy Mac, so it timed only the game's logic.
+A day at a real booth with a real queue, and the second-screen leaderboard on a real second monitor, which we have not tried yet.
 ```
 
 ### Open issues the text above must keep honest
 
 Checked again on 24 Dec 2026. Update the "Challenges" and "What's next" paragraphs if any is resolved before you submit.
 
-- No playtest with people at a booth has been run. One tester's remark changed the eating rule; that is feedback, not a test.
+- About five people played it during development, on a laptop and on phones, and the game was changed after their remarks (as told by Elena on 26 Dec 2026; no session notes were kept). There has been no day at a real booth.
 - The second-monitor leaderboard has never been seen on a real second monitor.
-- Touch controls were checked in a browser phone emulator only.
+- The scripted checks of the touch controls ran in a browser phone emulator; on real phones only testers played.
 - The quiet two-hour soak of 10 Dec froze after 44 runs. The cause (word stacking near the top edge) was found and fixed on 12 Dec in `9115627`; three replayed cycles that froze now finish, a 1000-run soak is clean, and the fixed build ran 76 booth cycles over two hours at normal speed (12 Dec, 00:26–02:27): `RESULT clean`, nodes 19, orphans 0, objects flat at 1739, memory 34.2 MB, average frame 16.7 ms. Its long frames are not trustworthy: the Mac was rendering video at the same time. See [handoff.md](handoff.md). A second two-hour run on 23 Dec (`f91c816`, 77 cycles) was clean too, without a window and on a busy Mac (`qa-2026-12-22.md`).
 
 ## Built with
