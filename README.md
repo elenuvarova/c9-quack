@@ -49,7 +49,7 @@ Elena made the main product decisions: the ConSumo structure, the cast, the look
 
 **Architecture.** The rules are one plain class, `Run` in [scripts/core/run.gd](scripts/core/run.gd), stepped by `Run.step(dt, move, quack_held)` with no scene nodes. Scenes only draw its state. The same class is driven by the player, the tests, the attract bot and the soak harness. Balance numbers are defined in [scripts/core/tuning.gd](scripts/core/tuning.gd); [data/tuning.tres](data/tuning.tres) overrides some of them.
 
-**Inspiration.** The structure is borrowed from ConSumo, the arcade cabinet in Rockstar's *Bully* (2006): one screen, food drifting across in straight lines, a gauge that makes you bigger, three lives. Names, art, sound and code are our own.
+**Inspiration.** The structure is borrowed from ConSumo, the arcade cabinet in Rockstar's *Bully* (2006): one screen, food drifting across in straight lines, a gauge that makes you bigger, three lives. Names, art, sound and code are the project's own.
 
 ## Run it locally
 
@@ -110,7 +110,7 @@ Needs the Godot 4.7.2 export templates, Bash, `python3` and `zip`. `tools/publis
 
 - About five people played it during development, on a laptop and on phones, and the game was changed after their remarks (as told by Elena on 26 Dec 2026; no session notes were kept). It has not stood at a real booth yet.
 - The second-monitor leaderboard has not been seen on a real second monitor.
-- Our own scripted checks of the phone controls ran in a browser emulator; on real phones the game was played by testers.
+- The scripted checks of the phone controls ran in a browser emulator; on real phones the game was played by testers.
 
 ## Repository map
 
@@ -123,7 +123,7 @@ Needs the Godot 4.7.2 export templates, Bash, `python3` and `zip`. `tools/publis
 | `tools/` | Test, soak, export, publish and video-take scripts |
 | `web/` | The web build's loading screen and touch pad |
 | `docs/` | Design, booth guide, [Devpost text](docs/devpost.md), QA reports; also the working papers: plan, handoff between the agents, video plan |
-| `addons/gdUnit4/` | The test framework, not our code |
+| `addons/gdUnit4/` | The test framework, third-party code |
 | `.junie/`, `.idea/` | Junie's guidelines and plan, Rider's project settings |
 
 ## Licence

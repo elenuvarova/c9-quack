@@ -33,7 +33,7 @@ Paste into the "About the project" field (Markdown).
 ```markdown
 ## Inspiration
 
-Every programmer has explained a bug to a rubber duck. We wondered what would happen if the duck fixed the bugs itself. The structure comes from **ConSumo**, the arcade cabinet inside Rockstar's *Bully*: eat the good things that drift across one screen, avoid the bad ones, grow. We moved it into a code editor.
+Every programmer has explained a bug to a rubber duck. I wondered what would happen if the duck fixed the bugs itself. The structure comes from **ConSumo**, the arcade cabinet inside Rockstar's *Bully*: eat the good things that drift across one screen, avoid the bad ones, grow. I moved it into a code editor.
 
 ## What it does
 
@@ -46,26 +46,26 @@ Every programmer has explained a bug to a rubber duck. We wondered what would ha
 
 New hazards arrive one level at a time, so there is no tutorial. Between players the game resets itself and a bot shows how to play. Scores are kept in a local file, so it works without Wi-Fi. The desktop builds can put the leaderboard and the live score on a second monitor for the queue. It also runs in a browser, with touch controls on phones.
 
-## How we built it
+## How I built it
 
-Godot 4.7 and GDScript in **JetBrains Rider**. **JetBrains Air** ran Claude as the main agent, and **Junie** took over from a written handoff on the first day. Elena made the main product decisions; the agents wrote the code, the tests and the tools. The art was made with Higgsfield and PixelLab. `AI_SHOWCASE.md` in the repository logs who did and decided what.
+Godot 4.7 and GDScript in **JetBrains Rider**. **JetBrains Air** ran Claude as the main agent, and **Junie** took over from a written handoff on the first day. I made the main product decisions; the agents wrote the code, the tests and the tools. The art was made with Higgsfield and PixelLab. `AI_SHOWCASE.md` in the repository logs who did and decided what. The booth shell (screens, leaderboard, operator menu) was built for Quack; my other two entries, Moo and Busy Cat, start from a copy of it, with their own rules and art.
 
-## Challenges we ran into
+## Challenges I ran into
 
 - **The first rule was tiring.** A bug could only be eaten after a quack knocked it down. A tester said pressing the button for every bug was exhausting, so bugs became edible on touch and the quack became an optional combo move.
-- **A freeze no player had met.** In a two-hour endurance run the game stopped after 44 clean booth cycles: a rounding error kept moving a floating score word to the same height forever. We wrote a test that froze the same way, then fixed it.
+- **A freeze no player had met.** In a two-hour endurance run the game stopped after 44 clean booth cycles: a rounding error kept moving a floating score word to the same height forever. Claude wrote a test that froze the same way, then fixed it.
 
 ## Tested by people and by machines
 
-About five people played Quack, on a laptop and on phones, and we changed the game after their remarks. Behind them stand 400 automated tests and 1000 booth cycles in a row with no leaked nodes.
+About five people played Quack, on a laptop and on phones, and I changed the game after their remarks. Behind them stand 400 automated tests and 1000 booth cycles in a row with no leaked nodes.
 
-## What we learned
+## What I learned
 
-With agents writing the code, the scarce resource is decisions. We kept a written plan and a log of who decided what from the first morning.
+With agents writing the code, the scarce resource is decisions. I kept a written plan and a log of who decided what from the first morning.
 
 ## What's next
 
-A day at a real booth with a real queue, and the second-screen leaderboard on a real second monitor, which we have not tried yet.
+A day at a real booth with a real queue, and the second-screen leaderboard on a real second monitor, which I have not tried yet.
 ```
 
 ### Open issues the text above must keep honest
@@ -94,9 +94,9 @@ godot, gdscript, jetbrains-rider, jetbrains-air, junie, claude, pixellab, higgsf
 Devpost asks for "a short explanation of your approach and how your tool solves the category's problem".
 
 ```markdown
-The category asks for a booth game that is fast, instantly understood, and survives a day of strangers. We designed backwards from the queue.
+The category asks for a booth game that is fast, instantly understood, and survives a day of strangers. I designed backwards from the queue.
 
-**Instantly understood.** We took the structure of a proven arcade game (ConSumo from *Bully*): one screen, things drift across in straight lines, eat the good, avoid the bad, a gauge that makes you bigger. Controls are arrows plus one button. There is no tutorial: the first level contains only bugs, and each new hazard arrives alone on a new level. The attract screen shows a bot playing, with a caption of what it is doing.
+**Instantly understood.** I took the structure of a proven arcade game (ConSumo from *Bully*): one screen, things drift across in straight lines, eat the good, avoid the bad, a gauge that makes you bigger. Controls are arrows plus one button. There is no tutorial: the first level contains only bugs, and each new hazard arrives alone on a new level. The attract screen shows a bot playing, with a caption of what it is doing.
 
 **Fast.** A run is a workday from 09:00 to 18:00 in 90 seconds (the operator can choose 1:00 to 2:30). Twenty seconds with no input ends the run. The build log and the leaderboard show for six seconds each, and a quiet name screen saves itself after fifteen, so the next player is never kept waiting.
 
@@ -111,7 +111,7 @@ Devpost asks for "a brief explanation of which JetBrains tools you used and what
 
 ```markdown
 - **JetBrains Rider**: the IDE for the whole project. Godot project and GDScript editing, running and debugging the game from the IDE, version control. The `.idea` folder is committed.
-- **JetBrains Air, with Claude as the agent, inside Rider**: the main builder. From a written, dated plan it wrote the game core test-first, the booth screens, the second-monitor leaderboard, the operator menu, the soak harness, the export and publishing scripts, and the web loading screen. It also turned Higgsfield concepts into the animated pixel-art cast in PixelLab, which Elena approved as final, and made the sound there; the combo sound is computed by a script. Outside Air, Claude did the research before the start and checks at the end. `AI_SHOWCASE.md` logs the tasks, what was kept, what was rejected and who decided.
+- **JetBrains Air, with Claude as the agent, inside Rider**: the main builder. From a written, dated plan it wrote the game core test-first, the booth screens, the second-monitor leaderboard, the operator menu, the soak harness, the export and publishing scripts, and the web loading screen. It also turned Higgsfield concepts into the animated pixel-art cast in PixelLab, which I approved as final, and made the sound there; the combo sound is computed by a script. Outside Air, Claude did the research before the start and checks at the end. `AI_SHOWCASE.md` logs the tasks, what was kept, what was rejected and who decided.
 - **Junie**: worked from a written handoff (`docs/handoff.md`, `.junie/guidelines.md`) on the first day and delivered the offline leaderboard and eight smaller tasks: nine commits co-authored by Junie. Its plan is in `.junie/plans/`.
 ```
 
@@ -178,4 +178,4 @@ Steps 1 to 5, 7 and 8 were done on 24 Dec with Elena's yes. Step 6 was done on G
 11. Open every link from a private browser window: the game, the repository, the release, the video, `AI_SHOWCASE.md`. Follow "Run it locally" in the README from a fresh download.
 12. Keep the website, the repository and the video online until judging ends (3 Feb 2027, 15:00 PT).
 
-Busy Cat and Moo are separate entries by the same author. Both start from a copy of Quack's booth shell (Moo lists it file by file in its `docs/ported-from-quack.md`); the games themselves differ. Each entry says so: here it is the last paragraph of "How we built it".
+Busy Cat and Moo are separate entries by the same author. Both start from a copy of Quack's booth shell (Moo lists it file by file in its `docs/ported-from-quack.md`); the games themselves differ. Each entry says so: here it is the last sentence of "How I built it".
