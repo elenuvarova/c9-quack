@@ -48,7 +48,7 @@ New hazards arrive one level at a time, so there is no tutorial. Between players
 
 ## How I built it
 
-Godot 4.7 and GDScript in **JetBrains Rider**. **JetBrains Air** ran Claude as the main agent, and **Junie** took over from a written handoff on the first day. I made the main product decisions; the agents wrote the code, the tests and the tools. The art was made with Higgsfield and PixelLab. `AI_SHOWCASE.md` in the repository logs who did and decided what. The booth shell (screens, leaderboard, operator menu) was built for Quack; my other two entries, Moo and Busy Cat, start from a copy of it, with their own rules and art.
+Godot 4.7 and GDScript in **JetBrains Rider**. **JetBrains Air** ran Claude as the main agent, and **Junie** took over from a written handoff on the first day. I made the main product decisions; the agents wrote the code, the tests and the tools. The art was made with Higgsfield and PixelLab. `AI_SHOWCASE.md` in the repository logs who did and decided what.
 
 ## Challenges I ran into
 
@@ -178,4 +178,4 @@ Steps 1 to 5, 7 and 8 were done on 24 Dec with Elena's yes. Step 6 was done on G
 11. Open every link from a private browser window: the game, the repository, the release, the video, `AI_SHOWCASE.md`. Follow "Run it locally" in the README from a fresh download.
 12. Keep the website, the repository and the video online until judging ends (3 Feb 2027, 15:00 PT).
 
-Busy Cat and Moo are separate entries by the same author. Both start from a copy of Quack's booth shell (Moo lists it file by file in its `docs/ported-from-quack.md`); the games themselves differ. Each entry says so: here it is the last sentence of "How I built it".
+Busy Cat and Moo are separate entries by the same author. Both start from a copy of Quack's booth shell (Moo lists it file by file in its `docs/ported-from-quack.md`); the games themselves differ.
